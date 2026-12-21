@@ -172,10 +172,12 @@ class LibraryCollections(context: Context) {
         val existingKeys = prefs.all.keys
         existingKeys.filter { it.startsWith("playlist_") || it.startsWith("playlist_art_") || it.startsWith("album_art_") }
             .forEach(editor::remove)
-        for (i in 0 until lists.length()) {
-            val name = lists.names()?.optString(i)?.trim()?.take(48).orEmpty()
+        val listNames = lists.names() ?: JSONArray()
+        for (i in 0 until listNames.length()) {
+            val originalName = listNames.optString(i)
+            val name = originalName.trim().take(48)
             if (name.isBlank()) return false
-            val tracks = lists.optJSONArray(lists.names()?.optString(i)) ?: return false
+            val tracks = lists.optJSONArray(originalName) ?: return false
             val cleanIds = JSONArray()
             for (index in 0 until tracks.length()) {
                 val id = tracks.optLong(index, -1L)
@@ -183,7 +185,7 @@ class LibraryCollections(context: Context) {
             }
             names.add(name)
             editor.putString("playlist_$name", cleanIds.toString())
-            val cover = covers.optString(lists.names()?.optString(i)).takeIf(::isSafeArtworkUri)
+            val cover = covers.optString(originalName).takeIf(::isSafeArtworkUri)
             if (cover != null) editor.putString("playlist_art_$name", cover)
         }
         val favorites = (0 until favoritesJson.length())
