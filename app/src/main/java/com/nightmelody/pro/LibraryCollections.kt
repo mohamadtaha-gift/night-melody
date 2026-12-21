@@ -124,11 +124,16 @@ class LibraryCollections(context: Context) {
 
     fun exportJson(): String {
         val root = JSONObject()
-        root.put("version", 1)
+        root.put("version", 2)
         root.put("favorites", JSONArray(favorites().toList()))
         val lists = JSONObject()
-        playlists().forEach { lists.put(it, JSONArray(playlistTrackIds(it))) }
+        val covers = JSONObject()
+        playlists().forEach {
+            lists.put(it, JSONArray(playlistTrackIds(it)))
+            playlistArtwork(it)?.let { uri -> covers.put(it, uri.toString()) }
+        }
         root.put("playlists", lists)
+        root.put("playlist_artwork", covers)
         root.put("play_counts", JSONObject(prefs.getString("play_counts", "{}") ?: "{}"))
         root.put("recent_history", JSONArray(recentlyPlayed()))
         return root.toString(2)
@@ -139,6 +144,7 @@ class LibraryCollections(context: Context) {
         val favoritesJson = root.optJSONArray("favorites") ?: JSONArray()
         val favorites = (0 until favoritesJson.length()).mapNotNull { favoritesJson.optLong(it).takeIf { id -> id > 0 } }
         val lists = root.optJSONObject("playlists") ?: JSONObject()
+        val covers = root.optJSONObject("playlist_artwork") ?: JSONObject()
         val names = mutableSetOf<String>()
         val editor = prefs.edit()
         for (i in 0 until lists.length()) {
@@ -146,6 +152,9 @@ class LibraryCollections(context: Context) {
             if (name.isBlank()) continue
             names.add(name)
             editor.putString("playlist_$name", lists.optJSONArray(name)?.toString() ?: "[]")
+            val cover = covers.optString(name).takeIf { it.isNotBlank() }
+            if (cover != null) editor.putString("playlist_art_$name", cover)
+            else editor.remove("playlist_art_$name")
         }
         editor.putStringSet("favorites", favorites.map(Long::toString).toSet())
             .putStringSet("playlist_names", names)
