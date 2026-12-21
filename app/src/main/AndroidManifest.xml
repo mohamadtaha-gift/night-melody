@@ -12,7 +12,7 @@
         android:icon="@mipmap/ic_launcher"
         android:roundIcon="@mipmap/ic_launcher_round"
         android:theme="@style/NightMelodyTheme"
-        android:usesCleartextTraffic="false">
+        android:usesCleartextTraffic="false">\n        <meta-data\n            android:name="com.google.android.gms.car.application"\n            android:resource="@xml/automotive_app_desc" />
         <activity
             android:name=".MainActivity"
             android:exported="true"
@@ -27,7 +27,7 @@
             android:exported="true"
             android:foregroundServiceType="mediaPlayback">
             <intent-filter>
-                <action android:name="androidx.media3.session.MediaSessionService" />
+                <action android:name="androidx.media3.session.MediaLibraryService" />\n                <action android:name="android.media.browse.MediaBrowserService" />
             </intent-filter>
         </service>
         <service
