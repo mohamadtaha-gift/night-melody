@@ -51,11 +51,14 @@ class SavedPlaybackQueues(context: Context) {
         val raw = prefs.getString("queue_$name", null) ?: return false
         val snapshot = JSONObject(raw)
         val json = snapshot.optJSONArray("items") ?: return false
-        val items = (0 until json.length()).mapNotNull { index ->
-            val row = json.optJSONObject(index) ?: return@mapNotNull null
+        if (json.length() !in 1..10_000) return false
+        // Reject an incomplete snapshot instead of silently dropping entries and
+        // restoring the saved current index against a different queue ordering.
+        val items = (0 until json.length()).map { index ->
+            val row = json.optJSONObject(index) ?: return false
             val uri = runCatching { Uri.parse(row.optString("uri")) }.getOrNull()
-                ?: return@mapNotNull null
-            if (uri.scheme?.lowercase() !in setOf("content", "file")) return@mapNotNull null
+                ?: return false
+            if (uri.scheme?.lowercase() !in setOf("content", "file")) return false
             val artwork = row.optString("artwork").takeIf { value ->
                 value.isNotBlank() && runCatching {
                     Uri.parse(value).scheme?.lowercase() in setOf("content", "file", "android.resource")
