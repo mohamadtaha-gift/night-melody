@@ -17,11 +17,16 @@ internal object QueueRestorePolicy {
         savedPositionMs: Long,
         survivingOriginalIndices: List<Int>
     ): QueueRestoreSelection? {
-        if (survivingOriginalIndices.isEmpty()) return null
+        val survivors = survivingOriginalIndices.asSequence()
+            .filter { it >= 0 }
+            .distinct()
+            .sorted()
+            .toList()
+        if (survivors.isEmpty()) return null
         val target = savedIndex.coerceAtLeast(0)
-        val originalIndex = survivingOriginalIndices.firstOrNull { it >= target }
-            ?: survivingOriginalIndices.last()
-        val restoredIndex = survivingOriginalIndices.indexOf(originalIndex)
+        val originalIndex = survivors.firstOrNull { it >= target }
+            ?: survivors.last()
+        val restoredIndex = survivors.indexOf(originalIndex)
         return QueueRestoreSelection(
             restoredIndex = restoredIndex,
             positionMs = if (originalIndex == target) savedPositionMs.coerceAtLeast(0L) else 0L
