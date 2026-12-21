@@ -121,6 +121,7 @@ private fun NightMelodyScreen() {
     var repeatMode by remember { mutableIntStateOf(Player.REPEAT_MODE_OFF) }
     var playbackSpeed by remember { mutableFloatStateOf(1f) }
     var currentTrackId by remember { mutableLongStateOf(-1L) }
+    var artworkTargetTrackId by remember { mutableLongStateOf(-1L) }
     var showSleepTimer by remember { mutableStateOf(false) }
     var showQueueDialog by remember { mutableStateOf(false) }
     var sleepMinutes by remember { mutableIntStateOf(30) }
@@ -155,6 +156,17 @@ private fun NightMelodyScreen() {
             playbackError = context.getString(R.string.library_scan_failed)
         } finally {
             isScanning = false
+        }
+    }
+
+    val artworkPickerLauncher = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+        if (uri != null && artworkTargetTrackId > 0L) {
+            runCatching {
+                context.contentResolver.takePersistableUriPermission(uri, android.content.Intent.FLAG_GRANT_READ_URI_PERMISSION)
+            }
+            context.getSharedPreferences("night_melody_artwork", android.content.Context.MODE_PRIVATE)
+                .edit().putString("track_${artworkTargetTrackId}", uri.toString()).apply()
+            if (artworkTargetTrackId == currentTrackId) currentArtwork = uri
         }
     }
 
@@ -279,7 +291,8 @@ private fun NightMelodyScreen() {
             override fun onMediaMetadataChanged(mediaMetadata: MediaMetadata) {
                 currentTitle = mediaMetadata.title?.toString() ?: context.getString(R.string.queue_now_playing)
                 currentArtist = mediaMetadata.artist?.toString() ?: context.getString(R.string.unknown_artist)
-                currentArtwork = mediaMetadata.artworkUri
+                currentArtwork = context.getSharedPreferences("night_melody_artwork", android.content.Context.MODE_PRIVATE)
+                    .getString("track_${connected.currentMediaItem?.mediaId?.toLongOrNull() ?: -1L}", null)?.let(Uri::parse) ?: mediaMetadata.artworkUri
             }
         }
         activeController?.let { connected ->
@@ -345,7 +358,8 @@ private fun NightMelodyScreen() {
             player.play()
             currentTitle = selectedTrack.title
             currentArtist = selectedTrack.artist
-            currentArtwork = selectedTrack.albumArtUri
+            currentArtwork = context.getSharedPreferences("night_melody_artwork", android.content.Context.MODE_PRIVATE)
+                .getString("track_${selectedTrack.id}", null)?.let(Uri::parse) ?: selectedTrack.albumArtUri
             showNowPlaying = true
         } catch (failure: RuntimeException) {
             Log.e("NightMelodyPlayback", "Could not start selected track id=${selectedTrack.id}", failure)
@@ -714,6 +728,10 @@ private fun NightMelodyScreen() {
                             }
                         },
                         onBack = { showNowPlaying = false },
+                        onChooseArtwork = {
+                            artworkTargetTrackId = currentTrackId
+                            artworkPickerLauncher.launch(arrayOf("image/*"))
+                        },
                         onPlayPause = { togglePlayback() },
                         onPrevious = { controller?.seekToPreviousMediaItem() },
                         onNext = { controller?.seekToNextMediaItem() },
