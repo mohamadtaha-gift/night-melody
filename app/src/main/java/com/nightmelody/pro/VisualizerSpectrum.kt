@@ -1,6 +1,7 @@
 package com.nightmelody.pro
 
 import kotlin.math.hypot
+import kotlin.math.log10
 
 /** Converts Android Visualizer's signed interleaved FFT bytes into 32 normalized log bands. */
 internal fun visualizerFftToBars(
@@ -25,12 +26,19 @@ internal fun visualizerFftToBars(
         for (bin in firstBin..lastBin) {
             val real = fft[bin * 2].toInt()
             val imaginary = fft[bin * 2 + 1].toInt()
-            val magnitude = (hypot(real.toDouble(), imaginary.toDouble()) / 12.0)
-                .toFloat().coerceIn(0f, 1f)
+            val magnitude = visualizerMagnitudeToLevel(real, imaginary)
             peak = maxOf(peak, magnitude)
         }
         peak
     }
+}
+
+/** Maps raw FFT magnitude to a perceptual dBFS-style 0..1 meter with a -72 dB floor. */
+internal fun visualizerMagnitudeToLevel(real: Int, imaginary: Int): Float {
+    val magnitude = hypot(real.toDouble(), imaginary.toDouble())
+    if (!magnitude.isFinite() || magnitude <= 0.0) return 0f
+    val decibels = (20.0 * log10(magnitude / 128.0)).coerceIn(-72.0, 0.0)
+    return ((decibels + 72.0) / 72.0).toFloat().coerceIn(0f, 1f)
 }
 
 /** Selects a legal power-of-two capture size within Android Visualizer's reported range. */
