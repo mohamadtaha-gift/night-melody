@@ -22,16 +22,15 @@ class AudioEffectsController {
         if (sessionId == audioSessionId && equalizer != null) return true
         release()
         sessionId = audioSessionId
-        return runCatching {
-            equalizer = Equalizer(0, audioSessionId).apply { enabled = true }
-            bassBoost = runCatching { BassBoost(0, audioSessionId).apply { enabled = true } }.getOrNull()
-            virtualizer = runCatching { Virtualizer(0, audioSessionId).apply { enabled = true } }.getOrNull()
-            loudness = runCatching { LoudnessEnhancer(audioSessionId) }.getOrNull()
-            true
-        }.getOrElse {
-            release()
-            false
-        }
+        // Audio effects are vendor-dependent: one unsupported effect must not disable
+        // the other effects that this device can provide.
+        equalizer = runCatching { Equalizer(0, audioSessionId).apply { enabled = true } }.getOrNull()
+        bassBoost = runCatching { BassBoost(0, audioSessionId).apply { enabled = true } }.getOrNull()
+        virtualizer = runCatching { Virtualizer(0, audioSessionId).apply { enabled = true } }.getOrNull()
+        loudness = runCatching { LoudnessEnhancer(audioSessionId).apply { enabled = true } }.getOrNull()
+        val attached = equalizer != null || bassBoost != null || virtualizer != null || loudness != null
+        if (!attached) release()
+        return attached
     }
 
     fun bandCount(): Int = runCatching { equalizer?.numberOfBands?.toInt() ?: 0 }.getOrDefault(0)
