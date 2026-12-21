@@ -205,4 +205,22 @@
     <string name="replaygain_album">Album</string>
     <string name="replaygain_preamp">Preamp</string>
     <string name="replaygain_prevent_clipping">Prevent clipping</string>
+
+    <string name="edit_audio_tags">Edit audio tags</string>
+    <string name="tag_title">Title</string>
+    <string name="tag_artist">Artist</string>
+    <string name="tag_album">Album</string>
+    <string name="tag_album_artist">Album artist</string>
+    <string name="tag_genre">Genre</string>
+    <string name="tag_year">Year</string>
+    <string name="tag_track_number">Track number</string>
+    <string name="tag_disc_number">Disc number</string>
+    <string name="tag_composer">Composer</string>
+    <string name="tag_comment">Comment</string>
+    <string name="saving">Saving…</string>
+    <string name="save">Save</string>
+    <string name="tag_write_permission_required">Select the audio file and grant read/write access to edit its tags.</string>
+    <string name="tag_save_success">Audio tags saved and verified.</string>
+    <string name="tag_save_failed">Could not save or verify audio tags.</string>
+
 </resources>
