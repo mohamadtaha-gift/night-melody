@@ -183,4 +183,12 @@
     <string name="queue_restored">صف ذخیره‌شده بارگذاری و پخش آغاز شد.</string>
     <string name="queue_restore_failed">بارگذاری این صف انجام نشد.</string>
     <string name="audio_visualizer">بصری‌ساز صدا</string>
+
+    <string name="replaygain_title">تنظیم بلندی صدا (ReplayGain)</string>
+    <string name="replaygain_description">در صورت وجود فرادادهٔ ReplayGain، بلندی صدای پخش را متعادل می‌کند.</string>
+    <string name="replaygain_off">خاموش</string>
+    <string name="replaygain_track">آهنگ</string>
+    <string name="replaygain_album">آلبوم</string>
+    <string name="replaygain_preamp">پیش‌تقویت</string>
+    <string name="replaygain_prevent_clipping">جلوگیری از اعوجاج صدا</string>
 </resources>
