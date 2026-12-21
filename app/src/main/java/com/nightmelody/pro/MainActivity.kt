@@ -406,8 +406,8 @@ private fun NightMelodyScreen() {
             ),
             containerColor = Color.Transparent,
             topBar = {
-                if (!showNowPlaying) {
-                    if (selectedTab in libraryTabs && !isNestedDetail) {
+                if (!showNowPlaying && !isNestedDetail) {
+                    if (selectedTab in libraryTabs) {
                                         BoxWithConstraints(Modifier.fillMaxWidth()) {
                                         val compactHeader = maxWidth < 400.dp
                                         Column(
@@ -619,7 +619,7 @@ private fun NightMelodyScreen() {
                                     horizontalDistance = 0f
                                 },
                                 onDragCancel = { horizontalDistance = 0f }
-                            ) { _, amount -> horizontalDistance += amount }
+                            )
                         }
                     }
             ) {
