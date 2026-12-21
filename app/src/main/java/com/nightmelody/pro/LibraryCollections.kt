@@ -24,7 +24,7 @@ class LibraryCollections(context: Context) {
         .orEmpty().toList().sorted()
 
     fun createPlaylist(name: String): Boolean {
-        val clean = name.trim().take(48)
+        val clean = normalizePlaylistName(name)
         if (clean.isBlank() || clean in playlists()) return false
         val names = playlists().toMutableSet().apply { add(clean) }
         prefs.edit().putStringSet("playlist_names", names).putString("playlist_$clean", "[]").apply()
@@ -33,7 +33,7 @@ class LibraryCollections(context: Context) {
 
 
     fun renamePlaylist(oldName: String, newName: String): Boolean {
-        val clean = newName.trim().take(48)
+        val clean = normalizePlaylistName(newName)
         if (oldName !in playlists() || clean.isBlank() || (clean != oldName && clean in playlists())) return false
         if (clean == oldName) return true
         val ids = playlistTrackIds(oldName)
