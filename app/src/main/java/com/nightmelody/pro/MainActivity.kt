@@ -395,10 +395,10 @@ private fun NightMelodyScreen() {
                 Column(
                     Modifier.fillMaxWidth()
                         .background(
-                            Brush.verticalGradient(listOf(Color(0xFF241735), Color(0xFF100B1B), Night)),
+                            Brush.verticalGradient(listOf(Violet.copy(alpha = 0.30f), Night, Night)),
                             RoundedCornerShape(bottomStart = 26.dp, bottomEnd = 26.dp)
                         )
-                        .border(1.dp, Color(0xFF49375F), RoundedCornerShape(bottomStart = 26.dp, bottomEnd = 26.dp))
+                        .border(1.dp, Violet.copy(alpha = 0.34f), RoundedCornerShape(bottomStart = 26.dp, bottomEnd = 26.dp))
                         .padding(horizontal = if (compactHeader) 12.dp else 20.dp, vertical = if (compactHeader) 10.dp else 16.dp)
                 ) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
@@ -423,20 +423,20 @@ private fun NightMelodyScreen() {
                                 } else permissionLauncher.launch(permission)
                             },
                             modifier = Modifier.background(Color.White.copy(alpha = 0.055f), CircleShape)
-                                .border(1.dp, Color(0xFF59446F), CircleShape)
+                                .border(1.dp, Violet.copy(alpha = 0.40f), CircleShape)
                         ) { Icon(Icons.Default.Refresh, stringResource(R.string.refresh_library), tint = Gold) }
                         Spacer(Modifier.width(7.dp))
                         IconButton(
                             onClick = { selectedTab = AppDestination.SETTINGS },
                             modifier = Modifier.background(Color.White.copy(alpha = 0.055f), CircleShape)
-                                .border(1.dp, Color(0xFF59446F), CircleShape)
+                                .border(1.dp, Violet.copy(alpha = 0.40f), CircleShape)
                         ) { Icon(Icons.Default.Settings, stringResource(R.string.settings), tint = Color.White) }
                     }
                     Spacer(Modifier.height(if (compactHeader) 8.dp else 16.dp))
                     Row(
                         Modifier.fillMaxWidth()
-                            .background(Color(0xFF21182F).copy(alpha = 0.82f), RoundedCornerShape(17.dp))
-                            .border(1.dp, Color(0xFF5B4773).copy(alpha = 0.75f), RoundedCornerShape(17.dp))
+                            .background(Panel.copy(alpha = 0.92f).copy(alpha = 0.82f), RoundedCornerShape(17.dp))
+                            .border(1.dp, Violet.copy(alpha = 0.45f).copy(alpha = 0.75f), RoundedCornerShape(17.dp))
                             .padding(horizontal = 14.dp),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
@@ -466,12 +466,12 @@ private fun NightMelodyScreen() {
                                 onClick = { selectedTab = tab; showNowPlaying = false },
                                 modifier = Modifier
                                     .background(
-                                        if (selected) Color(0xFF3A2A50) else Color.White.copy(alpha = 0.035f),
+                                        if (selected) Violet.copy(alpha = 0.28f) else Color.White.copy(alpha = 0.035f),
                                         RoundedCornerShape(13.dp)
                                     )
                                     .border(
                                         1.dp,
-                                        if (selected) Gold.copy(alpha = 0.55f) else Color(0xFF49375F),
+                                        if (selected) Gold.copy(alpha = 0.55f) else Violet.copy(alpha = 0.34f),
                                         RoundedCornerShape(13.dp)
                                     )
                             ) {
@@ -553,8 +553,8 @@ private fun NightMelodyScreen() {
                         Text(stringResource(R.string.library_subtitle), color = Color(0xFF9E91B0), fontSize = 10.sp)
                     }
                     Column(
-                        Modifier.background(Color(0xFF21182F), RoundedCornerShape(15.dp))
-                            .border(1.dp, Color(0xFF55436C), RoundedCornerShape(15.dp))
+                        Modifier.background(Panel.copy(alpha = 0.92f), RoundedCornerShape(15.dp))
+                            .border(1.dp, Violet.copy(alpha = 0.38f), RoundedCornerShape(15.dp))
                             .padding(horizontal = 13.dp, vertical = 9.dp),
                         horizontalAlignment = Alignment.CenterHorizontally
                     ) {
@@ -700,8 +700,8 @@ private fun NightMelodyScreen() {
                     LazyColumn(contentPadding = PaddingValues(bottom = 18.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                         items(filtered, key = { it.id }) { track ->
                             Row(
-                                Modifier.fillMaxWidth().background(Brush.linearGradient(listOf(Color(0xFF211831), Color(0xFF151021))), RoundedCornerShape(16.dp))
-                                    .border(1.dp, Color(0xFF3E3155), RoundedCornerShape(16.dp))
+                                Modifier.fillMaxWidth().background(Brush.linearGradient(listOf(Panel.copy(alpha = 0.94f), Night.copy(alpha = 0.92f))), RoundedCornerShape(16.dp))
+                                    .border(1.dp, Violet.copy(alpha = 0.28f), RoundedCornerShape(16.dp))
                                     .clickable { startPlayback(track, filtered) }.padding(12.dp),
                                 verticalAlignment = Alignment.CenterVertically
                             ) {
