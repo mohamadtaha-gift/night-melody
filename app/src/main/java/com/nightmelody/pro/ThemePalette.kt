@@ -1,9 +1,14 @@
 package com.nightmelody.pro
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.border
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -17,6 +22,8 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
@@ -58,30 +65,52 @@ internal val ThemeWallpapers = listOf(
 
 @Composable
 internal fun PaletteSelector(selectedId: String, onSelect: (String) -> Unit) {
-    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        Text(stringResource(R.string.appearance_theme), color = MaterialTheme.colorScheme.onBackground,
+    Column(verticalArrangement = Arrangement.spacedBy(9.dp)) {
+        Text(stringResource(R.string.appearance_theme), color = MaterialTheme.colorScheme.onSurface,
             style = MaterialTheme.typography.titleMedium)
         Text(stringResource(R.string.appearance_theme_description), color = MaterialTheme.colorScheme.onSurfaceVariant,
             style = MaterialTheme.typography.bodySmall)
         Row(
             modifier = Modifier.horizontalScroll(rememberScrollState()),
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            horizontalArrangement = Arrangement.spacedBy(11.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
             NightPalettes.forEach { palette ->
-                FilterChip(
-                    selected = selectedId == palette.id,
-                    onClick = { onSelect(palette.id) },
-                    label = { Text(stringResource(palette.titleRes)) },
-                    leadingIcon = {
-                        Row(verticalAlignment = Alignment.CenterVertically) {
-                            Spacer(Modifier.size(13.dp).background(palette.primary, CircleShape))
-                            Spacer(Modifier.width(3.dp))
-                            Spacer(Modifier.size(13.dp).background(palette.secondary, CircleShape))
+                val shape = RoundedCornerShape(17.dp)
+                Column(
+                    Modifier.width(116.dp)
+                        .shadow(if (selectedId == palette.id) 12.dp else 4.dp, shape)
+                        .clip(shape)
+                        .background(Brush.linearGradient(listOf(palette.surface, palette.background)))
+                        .border(
+                            if (selectedId == palette.id) 2.dp else 1.dp,
+                            if (selectedId == palette.id) palette.secondary else Color.White.copy(alpha = 0.12f),
+                            shape
+                        )
+                        .clickable { onSelect(palette.id) }
+                        .padding(11.dp),
+                    verticalArrangement = Arrangement.spacedBy(9.dp)
+                ) {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Spacer(Modifier.size(12.dp).background(palette.primary, CircleShape))
+                        Spacer(Modifier.width(5.dp))
+                        Spacer(Modifier.size(12.dp).background(palette.secondary, CircleShape))
+                        Spacer(Modifier.weight(1f))
+                        if (selectedId == palette.id) {
+                            Text("✓", color = palette.secondary, style = MaterialTheme.typography.labelLarge)
                         }
-                    },
-                    shape = RoundedCornerShape(14.dp)
-                )
+                    }
+                    Text(
+                        stringResource(palette.titleRes),
+                        color = Color.White,
+                        style = MaterialTheme.typography.labelLarge,
+                        maxLines = 1
+                    )
+                    Box(
+                        Modifier.fillMaxSize().height(5.dp)
+                            .background(Brush.horizontalGradient(listOf(palette.primary, palette.secondary)), RoundedCornerShape(8.dp))
+                    )
+                }
             }
         }
     }
@@ -89,33 +118,49 @@ internal fun PaletteSelector(selectedId: String, onSelect: (String) -> Unit) {
 
 @Composable
 internal fun WallpaperSelector(selectedId: String, onSelect: (String) -> Unit) {
-    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        Text(stringResource(R.string.theme_wallpaper), color = MaterialTheme.colorScheme.onBackground,
+    Column(verticalArrangement = Arrangement.spacedBy(9.dp)) {
+        Text(stringResource(R.string.theme_wallpaper), color = MaterialTheme.colorScheme.onSurface,
             style = MaterialTheme.typography.titleMedium)
         Text(stringResource(R.string.theme_wallpaper_description), color = MaterialTheme.colorScheme.onSurfaceVariant,
             style = MaterialTheme.typography.bodySmall)
         Row(
             modifier = Modifier.horizontalScroll(rememberScrollState()),
-            horizontalArrangement = Arrangement.spacedBy(10.dp),
+            horizontalArrangement = Arrangement.spacedBy(11.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
             ThemeWallpapers.forEach { wallpaper ->
-                FilterChip(
-                    selected = selectedId == wallpaper.id,
-                    onClick = { onSelect(wallpaper.id) },
-                    label = { Text(stringResource(wallpaper.titleRes)) },
-                    leadingIcon = {
-                        Spacer(
-                            Modifier.size(width = 28.dp, height = 18.dp)
-                                .background(
-                                    Brush.verticalGradient(listOf(wallpaper.glow, wallpaper.top, wallpaper.bottom)),
-                                    RoundedCornerShape(6.dp)
-                                )
-                                .border(1.dp, Color.White.copy(alpha = 0.24f), RoundedCornerShape(6.dp))
+                val shape = RoundedCornerShape(17.dp)
+                Box(
+                    Modifier.width(142.dp).height(76.dp)
+                        .shadow(if (selectedId == wallpaper.id) 12.dp else 4.dp, shape)
+                        .clip(shape)
+                        .background(Brush.linearGradient(listOf(wallpaper.glow, wallpaper.top, wallpaper.bottom)))
+                        .border(
+                            if (selectedId == wallpaper.id) 2.dp else 1.dp,
+                            if (selectedId == wallpaper.id) Color.White else Color.White.copy(alpha = 0.18f),
+                            shape
                         )
-                    },
-                    shape = RoundedCornerShape(14.dp)
-                )
+                        .clickable { onSelect(wallpaper.id) }
+                        .padding(11.dp)
+                ) {
+                    Box(
+                        Modifier.align(Alignment.TopEnd).size(42.dp)
+                            .background(Color.White.copy(alpha = 0.08f), CircleShape)
+                    )
+                    Column(Modifier.align(Alignment.BottomStart)) {
+                        Text(
+                            stringResource(wallpaper.titleRes),
+                            color = Color.White,
+                            style = MaterialTheme.typography.labelLarge
+                        )
+                        Text(
+                            if (selectedId == wallpaper.id) "SELECTED" else "WALLPAPER",
+                            color = Color.White.copy(alpha = 0.65f),
+                            style = MaterialTheme.typography.labelSmall,
+                            letterSpacing = 1.sp
+                        )
+                    }
+                }
             }
         }
     }
