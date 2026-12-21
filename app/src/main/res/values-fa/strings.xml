@@ -228,4 +228,5 @@
     <plurals name="playlist_track_count"><item quantity="one">%1$d آهنگ</item><item quantity="other">%1$d آهنگ</item></plurals>
     <string name="follow_artist">دنبال کردن خواننده</string><string name="unfollow_artist">لغو دنبال کردن خواننده</string>
     <string name="find_missing_tracks">پیدا کردن آهنگ‌های موجود در کاتالوگ</string><string name="missing_artist_tracks_title">آهنگ‌های پیدا‌نشدهٔ این خواننده</string><string name="artist_catalog_loading">در حال بررسی کاتالوگ موسیقی…</string><string name="artist_catalog_error">بررسی کاتالوگ ممکن نشد. بعداً دوباره تلاش کنید.</string><string name="no_missing_artist_tracks">در کاتالوگ در دسترس، آهنگ تازه‌ای پیدا نشد.</string>
+    <string name="artist_discovery_title">بررسی خودکار خواننده‌ها</string><string name="artist_discovery_description">هر روز خواننده‌های دنبال‌شده بررسی شوند و در صورت پیدا شدن آهنگ‌های غایب اعلان دریافت کنی.</string><string name="artist_discovery_channel">به‌روزرسانی خواننده‌ها</string><string name="artist_discovery_notification_title">آهنگ‌های تازه پیدا شدند</string><string name="artist_discovery_notification_body">%1$d آهنگ از %2$d خوانندهٔ دنبال‌شده پیدا شد.</string>
 </resources>
