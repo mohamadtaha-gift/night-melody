@@ -29,9 +29,10 @@ class VisualizerSpectrumTest {
     @Test
     fun captureSizeIsPowerOfTwoAndWithinReportedRange() {
         assertEquals(512, visualizerCaptureSize(intArrayOf(128, 1024)))
-        assertEquals(256, visualizerCaptureSize(intArrayOf(200, 700)))
+        assertEquals(512, visualizerCaptureSize(intArrayOf(200, 700)))
         assertEquals(null, visualizerCaptureSize(intArrayOf(300, 500)))
         assertEquals(null, visualizerCaptureSize(intArrayOf(0, 1024)))
+        assertEquals(1, visualizerCaptureSize(intArrayOf(1, 1024), 1))
     }
 
 }
