@@ -277,6 +277,17 @@ private fun NightMelodyScreen() {
                 currentArtwork = mediaMetadata.artworkUri
             }
         }
+        activeController?.let { connected ->
+            // Synchronize immediately when reconnecting to an already-running session;
+            // listener callbacks alone only report future changes.
+            isPlaying = connected.isPlaying
+            currentTrackId = connected.currentMediaItem?.mediaId?.toLongOrNull() ?: -1L
+            connected.mediaMetadata.let { metadata ->
+                currentTitle = metadata.title?.toString() ?: context.getString(R.string.queue_now_playing)
+                currentArtist = metadata.artist?.toString() ?: context.getString(R.string.unknown_artist)
+                currentArtwork = metadata.artworkUri
+            }
+        }
         activeController?.addListener(listener)
         applySavedSpeedIfAvailable()
         onDispose { activeController?.removeListener(listener) }
