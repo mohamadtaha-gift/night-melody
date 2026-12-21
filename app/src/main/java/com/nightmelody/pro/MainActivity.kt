@@ -177,7 +177,7 @@ private fun NightMelodyScreen() {
                 context.getSharedPreferences("night_melody_artwork", android.content.Context.MODE_PRIVATE)
                     .edit().putString("track_${artworkTargetTrackId}", uri.toString()).apply()
                 if (artworkTargetTrackId == currentTrackId) currentArtwork = uri
-            } else {
+            } else if (artworkTargetTrackId == -1L) {
                 selectedWallpaperPhotoUri = uri
                 themePreferences.edit().putString("wallpaper_photo", uri.toString()).apply()
             }
@@ -748,8 +748,10 @@ private fun NightMelodyScreen() {
                         },
                         onBack = { showNowPlaying = false },
                         onChooseArtwork = {
-                            artworkTargetTrackId = currentTrackId
-                            artworkPickerLauncher.launch(arrayOf("image/*"))
+                            if (currentTrackId > 0L) {
+                                artworkTargetTrackId = currentTrackId
+                                artworkPickerLauncher.launch(arrayOf("image/*"))
+                            }
                         },
                         onPlayPause = { togglePlayback() },
                         onPrevious = { controller?.seekToPreviousMediaItem() },
@@ -776,7 +778,8 @@ private fun NightMelodyScreen() {
                         selectedWallpaperId = selectedWallpaperId,
                         onWallpaperSelected = { wallpaperId ->
                             selectedWallpaperId = wallpaperId
-                            themePreferences.edit().putString("wallpaper_id", wallpaperId).apply()
+                            selectedWallpaperPhotoUri = null
+                            themePreferences.edit().putString("wallpaper_id", wallpaperId).remove("wallpaper_photo").apply()
                         },
                         onSetSleepTimer = { showSleepTimer = true },
                         onPickWallpaperPhoto = {
