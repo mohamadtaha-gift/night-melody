@@ -581,7 +581,17 @@ private fun NightMelodyScreen() {
                         Surface(
                             color = Panel.copy(alpha = if (glassEffectEnabled) 0.70f else 0.98f),
                             tonalElevation = if (glassEffectEnabled) 2.dp else 8.dp,
-                            shadowElevation = 6.dp
+                            shadowElevation = if (glassEffectEnabled) 10.dp else 6.dp,
+                            border = androidx.compose.foundation.BorderStroke(
+                                1.dp,
+                                Brush.horizontalGradient(
+                                    listOf(
+                                        Violet.copy(alpha = if (glassEffectEnabled) 0.58f else 0.20f),
+                                        Gold.copy(alpha = if (glassEffectEnabled) 0.42f else 0.14f),
+                                        Violet.copy(alpha = if (glassEffectEnabled) 0.24f else 0.12f)
+                                    )
+                                )
+                            )
                         ) {
                             Column(Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 5.dp)) {
                                 Row(
@@ -695,7 +705,25 @@ private fun NightMelodyScreen() {
             },
             bottomBar = {
                 if (!showNowPlaying && selectedTab in libraryTabs && !isNestedDetail) {
-                    Column(Modifier.background(Panel.copy(alpha = if (glassEffectEnabled) 0.74f else 0.98f))) {
+                    Column(
+                        Modifier
+                            .background(Panel.copy(alpha = if (glassEffectEnabled) 0.74f else 0.98f))
+                            .drawBehind {
+                                val accentBrush = Brush.horizontalGradient(
+                                    listOf(
+                                        Violet.copy(alpha = if (glassEffectEnabled) 0.78f else 0.30f),
+                                        Gold.copy(alpha = if (glassEffectEnabled) 0.62f else 0.22f),
+                                        Violet.copy(alpha = if (glassEffectEnabled) 0.28f else 0.14f)
+                                    )
+                                )
+                                drawLine(
+                                    brush = accentBrush,
+                                    start = androidx.compose.ui.geometry.Offset(0f, 0f),
+                                    end = androidx.compose.ui.geometry.Offset(size.width, 0f),
+                                    strokeWidth = 1.dp.toPx()
+                                )
+                            }
+                    ) {
                         Row(
                             Modifier.fillMaxWidth().height(62.dp).clickable { showNowPlaying = true }
                                 .padding(horizontal = 10.dp, vertical = 5.dp),
