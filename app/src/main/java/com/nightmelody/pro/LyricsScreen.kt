@@ -14,6 +14,7 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
@@ -40,15 +41,15 @@ fun LyricsScreen(trackId: Long, positionMs: Long, modifier: Modifier = Modifier)
                 context.contentResolver.openInputStream(uri)?.bufferedReader(Charsets.UTF_8)?.use { it.readText() }
             }.getOrNull()
             if (imported.isNullOrBlank()) {
-                importMessage = "خواندن فایل متن آهنگ ممکن نشد."
+                importMessage = context.getString(R.string.lyrics_import_failed)
             } else {
                 val parsed = LrcLyrics.parse(imported)
                 if (parsed.isEmpty()) {
-                    importMessage = "زمان‌بندی معتبر LRC در این فایل پیدا نشد."
+                    importMessage = context.getString(R.string.lyrics_no_timestamps)
                 } else {
                     source = imported
                     lines = parsed
-                    importMessage = "متن همگام با موفقیت وارد شد."
+                    importMessage = context.getString(R.string.lyrics_import_success)
                     prefs.edit().putString("lrc_$trackId", imported).apply()
                 }
             }
@@ -57,13 +58,13 @@ fun LyricsScreen(trackId: Long, positionMs: Long, modifier: Modifier = Modifier)
     Column(modifier.fillMaxSize()) {
         Row(Modifier.fillMaxWidth().padding(vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f)) {
-                Text("متن هماهنگ آهنگ", color = Color.White, fontSize = 20.sp, fontWeight = FontWeight.Bold)
-                Text(if (lines.isEmpty()) "فایل LRC را برای این آهنگ وارد کن" else lines.size.toString() + " خط متن", color = Color.Gray, fontSize = 12.sp)
+                Text(stringResource(R.string.synchronized_lyrics), color = Color.White, fontSize = 20.sp, fontWeight = FontWeight.Bold)
+                Text(if (lines.isEmpty()) stringResource(R.string.import_lrc_for_track) else stringResource(R.string.lyric_line_count, lines.size), color = Color.Gray, fontSize = 12.sp)
             }
             Button(onClick = { importMessage = null; picker.launch(arrayOf("text/plain", "application/octet-stream")) }, enabled = trackId > 0L) {
                 Icon(Icons.Default.Description, null)
                 Spacer(Modifier.width(5.dp))
-                Text("واردکردن LRC")
+                Text(stringResource(R.string.import_lrc))
             }
         }
         importMessage?.let { message ->
@@ -71,7 +72,7 @@ fun LyricsScreen(trackId: Long, positionMs: Long, modifier: Modifier = Modifier)
         }
         if (lines.isEmpty()) {
             Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                Text("متن ساختگی نمایش داده نمی‌شود؛ فایل LRC واقعی را وارد کن.", color = Color.Gray)
+                Text(stringResource(R.string.lyrics_no_fake), color = Color.Gray)
             }
         } else {
             LazyColumn(
