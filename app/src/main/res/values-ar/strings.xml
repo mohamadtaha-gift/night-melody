@@ -186,4 +186,22 @@
     <string name="replaygain_album">الألبوم</string>
     <string name="replaygain_preamp">التهيئة المسبقة</string>
     <string name="replaygain_prevent_clipping">منع تشويه الصوت</string>
+
+    <string name="edit_audio_tags">تحرير بيانات الصوت</string>
+    <string name="tag_title">العنوان</string>
+    <string name="tag_artist">الفنان</string>
+    <string name="tag_album">الألبوم</string>
+    <string name="tag_album_artist">فنان الألبوم</string>
+    <string name="tag_genre">النوع</string>
+    <string name="tag_year">السنة</string>
+    <string name="tag_track_number">رقم المقطع</string>
+    <string name="tag_disc_number">رقم القرص</string>
+    <string name="tag_composer">الملحن</string>
+    <string name="tag_comment">تعليق</string>
+    <string name="saving">جارٍ الحفظ…</string>
+    <string name="save">حفظ</string>
+    <string name="tag_write_permission_required">اختر الملف الصوتي وامنح إذن القراءة والكتابة لتحرير بياناته.</string>
+    <string name="tag_save_success">تم حفظ بيانات الصوت والتحقق منها.</string>
+    <string name="tag_save_failed">تعذر حفظ بيانات الصوت أو التحقق منها.</string>
+
 </resources>
