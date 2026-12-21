@@ -143,4 +143,11 @@
     <string name="kashoob_site">کاشوب · محتوای مذهبی</string>
     <string name="favorite_artist_updates">تازه‌های خواننده‌های محبوب</string>
     <string name="favorite_artist_updates_note">خواننده را انتخاب کن تا تازه‌ترین آثارش در موزیکدل جست‌وجو شود. نتایج آنلاین نمایش داده می‌شوند و به سایت وابسته‌اند.</string>
+    <string name="appearance_theme">پوستهٔ برنامه</string>
+    <string name="appearance_theme_description">رنگ‌بندی شبانه را انتخاب کن؛ انتخابت روی همین دستگاه ذخیره می‌شود.</string>
+    <string name="theme_violet">بنفش و طلایی</string>
+    <string name="theme_ocean">اقیانوسی</string>
+    <string name="theme_ruby">یاقوتی</string>
+    <string name="theme_blue">آبی نیمه‌شب</string>
+    <string name="theme_amber">کهربایی</string>
 </resources>
