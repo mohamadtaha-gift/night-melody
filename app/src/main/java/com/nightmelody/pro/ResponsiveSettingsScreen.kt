@@ -2,6 +2,7 @@ package com.nightmelody.pro
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
@@ -98,7 +99,7 @@ private fun SettingsOptions(
 
  
 @Composable
-private fun SettingsPanel(content: @Composable Column.() -> Unit) {
+private fun SettingsPanel(content: @Composable ColumnScope.() -> Unit) {
     val shape = androidx.compose.foundation.shape.RoundedCornerShape(22.dp)
     androidx.compose.material3.Surface(
         modifier = Modifier.fillMaxWidth(),
