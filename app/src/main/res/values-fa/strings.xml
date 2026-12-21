@@ -226,4 +226,5 @@
     <plurals name="group_collection_count"><item quantity="one">%1$d مجموعه</item><item quantity="other">%1$d مجموعه</item></plurals>
     <plurals name="lyric_line_count"><item quantity="one">%1$d خط متن</item><item quantity="other">%1$d خط متن</item></plurals>
     <plurals name="playlist_track_count"><item quantity="one">%1$d آهنگ</item><item quantity="other">%1$d آهنگ</item></plurals>
+    <string name="follow_artist">دنبال کردن خواننده</string><string name="unfollow_artist">لغو دنبال کردن خواننده</string>
 </resources>
