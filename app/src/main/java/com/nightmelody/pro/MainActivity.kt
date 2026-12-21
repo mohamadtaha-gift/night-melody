@@ -373,6 +373,8 @@ private fun NightMelodyScreen() {
             containerColor = Night,
             topBar = {
                 if (!showNowPlaying) {
+                BoxWithConstraints(Modifier.fillMaxWidth()) {
+                val compactHeader = maxWidth < 400.dp
                 Column(
                     Modifier.fillMaxWidth()
                         .background(
@@ -380,11 +382,11 @@ private fun NightMelodyScreen() {
                             RoundedCornerShape(bottomStart = 26.dp, bottomEnd = 26.dp)
                         )
                         .border(1.dp, Color(0xFF49375F), RoundedCornerShape(bottomStart = 26.dp, bottomEnd = 26.dp))
-                        .padding(horizontal = 20.dp, vertical = 16.dp)
+                        .padding(horizontal = if (compactHeader) 12.dp else 20.dp, vertical = if (compactHeader) 10.dp else 16.dp)
                 ) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Box(
-                            Modifier.size(48.dp)
+                            Modifier.size(if (compactHeader) 40.dp else 48.dp)
                                 .background(Brush.linearGradient(listOf(Violet, Gold)), RoundedCornerShape(16.dp))
                                 .border(1.dp, Color(0xFFFFE7B0).copy(alpha = 0.35f), RoundedCornerShape(16.dp)),
                             contentAlignment = Alignment.Center
@@ -394,8 +396,8 @@ private fun NightMelodyScreen() {
                         Spacer(Modifier.width(12.dp))
                         Column(Modifier.weight(1f)) {
                             Text("NIGHT MELODY", color = Gold, fontSize = 11.sp, letterSpacing = 2.8.sp, fontWeight = FontWeight.Bold)
-                            Text("PRO", color = Color.White, fontSize = 34.sp, lineHeight = 36.sp, fontWeight = FontWeight.ExtraBold)
-                            Text(stringResource(R.string.app_tagline), color = Color(0xFFB9A9D0), fontSize = 10.sp, letterSpacing = 0.3.sp)
+                            Text("PRO", color = Color.White, fontSize = if (compactHeader) 27.sp else 34.sp, lineHeight = if (compactHeader) 29.sp else 36.sp, fontWeight = FontWeight.ExtraBold)
+                            if (!compactHeader) Text(stringResource(R.string.app_tagline), color = Color(0xFFB9A9D0), fontSize = 10.sp, letterSpacing = 0.3.sp)
                         }
                         IconButton(
                             onClick = {
@@ -413,7 +415,7 @@ private fun NightMelodyScreen() {
                                 .border(1.dp, Color(0xFF59446F), CircleShape)
                         ) { Icon(Icons.Default.Settings, stringResource(R.string.settings), tint = Color.White) }
                     }
-                    Spacer(Modifier.height(16.dp))
+                    Spacer(Modifier.height(if (compactHeader) 8.dp else 16.dp))
                     Row(
                         Modifier.fillMaxWidth()
                             .background(Color(0xFF21182F).copy(alpha = 0.82f), RoundedCornerShape(17.dp))
@@ -435,7 +437,7 @@ private fun NightMelodyScreen() {
                             )
                         )
                     }
-                    Spacer(Modifier.height(12.dp))
+                    Spacer(Modifier.height(if (compactHeader) 6.dp else 12.dp))
                     Row(
                         Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
                         horizontalArrangement = Arrangement.spacedBy(7.dp),
@@ -465,6 +467,7 @@ private fun NightMelodyScreen() {
                             }
                         }
                     }
+                }
                 }
                 }
             },
