@@ -50,9 +50,9 @@ fun AudioTuningScreen(modifier: Modifier = Modifier) {
     var menu by remember { mutableStateOf(false) }
 
     Column(modifier.fillMaxSize().padding(vertical = 10.dp)) {
-        Text("تنظیم صدای واقعی", color = Color.White, fontSize = 21.sp)
+        Text("پردازش صوتی دستگاه", color = Color.White, fontSize = 21.sp)
         Text(
-            "اکولایزر و افکت‌ها روی Audio Session فعال اعمال می‌شوند؛ تعداد باندهای سخت‌افزاری ممکن است متفاوت باشد.",
+            "افکت‌ها به نشست صوتی پخش‌کننده متصل می‌شوند؛ پشتیبانی و نتیجه به پیاده‌سازی صوتی دستگاه بستگی دارد.",
             color = Color.Gray, fontSize = 12.sp
         )
         Spacer(Modifier.height(16.dp))
@@ -74,14 +74,14 @@ fun AudioTuningScreen(modifier: Modifier = Modifier) {
 
         Spacer(Modifier.height(12.dp))
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-            Text("تنظیم دستی پنج‌باندی", color = Color.White, fontSize = 15.sp)
+            Text("تنظیم پنج ناحیه فرکانسی", color = Color.White, fontSize = 15.sp)
             Switch(checked = customBands, onCheckedChange = {
                 customBands = it
                 prefs.edit().putBoolean("custom_bands_enabled", it).apply()
             })
         }
         Text(
-            "مقادیر این پنج ناحیه به تعداد باندهای اکولایزر دستگاه نگاشت می‌شوند.",
+            "این پنج کنترل به باندهای واقعی اکولایزر دستگاه نگاشت می‌شوند؛ تعداد و فرکانس مرکزی باندها را دستگاه تعیین می‌کند.",
             color = Color.Gray, fontSize = 11.sp
         )
         bandNames.forEachIndexed { index, name ->
@@ -110,7 +110,7 @@ fun AudioTuningScreen(modifier: Modifier = Modifier) {
         Text("${spatial.toInt()} / 1000", color = Color.Gray, fontSize = 11.sp)
 
         Spacer(Modifier.height(6.dp))
-        Text("متعادل‌سازی بلندی صدا", color = Color.White)
+        Text("تقویت بلندی صدا", color = Color.White)
         Slider(value = loudness, onValueChange = {
             loudness = it
             prefs.edit().putInt("loudness", it.toInt()).apply()
