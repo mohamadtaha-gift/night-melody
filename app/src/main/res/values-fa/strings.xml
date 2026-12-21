@@ -170,4 +170,6 @@
     <string name="backup_import_success">نسخه پشتیبان با موفقیت بازیابی شد.</string>
     <string name="backup_operation_failed">عملیات پشتیبان‌گیری ناموفق بود. فایل انتخابی را بررسی کنید.</string>
     <string name="backup_invalid_or_failed">این نسخه پشتیبان معتبر نیست یا بازیابی آن انجام نشد.</string>
+    <string name="backup_import_confirmation">بازیابی، اطلاعات فعلی علاقه‌مندی‌ها و فهرست‌های پخش را با اطلاعات فایل جایگزین می‌کند. ادامه می‌دهید؟</string>
+    <string name="continue_action">ادامه</string>
 </resources>
