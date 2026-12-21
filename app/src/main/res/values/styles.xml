@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="NightMelodyTheme" parent="Theme.AppCompat.DayNight.NoActionBar">
+        <item name="colorAccent">#9A67FF</item>
+        <item name="android:fontFamily">sans</item>
+        <item name="android:statusBarColor">#090611</item>
+        <item name="android:navigationBarColor">#090611</item>
+        <item name="android:windowLightStatusBar">false</item>
+        <item name="android:windowActionModeOverlay">true</item>
+    </style>
+</resources>

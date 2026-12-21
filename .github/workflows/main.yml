@@ -1,70 +1,68 @@
-
-name: Build Night Melody APK
+name: NIGHT MELODY PRO - Android APK
 
 on:
+  # Manual only: no APK is produced by source commits or compile checks.
   workflow_dispatch:
-  push:
-    branches:
-      - main
 
 permissions:
   contents: read
 
+concurrency:
+  group: night-melody-debug-apk
+  cancel-in-progress: false
+
 jobs:
   build:
-    name: Build debug APK
+    name: Build native Android debug APK
     runs-on: ubuntu-latest
-
+    timeout-minutes: 30
     steps:
-      - name: Checkout project
-        uses: actions/checkout@v4
+      - name: Checkout
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 1
 
-      - name: Extract project ZIP
-        run: |
-          unzip -q Night-Melody-Pro-CloudBuild.zip -d source
-          test -f source/Night-Melody-Pro/settings.gradle.kts
-          test -f source/Night-Melody-Pro/app/build.gradle.kts
-
-      - name: Set up Java 17
-        uses: actions/setup-java@v4
+      - name: Set up JDK 17
+        uses: actions/setup-java@v6
         with:
           distribution: temurin
-          java-version: '17'
+          java-version: "17"
 
+      - name: Accept Android SDK licenses
+        env:
+          ANDROID_SDK_ROOT: /usr/local/lib/android/sdk
+        run: |
+          SDKMANAGER="$ANDROID_SDK_ROOT/cmdline-tools/latest/bin/sdkmanager"
+          set +o pipefail
+          yes | "$SDKMANAGER" --licenses
+          set -o pipefail
 
-      - name: Set up Android SDK
+      - name: Install Android SDK 36
+        env:
+          ANDROID_SDK_ROOT: /usr/local/lib/android/sdk
+        run: |
+          "$ANDROID_SDK_ROOT/cmdline-tools/latest/bin/sdkmanager" "platform-tools" "platforms;android-36" "build-tools;36.0.0"
+
+      - name: Set up Gradle 8.11.1
+        uses: gradle/actions/setup-gradle@v6
+        with:
+          gradle-version: "8.11.1"
+
+      - name: Build debug APK
+        run: gradle :app:assembleDebug --no-daemon
+
+      - name: Verify APK and calculate checksum
         shell: bash
         run: |
-          SDK_ROOT="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}}"
-          echo "ANDROID_HOME=$SDK_ROOT" >> "$GITHUB_ENV"
-          echo "$SDK_ROOT/platform-tools" >> "$GITHUB_PATH"
+          APK="app/build/outputs/apk/debug/app-debug.apk"
+          test -s "$APK"
+          sha256sum "$APK"
+          ls -lh "$APK"
 
-          SDKMANAGER=$(find "$SDK_ROOT/cmdline-tools" -type f -name sdkmanager 2>/dev/null | head -n 1)
-
-          if [ -z "$SDKMANAGER" ]; then
-            echo "ERROR: sdkmanager not found"
-            exit 1
-          fi
-
-          yes | "$SDKMANAGER" --licenses || true
-
-          "$SDKMANAGER" --install \
-            "platform-tools" \
-            "platforms;android-35" \
-            "build-tools;35.0.0"
-
-
-      - name: Set up Gradle
-        uses: gradle/actions/setup-gradle@v4
+      - name: Upload installable debug APK
+        uses: actions/upload-artifact@v7
         with:
-          gradle-version: '8.11.1'
-
-      - name: Build APK
-        run: gradle -p source/Night-Melody-Pro --no-daemon assembleDebug
-
-      - name: Upload APK
-        uses: actions/upload-artifact@v4
-        with:
-          name: Night-Melody-APK
-          path: source/Night-Melody-Pro/app/build/outputs/apk/debug/app-debug.apk
+          name: NIGHT-MELODY-PRO-debug-apk
+          path: app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
+          retention-days: 14
