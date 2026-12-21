@@ -135,6 +135,105 @@ private fun VerticalEqualizerBand(
 }
 
 @Composable
+private fun EqualizerCurvePreview(values: List<Float>, modifier: Modifier = Modifier) {
+    val animated = List(5) { index ->
+        androidx.compose.animation.core.animateFloatAsState(
+            targetValue = values[index],
+            label = "equalizer-curve-$index"
+        ).value
+    }
+    val primary = MaterialTheme.colorScheme.primary
+    val accent = MaterialTheme.colorScheme.secondary
+    val muted = MaterialTheme.colorScheme.onSurfaceVariant
+
+    Column(modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(5.dp)) {
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+            Text("-15 dB", color = muted, fontSize = 10.sp)
+            Text("0 dB", color = muted, fontSize = 10.sp)
+            Text("+15 dB", color = muted, fontSize = 10.sp)
+        }
+        Canvas(Modifier.fillMaxWidth().height(112.dp)) {
+            val left = 10.dp.toPx()
+            val right = size.width - left
+            val top = 5.dp.toPx()
+            val bottom = size.height - 7.dp.toPx()
+            val center = (top + bottom) / 2f
+            val usableHeight = (bottom - top) * 0.43f
+            val points = animated.mapIndexed { index, value ->
+                Offset(
+                    x = left + (right - left) * index / 4f,
+                    y = center - (value / 1500f).coerceIn(-1f, 1f) * usableHeight
+                )
+            }
+
+            for (line in 0..4) {
+                val y = top + (bottom - top) * line / 4f
+                drawLine(
+                    color = muted.copy(alpha = if (line == 2) 0.34f else 0.13f),
+                    start = Offset(left, y),
+                    end = Offset(right, y),
+                    strokeWidth = if (line == 2) 1.4.dp.toPx() else 1.dp.toPx()
+                )
+            }
+            for (index in 0..4) {
+                val x = left + (right - left) * index / 4f
+                drawLine(
+                    color = muted.copy(alpha = 0.12f),
+                    start = Offset(x, top),
+                    end = Offset(x, bottom),
+                    strokeWidth = 1.dp.toPx()
+                )
+            }
+
+            val curve = androidx.compose.ui.graphics.Path().apply {
+                moveTo(points.first().x, points.first().y)
+                for (index in 0 until points.lastIndex) {
+                    val current = points[index]
+                    val next = points[index + 1]
+                    val middleX = (current.x + next.x) / 2f
+                    cubicTo(middleX, current.y, middleX, next.y, next.x, next.y)
+                }
+            }
+            val fill = androidx.compose.ui.graphics.Path().apply {
+                addPath(curve)
+                lineTo(points.last().x, bottom)
+                lineTo(points.first().x, bottom)
+                close()
+            }
+            drawPath(
+                fill,
+                brush = Brush.verticalGradient(
+                    colors = listOf(accent.copy(alpha = 0.27f), primary.copy(alpha = 0.015f)),
+                    startY = top,
+                    endY = bottom
+                )
+            )
+            drawPath(
+                curve,
+                color = accent.copy(alpha = 0.22f),
+                style = androidx.compose.ui.graphics.drawscope.Stroke(
+                    width = 10.dp.toPx(),
+                    cap = androidx.compose.ui.graphics.StrokeCap.Round
+                )
+            )
+            drawPath(
+                curve,
+                brush = Brush.horizontalGradient(listOf(primary, accent, primary)),
+                style = androidx.compose.ui.graphics.drawscope.Stroke(
+                    width = 3.dp.toPx(),
+                    cap = androidx.compose.ui.graphics.StrokeCap.Round
+                )
+            )
+            points.forEach { point ->
+                drawCircle(accent.copy(alpha = 0.20f), 10.dp.toPx(), point)
+                drawCircle(accent, 4.5.dp.toPx(), point)
+                drawCircle(Color.White.copy(alpha = 0.95f), 1.8.dp.toPx(), point)
+            }
+        }
+    }
+}
+
+@Composable
 private fun AudioControlCard(
     title: String,
     valueLabel: String,
@@ -272,7 +371,9 @@ fun AudioTuningScreen(modifier: Modifier = Modifier) {
                     }
                 })
             }
-            Spacer(Modifier.height(12.dp))
+            Spacer(Modifier.height(8.dp))
+            EqualizerCurvePreview(bands.toList())
+            Spacer(Modifier.height(8.dp))
             Row(
                 Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.SpaceEvenly,
