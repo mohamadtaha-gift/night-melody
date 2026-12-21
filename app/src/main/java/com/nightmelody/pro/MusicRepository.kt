@@ -12,7 +12,8 @@ class MusicRepository(private val context: Context) {
             MediaStore.Audio.Media.TITLE,
             MediaStore.Audio.Media.ARTIST,
             MediaStore.Audio.Media.ALBUM,
-            MediaStore.Audio.Media.DURATION
+            MediaStore.Audio.Media.DURATION,
+            MediaStore.Audio.Media.ALBUM_ID
         )
         val selection = "${MediaStore.Audio.Media.IS_MUSIC} != 0"
         val result = mutableListOf<MusicTrack>()
@@ -25,6 +26,7 @@ class MusicRepository(private val context: Context) {
             val artistCol = cursor.getColumnIndexOrThrow(MediaStore.Audio.Media.ARTIST)
             val albumCol = cursor.getColumnIndexOrThrow(MediaStore.Audio.Media.ALBUM)
             val durationCol = cursor.getColumnIndexOrThrow(MediaStore.Audio.Media.DURATION)
+            val albumIdCol = cursor.getColumnIndexOrThrow(MediaStore.Audio.Media.ALBUM_ID)
             while (cursor.moveToNext()) {
                 val id = cursor.getLong(idCol)
                 result += MusicTrack(
@@ -33,7 +35,8 @@ class MusicRepository(private val context: Context) {
                     artist = cursor.getString(artistCol) ?: "Unknown artist",
                     album = cursor.getString(albumCol) ?: "Unknown album",
                     durationMs = cursor.getLong(durationCol),
-                    uri = ContentUris.withAppendedId(collection, id)
+                    uri = ContentUris.withAppendedId(collection, id),
+                    albumArtUri = ContentUris.withAppendedId(MediaStore.Audio.Albums.EXTERNAL_CONTENT_URI, cursor.getLong(albumIdCol))
                 )
             }
         }
