@@ -30,6 +30,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.core.content.ContextCompat
+import androidx.media3.common.C
 import androidx.media3.common.MediaItem
 import androidx.media3.common.MediaMetadata
 import androidx.media3.common.Player
@@ -38,11 +39,17 @@ import androidx.media3.session.SessionToken
 import com.google.common.util.concurrent.ListenableFuture
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
+import kotlinx.coroutines.delay
 
 private val Night = Color(0xFF090611)
 private val Panel = Color(0xFF171126)
 private val Violet = Color(0xFF9A67FF)
 private val Gold = Color(0xFFE6C47A)
+
+private fun formatTime(ms: Long): String {
+    val seconds = ms.coerceAtLeast(0L) / 1000L
+    return String.format(java.util.Locale.ROOT, "%d:%02d", seconds / 60L, seconds % 60L)
+}
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -63,6 +70,10 @@ private fun NightMelodyScreen() {
     var selectedTab by remember { mutableStateOf("آهنگ‌ها") }
     val collections = remember { LibraryCollections(context) }
     var favorites by remember { mutableStateOf(collections.favorites()) }
+    var currentPosition by remember { mutableFloatStateOf(0f) }
+    var totalDuration by remember { mutableFloatStateOf(1f) }
+    var shuffleEnabled by remember { mutableStateOf(false) }
+    var repeatMode by remember { mutableIntStateOf(Player.REPEAT_MODE_OFF) }
 
     val permission = if (Build.VERSION.SDK_INT >= 33) Manifest.permission.READ_MEDIA_AUDIO
         else Manifest.permission.READ_EXTERNAL_STORAGE
@@ -86,6 +97,18 @@ private fun NightMelodyScreen() {
         future.addListener({
             runCatching { controller = future.get() }
         }, ContextCompat.getMainExecutor(context))
+    }
+
+    LaunchedEffect(controller) {
+        while (true) {
+            controller?.let { player ->
+                currentPosition = player.currentPosition.coerceAtLeast(0L).toFloat()
+                totalDuration = (player.duration.takeIf { it != C.TIME_UNSET && it > 0L } ?: 1L).toFloat()
+                shuffleEnabled = player.shuffleModeEnabled
+                repeatMode = player.repeatMode
+            }
+            delay(450)
+        }
     }
 
     DisposableEffect(controller) {
@@ -166,6 +189,36 @@ private fun NightMelodyScreen() {
                         }
                         IconButton(onClick = { controller?.seekToNextMediaItem() }) { Icon(Icons.Default.SkipNext, null, tint = Color.White) }
                     }
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        IconButton(onClick = {
+                            controller?.let { it.shuffleModeEnabled = !it.shuffleModeEnabled }
+                        }) { Icon(Icons.Default.Shuffle, "Shuffle", tint = if (shuffleEnabled) Gold else Color.Gray) }
+                        Column(Modifier.weight(1f)) {
+                            Slider(
+                                value = currentPosition.coerceIn(0f, totalDuration),
+                                onValueChange = { currentPosition = it },
+                                onValueChangeFinished = { controller?.seekTo(currentPosition.toLong()) },
+                                valueRange = 0f..totalDuration.coerceAtLeast(1f),
+                                colors = SliderDefaults.colors(thumbColor = Gold, activeTrackColor = Violet, inactiveTrackColor = Color.DarkGray)
+                            )
+                            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                                Text(formatTime(currentPosition.toLong()), color = Color.Gray, fontSize = 10.sp)
+                                Text(formatTime(totalDuration.toLong()), color = Color.Gray, fontSize = 10.sp)
+                            }
+                        }
+                        IconButton(onClick = {
+                            controller?.let {
+                                it.repeatMode = when (it.repeatMode) {
+                                    Player.REPEAT_MODE_OFF -> Player.REPEAT_MODE_ALL
+                                    Player.REPEAT_MODE_ALL -> Player.REPEAT_MODE_ONE
+                                    else -> Player.REPEAT_MODE_OFF
+                                }
+                            }
+                        }) {
+                            Icon(if (repeatMode == Player.REPEAT_MODE_ONE) Icons.Default.RepeatOne else Icons.Default.Repeat,
+                                "Repeat", tint = if (repeatMode == Player.REPEAT_MODE_OFF) Color.Gray else Gold)
+                        }
+                    }
                     Spacer(Modifier.height(8.dp))
                     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceAround) {
                         listOf("خانه", "آهنگ‌ها", "پلی‌لیست", "مرورگر", "تنظیمات").forEach { tab ->
@@ -222,7 +275,17 @@ private fun NightMelodyScreen() {
                                                     MediaMetadata.Builder().setTitle(track.title).setArtist(track.artist)
                                                         .setAlbumTitle(track.album).build()
                                                 ).build()
-                                            player.setMediaItem(item); player.prepare(); player.play()
+                                            val queue = filtered.map { queued ->
+                                                MediaItem.Builder()
+                                                    .setUri(queued.uri)
+                                                    .setMediaId(queued.id.toString())
+                                                    .setMediaMetadata(
+                                                        MediaMetadata.Builder().setTitle(queued.title)
+                                                            .setArtist(queued.artist).setAlbumTitle(queued.album).build()
+                                                    ).build()
+                                            }
+                                            player.setMediaItems(queue, filtered.indexOf(track), 0L)
+                                            player.prepare(); player.play()
                                             collections.recordPlay(track.id)
                                             currentTitle = track.title
                                         }
