@@ -60,9 +60,20 @@ class LibraryCollections(context: Context) {
         val plays = prefs.getString("play_counts", "{}") ?: "{}"
         val json = runCatching { JSONObject(plays) }.getOrElse { JSONObject() }
         json.put(trackId.toString(), json.optInt(trackId.toString(), 0) + 1)
+        val history = recentlyPlayed().filterNot { it == trackId }.toMutableList()
+        history.add(0, trackId)
         prefs.edit().putString("play_counts", json.toString())
+            .putString("recent_history", JSONArray(history.take(200)).toString())
             .putLong("last_played_track", trackId)
             .putLong("last_played_at", System.currentTimeMillis()).apply()
+    }
+
+    fun recentlyPlayed(): List<Long> {
+        val raw = prefs.getString("recent_history", "[]") ?: "[]"
+        return runCatching {
+            val json = JSONArray(raw)
+            (0 until json.length()).mapNotNull { json.optLong(it).takeIf { id -> id > 0L } }
+        }.getOrDefault(emptyList())
     }
 
     fun playCount(trackId: Long): Int {
@@ -81,6 +92,7 @@ class LibraryCollections(context: Context) {
         playlists().forEach { lists.put(it, JSONArray(playlistTrackIds(it))) }
         root.put("playlists", lists)
         root.put("play_counts", JSONObject(prefs.getString("play_counts", "{}") ?: "{}"))
+        root.put("recent_history", JSONArray(recentlyPlayed()))
         return root.toString(2)
     }
 
@@ -100,6 +112,7 @@ class LibraryCollections(context: Context) {
         editor.putStringSet("favorites", favorites.map(Long::toString).toSet())
             .putStringSet("playlist_names", names)
             .putString("play_counts", root.optJSONObject("play_counts")?.toString() ?: "{}")
+            .putString("recent_history", root.optJSONArray("recent_history")?.toString() ?: "[]")
             .apply()
         true
     }.getOrDefault(false)
