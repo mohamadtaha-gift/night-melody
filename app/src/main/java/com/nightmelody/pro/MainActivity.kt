@@ -595,9 +595,9 @@ private fun NightMelodyScreen() {
                                 )
                             )
                         ) {
-                            Column(Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 5.dp)) {
+                            Column(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 3.dp)) {
                                 Row(
-                                    Modifier.fillMaxWidth().height(42.dp),
+                                    Modifier.fillMaxWidth().height(40.dp),
                                     verticalAlignment = Alignment.CenterVertically
                                 ) {
                                     Column(Modifier.weight(1f)) {
@@ -634,7 +634,7 @@ private fun NightMelodyScreen() {
                                 }
                                 ScrollableTabRow(
                                     selectedTabIndex = libraryTabOrder.indexOf(selectedTab).coerceAtLeast(0),
-                                    modifier = Modifier.fillMaxWidth().height(42.dp),
+                                    modifier = Modifier.fillMaxWidth().height(38.dp),
                                     edgePadding = 0.dp,
                                     containerColor = Color.Transparent,
                                     contentColor = Gold,
@@ -727,11 +727,11 @@ private fun NightMelodyScreen() {
                             }
                     ) {
                         Row(
-                            Modifier.fillMaxWidth().height(62.dp).clickable { showNowPlaying = true }
+                            Modifier.fillMaxWidth().height(56.dp).clickable { showNowPlaying = true }
                                 .padding(horizontal = 10.dp, vertical = 5.dp),
                             verticalAlignment = Alignment.CenterVertically
                         ) {
-                            TrackArtwork(currentArtwork, Modifier.size(42.dp), RoundedCornerShape(10.dp))
+                            TrackArtwork(currentArtwork, Modifier.size(40.dp), RoundedCornerShape(10.dp))
                             Spacer(Modifier.width(10.dp))
                             Column(Modifier.weight(1f)) {
                                 Text(currentTitle, color = Color.White, maxLines = 1, overflow = TextOverflow.Ellipsis,
@@ -756,7 +756,7 @@ private fun NightMelodyScreen() {
                             trackColor = Panel
                         )
                         NavigationBar(
-                            modifier = Modifier.height(58.dp),
+                            modifier = Modifier.height(56.dp),
                             containerColor = Panel.copy(alpha = 0.98f),
                             tonalElevation = 8.dp
                         ) {
@@ -810,7 +810,7 @@ private fun NightMelodyScreen() {
             ) {
                 if (!showNowPlaying && selectedTab in libraryTabs && !isNestedDetail) {
                 Row(
-                    Modifier.fillMaxWidth().padding(top = 10.dp, bottom = 8.dp),
+                    Modifier.fillMaxWidth().padding(top = 5.dp, bottom = 5.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Text(
