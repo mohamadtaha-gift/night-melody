@@ -167,6 +167,7 @@ class LibraryCollections(context: Context) {
         val lists = root.optJSONObject("playlists") ?: return false
         val covers = root.optJSONObject("playlist_artwork") ?: JSONObject()
         val albumCovers = root.optJSONObject("album_artwork") ?: JSONObject()
+        if (lists.length() > 500 || favoritesJson.length() > 100_000) return false
         val names = mutableSetOf<String>()
         val editor = prefs.edit()
         val existingKeys = prefs.all.keys
@@ -176,14 +177,14 @@ class LibraryCollections(context: Context) {
         for (i in 0 until listNames.length()) {
             val originalName = listNames.optString(i)
             val name = originalName.trim().take(48)
-            if (name.isBlank()) return false
+            if (name.isBlank() || !names.add(name)) return false
             val tracks = lists.optJSONArray(originalName) ?: return false
+            if (tracks.length() > 10_000) return false
             val cleanIds = JSONArray()
             for (index in 0 until tracks.length()) {
                 val id = tracks.optLong(index, -1L)
                 if (id > 0L) cleanIds.put(id)
             }
-            names.add(name)
             editor.putString("playlist_$name", cleanIds.toString())
             val cover = covers.optString(originalName).takeIf(::isSafeArtworkUri)
             if (cover != null) editor.putString("playlist_art_$name", cover)
@@ -196,12 +197,24 @@ class LibraryCollections(context: Context) {
             val value = albumCovers.optString(key)
             if (key.startsWith("album_art_") && isSafeArtworkUri(value)) editor.putString(key, value)
         }
-        val playCounts = root.optJSONObject("play_counts") ?: JSONObject()
-        val history = root.optJSONArray("recent_history") ?: JSONArray()
-        editor.putStringSet("favorites", favorites.map(Long::toString).toSet())
+        val rawPlayCounts = root.optJSONObject("play_counts") ?: JSONObject()
+        val playCounts = JSONObject()
+        val countKeys = rawPlayCounts.keys()
+        while (countKeys.hasNext()) {
+            val key = countKeys.next()
+            val trackId = key.toLongOrNull() ?: continue
+            if (trackId > 0L) playCounts.put(key, rawPlayCounts.optInt(key, 0).coerceIn(0, 1_000_000))
+        }
+        val rawHistory = root.optJSONArray("recent_history") ?: JSONArray()
+        val historyIds = LinkedHashSet<Long>()
+        for (index in 0 until minOf(rawHistory.length(), 200)) {
+            val id = rawHistory.optLong(index, -1L)
+            if (id > 0L) historyIds.add(id)
+        }
+        editor.putStringSet("favorites", favorites.take(100_000).map(Long::toString).toSet())
             .putStringSet("playlist_names", names)
             .putString("play_counts", playCounts.toString())
-            .putString("recent_history", history.toString())
+            .putString("recent_history", JSONArray(historyIds).toString())
             .apply()
         true
     }.getOrDefault(false)
