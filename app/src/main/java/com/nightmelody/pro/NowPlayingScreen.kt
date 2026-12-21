@@ -11,9 +11,7 @@ import android.os.Looper
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.core.content.ContextCompat
-import androidx.compose.foundation.Canvas
 import androidx.compose.ui.geometry.CornerRadius
-import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import kotlin.math.hypot
 import kotlin.math.pow
@@ -47,7 +45,6 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.StrokeCap
-import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalContext
@@ -292,6 +289,7 @@ fun NowPlayingScreen(
             colors = ButtonDefaults.outlinedButtonColors(contentColor = MaterialTheme.colorScheme.secondary)
         ) { Text(stringResource(R.string.audio_visualizer)) }
         if (visualizerExpanded && visualizerPermissionGranted) {
+            val visualizerColor = MaterialTheme.colorScheme.secondary
             Canvas(Modifier.fillMaxWidth().height(68.dp).padding(horizontal = 8.dp, vertical = 4.dp)) {
                 val count = visualizerLevels.size.coerceAtLeast(1)
                 val slot = size.width / count
@@ -299,7 +297,7 @@ fun NowPlayingScreen(
                 visualizerLevels.forEachIndexed { index, level ->
                     val barHeight = (level.coerceIn(0f, 1f) * size.height).coerceAtLeast(2.dp.toPx())
                     drawRoundRect(
-                        color = MaterialTheme.colorScheme.secondary,
+                        color = visualizerColor,
                         topLeft = Offset(index * slot + (slot - barWidth) / 2f, size.height - barHeight),
                         size = Size(barWidth, barHeight),
                         cornerRadius = CornerRadius(barWidth / 2f, barWidth / 2f)
