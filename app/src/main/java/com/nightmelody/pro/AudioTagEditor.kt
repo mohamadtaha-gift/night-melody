@@ -80,6 +80,34 @@ internal object AudioTagEditor {
         }
     }
 
+    fun readContentUri(context: Context, uri: Uri): Edit {
+        val displayName = queryDisplayName(context, uri)
+            ?: throw IOException("Unable to determine the selected audio file name")
+        val extension = displayName.substringAfterLast('.', "").lowercase()
+        require(extension in supportedExtensions) { "This audio format is not supported for tag editing" }
+        val temporary = File.createTempFile("nightmelody-read-", ".$extension", context.cacheDir)
+        try {
+            context.contentResolver.openInputStream(uri)?.use { input ->
+                FileOutputStream(temporary).use { output -> input.copyTo(output) }
+            } ?: throw IOException("Unable to read the selected audio file")
+            val tag = AudioFileIO.read(temporary).tag
+            return Edit(
+                title = tag?.getFirst(FieldKey.TITLE).orEmpty(),
+                artist = tag?.getFirst(FieldKey.ARTIST).orEmpty(),
+                album = tag?.getFirst(FieldKey.ALBUM).orEmpty(),
+                albumArtist = tag?.getFirst(FieldKey.ALBUM_ARTIST).orEmpty(),
+                genre = tag?.getFirst(FieldKey.GENRE).orEmpty(),
+                year = tag?.getFirst(FieldKey.YEAR).orEmpty(),
+                track = tag?.getFirst(FieldKey.TRACK).orEmpty(),
+                disc = tag?.getFirst(FieldKey.DISC_NO).orEmpty(),
+                composer = tag?.getFirst(FieldKey.COMPOSER).orEmpty(),
+                comment = tag?.getFirst(FieldKey.COMMENT).orEmpty()
+            )
+        } finally {
+            temporary.delete()
+        }
+    }
+
     internal fun updateFile(file: File, edit: Edit) {
         require(file.isFile && file.length() > 0L) { "Audio file is empty or unavailable" }
         require(isSupportedName(file.name)) { "This audio format is not supported for tag editing" }
