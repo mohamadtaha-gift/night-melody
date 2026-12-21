@@ -142,7 +142,7 @@
     <string name="musicdel_site">موزیکدل</string>
     <string name="kashoob_site">کاشوب · محتوای مذهبی</string>
     <string name="favorite_artist_updates">تازه‌های خواننده‌های محبوب</string>
-    <string name="favorite_artist_updates_note">خواننده را انتخاب کن تا تازه‌ترین آثارش در موزیکدل جست‌وجو شود. نتایج آنلاین نمایش داده می‌شوند و به سایت وابسته‌اند.</string>
+    <string name="favorite_artist_updates_note">ابتدا کاتالوگ اپل را بررسی کن و سپس آثار هنرمند را در موزیکدل و کاشوب جست‌وجو کن. گزینه‌های دریافت در اختیار خود هر منبع است.</string>
     <string name="appearance_theme">پوستهٔ برنامه</string>
     <string name="appearance_theme_description">رنگ‌بندی شبانه را انتخاب کن؛ انتخابت روی همین دستگاه ذخیره می‌شود.</string>
     <string name="theme_violet">بنفش و طلایی</string>
