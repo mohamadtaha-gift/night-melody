@@ -181,7 +181,21 @@ fun NowPlayingScreen(
             IconButton(onClick = onChooseArtwork) { Icon(Icons.Default.Image, stringResource(R.string.album_artwork), tint = MaterialTheme.colorScheme.secondary) }
         }
         Spacer(Modifier.weight(1f))
-        Box(Modifier.size(discSize + 36.dp), contentAlignment = Alignment.Center) {
+        Box(
+            Modifier
+                .size(discSize + 36.dp)
+                .background(
+                    Brush.radialGradient(
+                        colors = listOf(
+                            MaterialTheme.colorScheme.primary.copy(alpha = 0.24f),
+                            MaterialTheme.colorScheme.secondary.copy(alpha = 0.08f),
+                            androidx.compose.ui.graphics.Color.Transparent
+                        )
+                    ),
+                    CircleShape
+                ),
+            contentAlignment = Alignment.Center
+        ) {
             Box(
                 Modifier.size(discSize).graphicsLayer { rotationZ = rotation.value }
                     .clip(CircleShape)
@@ -196,7 +210,8 @@ fun NowPlayingScreen(
                     )
                 }
                 Box(
-                    Modifier.size(discSize * 0.43f).clip(CircleShape)
+                    Modifier.size(discSize * 0.56f).clip(CircleShape)
+                        .border(2.dp, androidx.compose.ui.graphics.Color.White.copy(alpha = 0.72f), CircleShape)
                         .background(Brush.linearGradient(listOf(MaterialTheme.colorScheme.primary, MaterialTheme.colorScheme.secondary))),
                     contentAlignment = Alignment.Center
                 ) {
@@ -232,8 +247,35 @@ fun NowPlayingScreen(
             }
         }
         Spacer(Modifier.weight(1f))
-        Text(title, color = androidx.compose.ui.graphics.Color.White, fontSize = if (compactLayout) 19.sp else 24.sp, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
-        Text(artist, color = MaterialTheme.colorScheme.secondary, fontSize = 15.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        Column(
+            Modifier
+                .fillMaxWidth()
+                .clip(RoundedCornerShape(20.dp))
+                .background(MaterialTheme.colorScheme.surface.copy(alpha = 0.42f))
+                .border(
+                    1.dp,
+                    MaterialTheme.colorScheme.primary.copy(alpha = 0.18f),
+                    RoundedCornerShape(20.dp)
+                )
+                .padding(horizontal = 16.dp, vertical = if (compactLayout) 9.dp else 13.dp),
+            horizontalAlignment = Alignment.CenterHorizontally
+        ) {
+            Text(
+                title,
+                color = androidx.compose.ui.graphics.Color.White,
+                fontSize = if (compactLayout) 19.sp else 24.sp,
+                fontWeight = FontWeight.Bold,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis
+            )
+            Text(
+                artist,
+                color = MaterialTheme.colorScheme.secondary,
+                fontSize = 15.sp,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis
+            )
+        }
         Spacer(Modifier.height(if (compactLayout) 8.dp else 20.dp))
         Slider(
             value = (if (isSeeking) seekPosition else positionMs.toFloat())
