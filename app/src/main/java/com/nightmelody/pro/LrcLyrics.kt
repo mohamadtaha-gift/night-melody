@@ -3,9 +3,9 @@ package com.nightmelody.pro
 data class LyricLine(val timeMs: Long, val text: String)
 
 object LrcLyrics {
-    private val timestamp = Regex("\\[(\\d{1,2}):(\\d{2})(?:[.:](\\d{1,3}))?]")
+    private val timestamp = Regex("\\[(\\d{1,3}):(\\d{2})(?:[.:](\\d{1,3}))?]")
 
-    /** Parses standard LRC timestamps, including multiple timestamps on one line. */
+    /** Parses valid LRC timestamps, including multiple timestamps on one line. */
     fun parse(source: String): List<LyricLine> {
         val output = mutableListOf<LyricLine>()
         source.lineSequence().forEach { raw ->
@@ -13,16 +13,25 @@ object LrcLyrics {
             if (matches.isEmpty()) return@forEach
             val text = timestamp.replace(raw, "").trim()
             matches.forEach { match ->
-                val minutes = match.groupValues[1].toLongOrNull() ?: 0L
-                val seconds = match.groupValues[2].toLongOrNull() ?: 0L
+                val minutes = match.groupValues[1].toLongOrNull() ?: return@forEach
+                val seconds = match.groupValues[2].toLongOrNull() ?: return@forEach
+                if (seconds !in 0L..59L) return@forEach
+
                 val fractionRaw = match.groupValues[3]
                 val millis = when (fractionRaw.length) {
-                    1 -> (fractionRaw.toLongOrNull() ?: 0L) * 100L
-                    2 -> (fractionRaw.toLongOrNull() ?: 0L) * 10L
-                    3 -> fractionRaw.toLongOrNull() ?: 0L
+                    1 -> fractionRaw.toLongOrNull()?.times(100L)
+                    2 -> fractionRaw.toLongOrNull()?.times(10L)
+                    3 -> fractionRaw.toLongOrNull()
                     else -> 0L
-                }
-                output += LyricLine((minutes * 60L + seconds) * 1000L + millis, text)
+                } ?: return@forEach
+
+                val timeMs = runCatching {
+                    Math.addExact(
+                        Math.multiplyExact(Math.addExact(Math.multiplyExact(minutes, 60L), seconds), 1000L),
+                        millis
+                    )
+                }.getOrNull() ?: return@forEach
+                output += LyricLine(timeMs, text)
             }
         }
         return output.sortedBy { it.timeMs }
