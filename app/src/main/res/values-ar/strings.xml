@@ -165,4 +165,6 @@
     <string name="backup_import_success">تمت استعادة النسخة الاحتياطية بنجاح.</string>
     <string name="backup_operation_failed">تعذرت عملية النسخ الاحتياطي. تحقق من المستند المحدد.</string>
     <string name="backup_invalid_or_failed">النسخة الاحتياطية غير صالحة أو تعذرت استعادتها.</string>
+    <string name="backup_import_confirmation">ستستبدل الاستعادة بيانات المفضلة وقوائم التشغيل الحالية ببيانات الملف. هل تريد المتابعة؟</string>
+    <string name="continue_action">متابعة</string>
 </resources>
