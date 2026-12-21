@@ -103,6 +103,18 @@ fun BrowserScreen(
             webView?.loadUrl(url)
         }
     }
+    fun searchArtistOnSource(artist: String, source: String) {
+        val encoded = URLEncoder.encode(artist, "UTF-8")
+        val target = when (source) {
+            "musicdel" -> "https://musicdel.ir/?s=$encoded"
+            "kashoob" -> "https://www.google.com/search?q=" +
+                URLEncoder.encode("site:kashoob.com $artist", "UTF-8")
+            else -> return
+        }
+        selectedArtist = artist
+        openAddress(target)
+    }
+
     fun searchArtistUpdates(artist: String) {
         scope.launch {
             checkingArtist = artist
@@ -182,6 +194,35 @@ fun BrowserScreen(
                             leadingIcon = { Icon(Icons.Default.Search, contentDescription = null) }
                         )
                     }
+                }
+                selectedArtist?.let { artist ->
+                    Text(
+                        stringResource(R.string.artist_sources_title, artist),
+                        color = MaterialTheme.colorScheme.secondary,
+                        style = MaterialTheme.typography.labelLarge
+                    )
+                    Row(
+                        Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        AssistChip(
+                            onClick = { searchArtistOnSource(artist, "musicdel") },
+                            label = { Text(stringResource(R.string.search_musicdel)) }
+                        )
+                        AssistChip(
+                            onClick = { searchArtistOnSource(artist, "kashoob") },
+                            label = { Text(stringResource(R.string.search_kashoob)) }
+                        )
+                        AssistChip(
+                            onClick = { searchArtistUpdates(artist) },
+                            label = { Text(stringResource(R.string.search_apple_catalog)) }
+                        )
+                    }
+                    Text(
+                        stringResource(R.string.download_source_notice),
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        style = MaterialTheme.typography.bodySmall
+                    )
                 }
                 checkingArtist?.let { artist ->
                     Text(
