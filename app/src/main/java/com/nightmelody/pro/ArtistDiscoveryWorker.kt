@@ -38,7 +38,10 @@ internal class ArtistDiscoveryWorker(
             val fingerprints = missing.map(ArtistDiscoveryPolicy::fingerprint).toSet()
             val prefs = applicationContext.getSharedPreferences("night_melody_discovery", Context.MODE_PRIVATE)
             val previous = prefs.getStringSet("notified_tracks", emptySet()).orEmpty()
-            val newFingerprints = fingerprints - previous
+            val newFingerprints = ArtistDiscoveryPolicy.newlyDiscoveredFingerprints(fingerprints, previous)
+            // Remember discoveries even when notification permission is denied; granting it later
+            // must not trigger a burst of stale notifications.
+            prefs.edit().putStringSet("notified_tracks", (previous + fingerprints).toSet()).apply()
             val notificationsAllowed = Build.VERSION.SDK_INT < 33 ||
                 ContextCompat.checkSelfPermission(applicationContext, Manifest.permission.POST_NOTIFICATIONS) == PackageManager.PERMISSION_GRANTED
             if (newFingerprints.isNotEmpty() && notificationsAllowed) {
@@ -47,7 +50,6 @@ internal class ArtistDiscoveryWorker(
                     result.missingTracks.any { ArtistDiscoveryPolicy.fingerprint(it) in newFingerprints }
                 }
                 notifyNewFindings(newTracks.size, newArtistCount)
-                prefs.edit().putStringSet("notified_tracks", (previous + fingerprints).toSet()).apply()
             }
             Result.success()
         } catch (_: SecurityException) {
