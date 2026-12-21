@@ -181,12 +181,12 @@ private fun NightMelodyScreen() {
             } else if (artworkTargetAlbum != null) {
                 val (album, artist) = artworkTargetAlbum!!
                 collections.setAlbumArtwork(album, artist, uri)
-                artworkTargetAlbum = null
             } else if (artworkTargetTrackId == -1L) {
                 selectedWallpaperPhotoUri = uri
                 themePreferences.edit().putString("wallpaper_photo", uri.toString()).apply()
             }
         }
+        artworkTargetAlbum = null
     }
 
     val permissionLauncher = rememberLauncherForActivityResult(
@@ -754,6 +754,7 @@ private fun NightMelodyScreen() {
                         onBack = { showNowPlaying = false },
                         onChooseArtwork = {
                             if (currentTrackId > 0L) {
+                                artworkTargetAlbum = null
                                 artworkTargetTrackId = currentTrackId
                                 artworkPickerLauncher.launch(arrayOf("image/*"))
                             }
@@ -788,6 +789,7 @@ private fun NightMelodyScreen() {
                         },
                         onSetSleepTimer = { showSleepTimer = true },
                         onPickWallpaperPhoto = {
+                            artworkTargetAlbum = null
                             artworkTargetTrackId = -1L
                             artworkPickerLauncher.launch(arrayOf("image/*"))
                         }
