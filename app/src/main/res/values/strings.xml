@@ -12,6 +12,16 @@
 
     <string name="nav_home">Home</string>
     <string name="nav_tracks">Tracks</string>
+    <string name="nav_albums">Albums</string>
+    <string name="nav_artists">Artists</string>
+    <string name="nav_folders">Folders</string>
+    <string name="heading_albums">Your albums</string>
+    <string name="heading_artists">Your artists</string>
+    <string name="heading_folders">Music folders</string>
+    <string name="unknown_album">Unknown album</string>
+    <string name="unknown_folder">Unknown folder</string>
+    <string name="group_track_count">%1$d tracks</string>
+    <string name="group_collection_count">%1$d collections</string>
     <string name="nav_history">Recently played</string>
     <string name="nav_playlists">Playlists</string>
     <string name="nav_lyrics">Lyrics</string>
