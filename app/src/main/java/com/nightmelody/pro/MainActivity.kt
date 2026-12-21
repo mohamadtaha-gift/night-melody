@@ -135,6 +135,7 @@ private fun NightMelodyScreen() {
     var artworkRevision by remember { mutableIntStateOf(0) }
     var showSleepTimer by remember { mutableStateOf(false) }
     var showQueueDialog by remember { mutableStateOf(false) }
+    var backupStatus by remember { mutableStateOf<String?>(null) }
     var sleepMinutes by remember { mutableIntStateOf(30) }
     val sleepTimer = remember { SleepTimer { controller?.pause() } }
 
@@ -167,6 +168,26 @@ private fun NightMelodyScreen() {
             playbackError = context.getString(R.string.library_scan_failed)
         } finally {
             isScanning = false
+        }
+    }
+
+    val backupExportLauncher = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/json")) { uri ->
+        if (uri != null) {
+            backupStatus = if (AudioLibraryBackup.export(context, uri, collections)) {
+                context.getString(R.string.backup_export_success)
+            } else {
+                context.getString(R.string.backup_operation_failed)
+            }
+        }
+    }
+    val backupImportLauncher = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+        if (uri != null) {
+            backupStatus = if (AudioLibraryBackup.import(context, uri, collections)) {
+                favorites = collections.favorites()
+                context.getString(R.string.backup_import_success)
+            } else {
+                context.getString(R.string.backup_invalid_or_failed)
+            }
         }
     }
 
@@ -800,7 +821,10 @@ private fun NightMelodyScreen() {
                             artworkTargetAlbum = null
                             artworkTargetTrackId = -1L
                             artworkPickerLauncher.launch(arrayOf("image/*"))
-                        }
+                        },
+                        onExportBackup = { backupExportLauncher.launch("night-melody-library-backup.json") },
+                        onImportBackup = { backupImportLauncher.launch(arrayOf("application/json", "text/*")) },
+                        backupStatus = backupStatus
                     )
                 } else if (selectedTab == AppDestination.LYRICS) {
                     LyricsScreen(trackId = currentTrackId, positionMs = currentPosition.toLong(), modifier = Modifier.weight(1f))
