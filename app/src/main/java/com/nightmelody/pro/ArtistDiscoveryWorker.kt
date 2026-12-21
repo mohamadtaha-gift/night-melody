@@ -34,6 +34,7 @@ internal class ArtistDiscoveryWorker(
             val library = MusicRepository(applicationContext).loadTracks()
             val discoveries = ArtistDiscoveryRepository.scan(followed, library, Locale.getDefault().country)
             val missing = discoveries.flatMap { it.missingTracks }
+            DiscoveredArtistTracksStore.save(applicationContext, missing)
             fun fingerprint(release: ArtistRelease) = listOf(
                 MusicTextNormalizer.normalize(release.artist),
                 MusicTextNormalizer.normalize(release.title),
