@@ -1,5 +1,7 @@
 package com.nightmelody.pro
 
+import android.Manifest
+
 import android.content.ComponentName
 import android.content.pm.PackageManager
 import android.os.Build
