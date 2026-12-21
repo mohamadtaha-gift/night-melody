@@ -80,17 +80,16 @@ class PlayerQueueStore(context: Context) {
             index to item
         }
         if (entries.isEmpty()) return null
-        val savedIndex = prefs.getInt("index", 0).coerceIn(0, json.length() - 1)
-        val restoredCurrent = entries.firstOrNull { it.first >= savedIndex } ?: entries.last()
+        val selection = QueueRestorePolicy.select(
+            savedIndex = prefs.getInt("index", 0),
+            savedPositionMs = prefs.getLong("position", 0L),
+            survivingOriginalIndices = entries.map { it.first }
+        ) ?: return null
         val items = entries.map { it.second }
         QueueSnapshot(
             items = items,
-            index = entries.indexOf(restoredCurrent),
-            positionMs = if (restoredCurrent.first == savedIndex) {
-                prefs.getLong("position", 0L).coerceAtLeast(0L)
-            } else {
-                0L
-            },
+            index = selection.restoredIndex,
+            positionMs = selection.positionMs,
             shuffle = prefs.getBoolean("shuffle", false),
             repeatMode = prefs.getInt("repeat", Player.REPEAT_MODE_OFF)
                 .coerceIn(Player.REPEAT_MODE_OFF, Player.REPEAT_MODE_ALL)
