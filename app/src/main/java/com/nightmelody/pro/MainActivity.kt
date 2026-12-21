@@ -692,31 +692,15 @@ private fun NightMelodyScreen() {
                 } else {
                     LazyColumn(contentPadding = PaddingValues(bottom = 18.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                         items(filtered, key = { it.id }) { track ->
-                            Row(
-                                Modifier.fillMaxWidth().background(Brush.linearGradient(listOf(Panel.copy(alpha = 0.94f), Night.copy(alpha = 0.92f))), RoundedCornerShape(16.dp))
-                                    .border(1.dp, Violet.copy(alpha = 0.28f), RoundedCornerShape(16.dp))
-                                    .clickable { startPlayback(track, filtered) }.padding(12.dp),
-                                verticalAlignment = Alignment.CenterVertically
-                            ) {
-                                TrackArtwork(track.albumArtUri, Modifier.size(48.dp))
-                                Spacer(Modifier.width(12.dp))
-                                Column(Modifier.weight(1f)) {
-                                    Text(track.title, color = Color.White, maxLines = 1, overflow = TextOverflow.Ellipsis, fontWeight = FontWeight.SemiBold)
-                                    Text("${track.artist} • ${track.album}", color = Color.Gray, maxLines = 1, overflow = TextOverflow.Ellipsis, fontSize = 11.sp)
-                                }
-                                IconButton(onClick = {
-                                    val next = track.id !in favorites
-                                    collections.setFavorite(track.id, next)
+                            TrackRow(
+                                track = track,
+                                isFavorite = track.id in favorites,
+                                onClick = { startPlayback(track, filtered) },
+                                onFavoriteClick = {
+                                    collections.setFavorite(track.id, track.id !in favorites)
                                     favorites = collections.favorites()
-                                }) {
-                                    Icon(
-                                        if (track.id in favorites) Icons.Default.Favorite else Icons.Default.FavoriteBorder,
-                                        stringResource(R.string.favorite),
-                                        tint = if (track.id in favorites) Gold else Color.Gray
-                                    )
                                 }
-                                Icon(Icons.Default.PlayArrow, null, tint = Gold)
-                            }
+                            )
                         }
                     }
                 }
