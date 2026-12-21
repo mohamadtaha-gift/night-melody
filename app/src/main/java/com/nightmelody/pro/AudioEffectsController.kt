@@ -55,11 +55,18 @@ class AudioEffectsController {
             "Jazz" to listOf(3, 1, -1, 2, 4)
         )
         val curve = curves[prefs.getString("preset", "Flat")] ?: curves.getValue("Flat")
+        val custom = prefs.getBoolean("custom_bands_enabled", false)
+        val customLevels = (0..4).map { prefs.getInt("band_$it", 0) }
         val count = bandCount()
         if (count > 0) {
             for (index in 0 until count) {
-                val curveIndex = if (count == 1) 2 else (index.toFloat() / (count - 1) * 4f).toInt().coerceIn(0, 4)
-                setBandLevel(index, curve[curveIndex] * 100)
+                val position = if (count == 1) 2f else index.toFloat() / (count - 1) * 4f
+                val lower = position.toInt().coerceIn(0, 4)
+                val upper = (lower + 1).coerceAtMost(4)
+                val fraction = position - lower
+                val source = if (custom) customLevels else curve.map { it * 100 }
+                val level = (source[lower] * (1f - fraction) + source[upper] * fraction).toInt()
+                setBandLevel(index, level)
             }
         }
         setBassStrength(prefs.getInt("bass", 0))
