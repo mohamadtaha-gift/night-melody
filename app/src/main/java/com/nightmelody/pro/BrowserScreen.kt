@@ -11,6 +11,7 @@ import android.webkit.WebViewClient
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ArrowBack
@@ -33,6 +34,9 @@ import java.text.DateFormat
 import java.util.Date
 import org.json.JSONArray
 import org.json.JSONObject
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 @SuppressLint("SetJavaScriptEnabled")
 @Composable
@@ -46,6 +50,11 @@ fun BrowserScreen(
     var pageTitle by remember { mutableStateOf(context.getString(R.string.browser_title)) }
     var webView by remember { mutableStateOf<WebView?>(null) }
     var bookmarksMenu by remember { mutableStateOf(false) }
+    val scope = rememberCoroutineScope()
+    var selectedArtist by remember { mutableStateOf<String?>(null) }
+    var releaseResults by remember { mutableStateOf<List<ArtistRelease>>(emptyList()) }
+    var checkingArtist by remember { mutableStateOf<String?>(null) }
+    var releaseError by remember { mutableStateOf<String?>(null) }
     val favoriteArtists = remember(tracks, favoriteTrackIds) {
         tracks.filter { it.id in favoriteTrackIds }
             .map { it.artist.trim() }
@@ -94,18 +103,31 @@ fun BrowserScreen(
         }
     }
     fun searchArtistUpdates(artist: String) {
-        val key = MusicTextNormalizer.normalize(artist)
-        updateChecks[key] = System.currentTimeMillis()
-        val checksJson = JSONObject().apply {
-            updateChecks.forEach { (name, timestamp) -> put(name, timestamp) }
+        scope.launch {
+            checkingArtist = artist
+            selectedArtist = artist
+            releaseError = null
+            releaseResults = emptyList()
+            try {
+                val country = Locale.getDefault().country
+                val results = withContext(Dispatchers.IO) {
+                    ArtistReleaseRepository.search(artist, country)
+                }
+                releaseResults = results
+                val key = MusicTextNormalizer.normalize(artist)
+                updateChecks[key] = System.currentTimeMillis()
+                val checksJson = JSONObject().apply {
+                    updateChecks.forEach { (name, timestamp) -> put(name, timestamp) }
+                }
+                context.getSharedPreferences("night_melody_browser", 0)
+                    .edit().putString("artist_checks", checksJson.toString()).apply()
+            } catch (failure: Exception) {
+                releaseError = context.getString(R.string.artist_search_failed)
+            } finally {
+                checkingArtist = null
+            }
         }
-        context.getSharedPreferences("night_melody_browser", 0)
-            .edit().putString("artist_checks", checksJson.toString()).apply()
-        // MusicDel exposes a first-party WordPress search endpoint; keep discovery
-        // user-initiated instead of scraping pages or pretending to offer push alerts.
-        openAddress("https://musicdel.ir/?s=" + URLEncoder.encode(artist, "UTF-8"))
     }
-
     DisposableEffect(Unit) {
         onDispose {
             webView?.let { view ->
@@ -156,6 +178,47 @@ fun BrowserScreen(
                             },
                             leadingIcon = { Icon(Icons.Default.Search, contentDescription = null) }
                         )
+                    }
+                }
+                checkingArtist?.let { artist ->
+                    Text(
+                        stringResource(R.string.artist_searching, artist),
+                        color = MaterialTheme.colorScheme.secondary,
+                        style = MaterialTheme.typography.bodySmall
+                    )
+                }
+                releaseError?.let { message ->
+                    Text(message, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall)
+                }
+                selectedArtist?.let { artist ->
+                    Text(
+                        stringResource(R.string.artist_releases_for, artist),
+                        color = MaterialTheme.colorScheme.secondary,
+                        style = MaterialTheme.typography.titleSmall
+                    )
+                    if (releaseResults.isEmpty() && checkingArtist == null && releaseError == null) {
+                        Text(stringResource(R.string.artist_no_releases), color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            style = MaterialTheme.typography.bodySmall)
+                    }
+                    Column(
+                        Modifier.fillMaxWidth().heightIn(max = 190.dp).verticalScroll(rememberScrollState())
+                    ) {
+                        releaseResults.forEach { release ->
+                            TextButton(
+                                onClick = { openAddress(release.storeUrl) },
+                                modifier = Modifier.fillMaxWidth()
+                            ) {
+                                Column(Modifier.fillMaxWidth()) {
+                                    Text(release.title, color = MaterialTheme.colorScheme.onSurface, maxLines = 1)
+                                    Text(
+                                        listOf(release.album, release.releaseDate).filter { it.isNotBlank() }.joinToString(" · "),
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                        style = MaterialTheme.typography.labelSmall,
+                                        maxLines = 1
+                                    )
+                                }
+                            }
+                        }
                     }
                 }
             }
