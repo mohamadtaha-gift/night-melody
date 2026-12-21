@@ -213,4 +213,3 @@ class LibraryCollections(context: Context) {
         }.getOrDefault(false)
     }
 }
-}
