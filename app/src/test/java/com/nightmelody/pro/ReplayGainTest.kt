@@ -2,8 +2,13 @@ package com.nightmelody.pro
 
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
+import androidx.media3.common.Metadata
+import androidx.media3.common.util.UnstableApi
+import androidx.media3.extractor.metadata.id3.TextInformationFrame
+import androidx.media3.extractor.metadata.vorbis.VorbisComment
 import org.junit.Test
 
+@OptIn(UnstableApi::class)
 class ReplayGainTest {
     @Test
     fun parsesGainAndPeakTagsSafely() {
@@ -14,6 +19,19 @@ class ReplayGainTest {
         assertEquals(null, ReplayGain.parseGain("NaN"))
         assertEquals(null, ReplayGain.parseGain("100 dB"))
         assertEquals(null, ReplayGain.parsePeak("-0.1"))
+    }
+
+    @Test
+    fun readsReplayGainFromStaticVorbisAndId3FormatMetadata() {
+        val vorbis = Metadata(
+            VorbisComment("REPLAYGAIN_TRACK_GAIN", "-7.5 dB"),
+            VorbisComment("REPLAYGAIN_TRACK_PEAK", "0.95")
+        )
+        val id3 = Metadata(TextInformationFrame("TXXX", "REPLAYGAIN_ALBUM_GAIN", "-4.25 dB"))
+        val tags = ReplayGain.readTags(listOf(vorbis, id3))
+        assertEquals(-7.5f, tags.trackGainDb!!, 0.001f)
+        assertEquals(0.95f, tags.trackPeak!!, 0.001f)
+        assertEquals(-4.25f, tags.albumGainDb!!, 0.001f)
     }
 
     @Test
