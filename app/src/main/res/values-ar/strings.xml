@@ -246,4 +246,5 @@
     <string name="live_spectrum_permission">امنح إذن الميكروفون لعرض الطيف المباشر.</string>
     <string name="live_spectrum_start_playback">ابدأ التشغيل لتفعيل الطيف المباشر.</string>
     <string name="live_spectrum_note">يتفاعل الطيف مع خرج الصوت في الوقت الفعلي.</string>
+    <string name="live_spectrum_grant_permission">منح إذن الميكروفون</string>
 </resources>
