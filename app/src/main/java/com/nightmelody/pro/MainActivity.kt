@@ -45,6 +45,9 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleEventObserver
+import androidx.lifecycle.LifecycleOwner
 
 private val Night = Color(0xFF090611)
 private val Panel = Color(0xFF171126)
@@ -95,6 +98,9 @@ private fun NightMelodyScreen() {
 
     val permission = if (Build.VERSION.SDK_INT >= 33) Manifest.permission.READ_MEDIA_AUDIO
         else Manifest.permission.READ_EXTERNAL_STORAGE
+    var lastPermissionGranted by remember {
+        mutableStateOf(ContextCompat.checkSelfPermission(context, permission) == PackageManager.PERMISSION_GRANTED)
+    }
 
     suspend fun scan() {
         if (ContextCompat.checkSelfPermission(context, permission) != PackageManager.PERMISSION_GRANTED) {
@@ -117,12 +123,34 @@ private fun NightMelodyScreen() {
     val permissionLauncher = rememberLauncherForActivityResult(
         ActivityResultContracts.RequestPermission()
     ) { granted ->
+        lastPermissionGranted = granted
         if (granted) {
             scope.launch { scan() }
         } else {
             tracks = emptyList()
             playbackError = "بدون مجوز فایل‌های صوتی، کتابخانه قابل بارگذاری نیست. از تنظیمات برنامه دسترسی را فعال کن."
         }
+    }
+
+    val lifecycleOwner = context as? LifecycleOwner
+    DisposableEffect(lifecycleOwner, permission) {
+        val lifecycle = lifecycleOwner?.lifecycle
+        val observer = LifecycleEventObserver { _, event ->
+            if (event == Lifecycle.Event.ON_RESUME) {
+                val granted = ContextCompat.checkSelfPermission(context, permission) == PackageManager.PERMISSION_GRANTED
+                if (granted != lastPermissionGranted) {
+                    lastPermissionGranted = granted
+                    if (granted) {
+                        scope.launch { scan() }
+                    } else {
+                        tracks = emptyList()
+                        playbackError = "دسترسی کتابخانهٔ موسیقی لغو شده است؛ مجوز فایل‌های صوتی را دوباره فعال کن."
+                    }
+                }
+            }
+        }
+        lifecycle?.addObserver(observer)
+        onDispose { lifecycle?.removeObserver(observer) }
     }
 
     LaunchedEffect(Unit) {
