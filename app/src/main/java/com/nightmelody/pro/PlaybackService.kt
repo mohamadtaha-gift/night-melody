@@ -65,8 +65,7 @@ class PlaybackService : MediaSessionService() {
 
     private fun persist() {
         val exo = player ?: return
-        if (exo.mediaItemCount == 0) return
-        queueStore.save(exo)
+        runCatching { queueStore.save(exo) }
     }
 
     override fun onGetSession(controllerInfo: MediaSession.ControllerInfo): MediaSession? = mediaSession
