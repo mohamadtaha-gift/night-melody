@@ -31,6 +31,34 @@ class LibraryCollections(context: Context) {
         return true
     }
 
+
+    fun renamePlaylist(oldName: String, newName: String): Boolean {
+        val clean = newName.trim().take(48)
+        if (oldName !in playlists() || clean.isBlank() || (clean != oldName && clean in playlists())) return false
+        if (clean == oldName) return true
+        val ids = playlistTrackIds(oldName)
+        val art = playlistArtwork(oldName)
+        val names = playlists().toMutableSet().apply { remove(oldName); add(clean) }
+        prefs.edit().putStringSet("playlist_names", names)
+            .putString("playlist_$clean", JSONArray(ids).toString())
+            .remove("playlist_$oldName")
+            .apply()
+        if (art != null) setPlaylistArtwork(clean, art)
+        prefs.edit().remove("playlist_art_$oldName").apply()
+        return true
+    }
+
+    fun playlistArtwork(name: String): android.net.Uri? =
+        prefs.getString("playlist_art_$name", null)?.let { runCatching { android.net.Uri.parse(it) }.getOrNull() }
+
+    fun setPlaylistArtwork(name: String, uri: android.net.Uri?) {
+        if (name !in playlists()) return
+        prefs.edit().apply {
+            if (uri == null) remove("playlist_art_$name")
+            else putString("playlist_art_$name", uri.toString())
+        }.apply()
+    }
+
     fun deletePlaylist(name: String) {
         val names = playlists().toMutableSet().apply { remove(name) }
         prefs.edit().putStringSet("playlist_names", names).remove("playlist_$name").apply()
