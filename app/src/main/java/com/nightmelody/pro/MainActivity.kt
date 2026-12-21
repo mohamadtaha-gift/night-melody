@@ -987,7 +987,7 @@ private fun NightMelodyScreen() {
                                             )
                                             TextButton(onClick = {
                                                 discoveredTracks = DiscoveredArtistTracksStore.load(context)
-                                            }) { Text(stringResource(R.string.refresh)) }
+                                            }) { Text(stringResource(R.string.discovery_refresh)) }
                                         }
                                         Text(
                                             if (artistDiscoveryEnabled) stringResource(R.string.discovered_tracks_auto_enabled)
@@ -1015,7 +1015,7 @@ private fun NightMelodyScreen() {
                             }
                             items(
                                 discoveredTracks,
-                                key = { track -> "discovered_${MusicTextNormalizer.normalize(track.artist)}_${MusicTextNormalizer.normalize(track.title)}" }
+                                key = { track -> "discovered_${MusicTextNormalizer.normalize(track.artist)}_${MusicTextNormalizer.normalize(track.title)}_${MusicTextNormalizer.normalize(track.album)}" }
                             ) { track ->
                                 Card(
                                     modifier = Modifier.fillMaxWidth().clickable {
