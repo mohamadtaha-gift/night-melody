@@ -15,6 +15,9 @@ internal object ArtistDiscoveryPolicy {
         MusicTextNormalizer.normalize(release.album)
     ).joinToString("\u001f")
 
+    fun newlyDiscoveredFingerprints(current: Set<String>, previouslyNotified: Set<String>): Set<String> =
+        current - previouslyNotified
+
     fun isSafeStoreUrl(value: String): Boolean = runCatching {
         val uri = URI(value.trim())
         uri.isAbsolute &&
