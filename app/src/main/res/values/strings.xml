@@ -170,4 +170,5 @@
     <string name="search_kashoob">Search Kashoob</string>
     <string name="search_apple_catalog">Apple catalog</string>
     <string name="download_source_notice">Download options are shown by each source. Night Melody does not auto-download from these sites until a verified, authorized download interface is available.</string>
+    <string name="choose_wallpaper_photo">Choose a photo from your device</string>
 </resources>
