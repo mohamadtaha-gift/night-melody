@@ -8,7 +8,9 @@ import android.webkit.WebSettings
 import android.webkit.WebChromeClient
 import android.webkit.WebView
 import android.webkit.WebViewClient
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ArrowBack
@@ -31,12 +33,24 @@ import org.json.JSONObject
 
 @SuppressLint("SetJavaScriptEnabled")
 @Composable
-fun BrowserScreen(modifier: Modifier = Modifier) {
+fun BrowserScreen(
+    modifier: Modifier = Modifier,
+    tracks: List<MusicTrack> = emptyList(),
+    favoriteTrackIds: Set<Long> = emptySet()
+) {
     val context = LocalContext.current
     var address by remember { mutableStateOf("https://www.google.com") }
     var pageTitle by remember { mutableStateOf(context.getString(R.string.browser_title)) }
     var webView by remember { mutableStateOf<WebView?>(null) }
     var bookmarksMenu by remember { mutableStateOf(false) }
+    val favoriteArtists = remember(tracks, favoriteTrackIds) {
+        tracks.filter { it.id in favoriteTrackIds }
+            .map { it.artist.trim() }
+            .filter { it.isNotBlank() && !it.equals("<unknown>", true) }
+            .distinctBy { it.lowercase() }
+            .sorted()
+            .take(12)
+    }
     val bookmarks = remember {
         mutableStateListOf<Pair<String, String>>().apply {
             runCatching {
@@ -61,11 +75,40 @@ fun BrowserScreen(modifier: Modifier = Modifier) {
             else "https://www.google.com/search?q=" + URLEncoder.encode(target, "UTF-8")
         val parsed = runCatching { Uri.parse(url) }.getOrNull()
         if (parsed != null && parsed.scheme?.lowercase() in setOf("https", "http") && !parsed.host.isNullOrBlank()) {
+            address = url
             webView?.loadUrl(url)
         }
     }
+    fun searchArtistUpdates(artist: String) {
+        val query = "site:musicdel.ir \"$artist\" آهنگ جدید"
+        openAddress("https://www.google.com/search?q=" + URLEncoder.encode(query, "UTF-8"))
+    }
 
     Column(modifier.fillMaxSize()) {
+        Column(Modifier.fillMaxWidth().padding(horizontal = 10.dp, vertical = 6.dp)) {
+            Text(stringResource(R.string.music_sites), color = MaterialTheme.colorScheme.secondary, style = MaterialTheme.typography.labelLarge)
+            Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Button(onClick = { openAddress("https://musicdel.ir/") }, shape = RoundedCornerShape(14.dp)) {
+                    Text(stringResource(R.string.musicdel_site))
+                }
+                OutlinedButton(onClick = { openAddress("https://kashoob.com/") }, shape = RoundedCornerShape(14.dp)) {
+                    Text(stringResource(R.string.kashoob_site))
+                }
+            }
+            if (favoriteArtists.isNotEmpty()) {
+                Text(stringResource(R.string.favorite_artist_updates), color = MaterialTheme.colorScheme.secondary, style = MaterialTheme.typography.labelLarge)
+                Text(stringResource(R.string.favorite_artist_updates_note), color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodySmall)
+                Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    favoriteArtists.forEach { artist ->
+                        AssistChip(
+                            onClick = { searchArtistUpdates(artist) },
+                            label = { Text(artist, maxLines = 1) },
+                            leadingIcon = { Icon(Icons.Default.Search, contentDescription = null) }
+                        )
+                    }
+                }
+            }
+        }
         Row(Modifier.fillMaxWidth().padding(8.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
             OutlinedTextField(
                 value = address, onValueChange = { address = it },
@@ -109,7 +152,7 @@ fun BrowserScreen(modifier: Modifier = Modifier) {
             IconButton(onClick = { webView?.loadUrl("https://www.google.com") }) { Icon(Icons.Default.Home, "Home") }
         }
         AndroidView(
-            modifier = Modifier.fillMaxSize(),
+            modifier = Modifier.weight(1f).fillMaxWidth(),
             factory = {
                 WebView(context).apply {
                     settings.javaScriptEnabled = true
