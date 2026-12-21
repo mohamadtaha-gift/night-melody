@@ -9,6 +9,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.dp
 import androidx.core.os.LocaleListCompat
 import java.util.Locale
 
@@ -19,7 +20,7 @@ fun LanguageSelector(modifier: Modifier = Modifier) {
 
     Column(modifier = modifier) {
         Text(stringResource(R.string.language_title))
-        Row(horizontalArrangement = Arrangement.spacedBy(androidx.compose.ui.unit.Dp(8f))) {
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             listOf(
                 "en" to stringResource(R.string.language_english),
                 "fa" to stringResource(R.string.language_persian),
