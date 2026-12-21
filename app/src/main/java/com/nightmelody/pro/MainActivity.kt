@@ -61,6 +61,8 @@ import kotlinx.coroutines.launch
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.LifecycleOwner
+import androidx.work.Constraints
+import androidx.work.NetworkType
 import androidx.work.ExistingPeriodicWorkPolicy
 import androidx.work.PeriodicWorkRequestBuilder
 import androidx.work.OneTimeWorkRequestBuilder
@@ -889,13 +891,22 @@ private fun NightMelodyScreen() {
                                 ) {
                                     notificationPermissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
                                 }
-                                val periodic = PeriodicWorkRequestBuilder<ArtistDiscoveryWorker>(24, TimeUnit.HOURS).build()
+                                val discoveryConstraints = Constraints.Builder()
+                                    .setRequiredNetworkType(NetworkType.CONNECTED)
+                                    .build()
+                                val periodic = PeriodicWorkRequestBuilder<ArtistDiscoveryWorker>(24, TimeUnit.HOURS)
+                                    .setConstraints(discoveryConstraints)
+                                    .build()
                                 workManager.enqueueUniquePeriodicWork(
                                     ArtistDiscoveryWorker.UNIQUE_WORK_NAME,
                                     ExistingPeriodicWorkPolicy.UPDATE,
                                     periodic
                                 )
-                                workManager.enqueue(OneTimeWorkRequestBuilder<ArtistDiscoveryWorker>().build())
+                                workManager.enqueue(
+                                    OneTimeWorkRequestBuilder<ArtistDiscoveryWorker>()
+                                        .setConstraints(discoveryConstraints)
+                                        .build()
+                                )
                             } else {
                                 workManager.cancelUniqueWork(ArtistDiscoveryWorker.UNIQUE_WORK_NAME)
                             }
