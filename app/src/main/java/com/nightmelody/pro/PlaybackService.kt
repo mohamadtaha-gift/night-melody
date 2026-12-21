@@ -204,16 +204,13 @@ class PlaybackService : MediaLibraryService() {
             mediaItems: List<MediaItem>
         ): ListenableFuture<List<MediaItem>> = submit {
             val tracks = loadTracksCached()
-            mediaItems.flatMap { requested ->
-                val selected = tracks.firstOrNull { it.id.toString() == requested.mediaId }
-                if (selected == null) {
-                    listOf(requested)
-                } else {
-                    val albumQueue = tracks.filter { it.album == selected.album && it.artist == selected.artist }
-                    val following = albumQueue.filter { it.id != selected.id }
-                    listOf(selected.toMediaItem()) + following.map { it.toMediaItem() }
-                }
-            }.toList()
+            mediaItems.map { requested ->
+                // Resolve each requested library ID exactly once. Expanding every item
+                // into its album queue duplicates tracks when clients submit a queue.
+                tracks.firstOrNull { it.id.toString() == requested.mediaId }
+                    ?.toMediaItem()
+                    ?: requested
+            }
         }
     }
 
