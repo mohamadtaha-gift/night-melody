@@ -247,4 +247,6 @@
     <string name="live_spectrum_start_playback">ابدأ التشغيل لتفعيل الطيف المباشر.</string>
     <string name="live_spectrum_note">يتفاعل الطيف مع خرج الصوت في الوقت الفعلي.</string>
     <string name="live_spectrum_grant_permission">منح إذن الميكروفون</string>
+    <string name="clear_history">مسح السجل</string>
+    <string name="history_tracks_count">%1$d مقطع في السجل</string>
 </resources>
