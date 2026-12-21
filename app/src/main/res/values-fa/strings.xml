@@ -20,8 +20,6 @@
     <string name="heading_folders">پوشه‌های موسیقی</string>
     <string name="unknown_album">آلبوم ناشناس</string>
     <string name="unknown_folder">پوشه ناشناس</string>
-    <string name="group_track_count">%1$d آهنگ</string>
-    <string name="group_collection_count">%1$d مجموعه</string>
     <string name="nav_history">تاریخچه</string>
     <string name="nav_playlists">پلی‌لیست</string>
     <string name="nav_lyrics">متن آهنگ</string>
@@ -76,7 +74,6 @@
     <string name="lyrics_import_success">متن همگام با موفقیت وارد شد.</string>
     <string name="synchronized_lyrics">متن هماهنگ آهنگ</string>
     <string name="import_lrc_for_track">فایل LRC را برای این آهنگ وارد کن</string>
-    <string name="lyric_line_count">%1$d خط متن</string>
     <string name="import_lrc">واردکردن LRC</string>
     <string name="lyrics_no_fake">متن ساختگی نمایش داده نمی‌شود؛ فایل LRC واقعی را وارد کن.</string>
     <string name="ready_to_play">آمادهٔ پخش</string>
@@ -157,7 +154,6 @@
     <string name="search_apple_catalog">کاتالوگ اپل</string>
     <string name="download_source_notice">برای دریافت دستی، از گزینه‌های خود سایت استفاده کن. طبق شرایط موزیکدل، ربات یا اسکریپت برای کپی یا دانلود انبوه مجاز نیست؛ بنابراین دانلود خودکار از آن فعال نمی‌شود. برای کاشوب و کاتالوگ اپل نیز هنوز مسیر رسمی دانلود فایل صوتی تأیید نشده است.</string>
     <string name="choose_wallpaper_photo">انتخاب عکس از دستگاه</string>
-    <string name="playlist_track_count">%1$d آهنگ</string>
     <string name="playlist_artwork">انتخاب تصویر فهرست پخش</string>
     <string name="rename_playlist">تغییر نام فهرست پخش</string>
     <string name="save">ذخیره</string>
@@ -225,4 +221,9 @@
     <string name="appearance_section">ظاهر</string>
     <string name="audio_section">تنظیم صدا</string>
 
+
+    <plurals name="group_track_count"><item quantity="one">%1$d آهنگ</item><item quantity="other">%1$d آهنگ</item></plurals>
+    <plurals name="group_collection_count"><item quantity="one">%1$d مجموعه</item><item quantity="other">%1$d مجموعه</item></plurals>
+    <plurals name="lyric_line_count"><item quantity="one">%1$d خط متن</item><item quantity="other">%1$d خط متن</item></plurals>
+    <plurals name="playlist_track_count"><item quantity="one">%1$d آهنگ</item><item quantity="other">%1$d آهنگ</item></plurals>
 </resources>
