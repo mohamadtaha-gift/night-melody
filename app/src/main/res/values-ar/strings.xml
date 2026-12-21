@@ -153,6 +153,8 @@
     <string name="search_kashoob">البحث في Kashoob</string>
     <string name="search_apple_catalog">كتالوج Apple</string>
     <string name="download_source_notice">يعرض كل مصدر خيارات التنزيل الخاصة به. لن ينزّل Night Melody تلقائياً من هذه المواقع قبل التحقق من وجود واجهة تنزيل موثوقة ومصرّح بها.</string>
+    <string name="glass_effect_title">تأثير الزجاج</string>
+    <string name="glass_effect_description">استخدم لوحات شفافة بمظهر زجاجي مصنفر.</string>
     <string name="choose_wallpaper_photo">اختر صورة من جهازك</string>
     <string name="library_backup_title">نسخة احتياطية للمكتبة</string>
     <string name="library_backup_description">تصدير أو استعادة المفضلة وقوائم التشغيل ومراجع الصور وسجل الاستماع.</string>
