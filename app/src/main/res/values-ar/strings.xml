@@ -240,4 +240,10 @@
     <string name="open_music_catalog">فتح فهرس الموسيقى</string>
     <string name="sort_most_tracks">الأكثر مقاطع</string>
     <string name="sort_alphabetical">ترتيب أبجدي</string>
+    <string name="live_spectrum_title">محلل الطيف المباشر</string>
+    <string name="live_spectrum_active">نشط</string>
+    <string name="live_spectrum_waiting">في الانتظار</string>
+    <string name="live_spectrum_permission">امنح إذن الميكروفون لعرض الطيف المباشر.</string>
+    <string name="live_spectrum_start_playback">ابدأ التشغيل لتفعيل الطيف المباشر.</string>
+    <string name="live_spectrum_note">يتفاعل الطيف مع خرج الصوت في الوقت الفعلي.</string>
 </resources>
