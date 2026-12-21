@@ -7,6 +7,7 @@ import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Image
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.*
@@ -29,6 +30,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalContext
@@ -122,7 +125,7 @@ fun NowPlayingScreen(
             Spacer(Modifier.width(42.dp))
         }
         Spacer(Modifier.weight(1f))
-        Box(Modifier.size(discSize), contentAlignment = Alignment.Center) {
+        Box(Modifier.size(discSize + 36.dp), contentAlignment = Alignment.Center) {
             Box(
                 Modifier.fillMaxSize().graphicsLayer { rotationZ = rotation.value }
                     .clip(CircleShape)
@@ -137,18 +140,39 @@ fun NowPlayingScreen(
                     )
                 }
                 Box(
-                    Modifier.size(132.dp).clip(CircleShape)
+                    Modifier.size(discSize * 0.43f).clip(CircleShape)
                         .background(Brush.linearGradient(listOf(androidx.compose.ui.graphics.Color(0xFF9A67FF), androidx.compose.ui.graphics.Color(0xFFE6C47A)))),
                     contentAlignment = Alignment.Center
                 ) {
                     if (bitmap != null) {
                         Image(bitmap!!.asImageBitmap(), contentDescription = stringResource(R.string.album_artwork), modifier = Modifier.fillMaxSize().clip(CircleShape))
                     } else {
-                        Text("NM", color = androidx.compose.ui.graphics.Color(0xFF090611), fontSize = 34.sp, fontWeight = FontWeight.ExtraBold)
+                        Text("NM", color = androidx.compose.ui.graphics.Color(0xFF090611), fontSize = if (compactLayout) 23.sp else 34.sp, fontWeight = FontWeight.ExtraBold)
                     }
                 }
             }
             Box(Modifier.size(9.dp).clip(CircleShape).background(androidx.compose.ui.graphics.Color(0xFFE6C47A)))
+            Canvas(Modifier.fillMaxSize()) {
+                val pivot = Offset(size.width * 0.86f, size.height * 0.10f)
+                val stylus = Offset(size.width * 0.72f, size.height * 0.39f)
+                drawLine(
+                    color = androidx.compose.ui.graphics.Color(0xFFD8C9A6),
+                    start = pivot,
+                    end = stylus,
+                    strokeWidth = 8.dp.toPx(),
+                    cap = StrokeCap.Round
+                )
+                drawLine(
+                    color = androidx.compose.ui.graphics.Color(0xFF75658D),
+                    start = pivot,
+                    end = stylus,
+                    strokeWidth = 2.dp.toPx(),
+                    cap = StrokeCap.Round
+                )
+                drawCircle(androidx.compose.ui.graphics.Color(0xFFE6C47A), radius = 10.dp.toPx(), center = pivot)
+                drawCircle(androidx.compose.ui.graphics.Color(0xFF5A4A70), radius = 4.dp.toPx(), center = pivot)
+                drawCircle(androidx.compose.ui.graphics.Color(0xFFE6C47A), radius = 4.dp.toPx(), center = stylus)
+            }
         }
         Spacer(Modifier.weight(1f))
         Text(title, color = androidx.compose.ui.graphics.Color.White, fontSize = if (compactLayout) 19.sp else 24.sp, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
