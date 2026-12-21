@@ -116,4 +116,10 @@
     <string name="sort_popular">محبوب‌ترین</string>
     <string name="sort_recent">تازه‌پخش‌شده</string>
     <string name="sort_duration">مدت‌زمان</string>
+    <string name="album_artwork">تصویر آلبوم</string>
+    <string name="shuffle">پخش تصادفی</string>
+    <string name="previous_track">آهنگ قبلی</string>
+    <string name="play_pause">پخش یا توقف</string>
+    <string name="next_track">آهنگ بعدی</string>
+    <string name="repeat">تکرار</string>
 </resources>
