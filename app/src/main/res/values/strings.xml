@@ -175,4 +175,5 @@
     <string name="playlist_artwork">Choose playlist cover</string>
     <string name="rename_playlist">Rename playlist</string>
     <string name="save">Save</string>
+    <string name="choose_album_artwork">Choose album cover</string>
 </resources>
