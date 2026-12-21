@@ -66,13 +66,25 @@ class PlayerQueueStore(context: Context) {
             .apply()
     }
 
-    /** Save the lightweight playback cursor without rebuilding the full queue JSON. */
+    /** Save the cursor cheaply, rebuilding the bounded snapshot only when needed. */
     fun saveProgress(player: ExoPlayer) {
-        val relativeIndex = player.currentMediaItemIndex - prefs.getInt("window_start", 0)
+        val currentIndex = player.currentMediaItemIndex
+        if (currentIndex !in 0 until player.mediaItemCount) return
+        val windowStart = prefs.getInt("window_start", 0)
         val windowSize = prefs.getInt("window_size", 0)
-        // Do not corrupt the saved cursor if playback has moved outside the persisted
-        // window; the next full timeline save will recenter the window around that track.
-        if (relativeIndex !in 0 until windowSize) return
+        // Advancing beyond a 10k-item snapshot does not change the ExoPlayer timeline,
+        // so waiting for onTimelineChanged would leave the saved queue stuck behind.
+        if (QueueRestorePolicy.needsWindowRecenter(
+                currentIndex = currentIndex,
+                itemCount = player.mediaItemCount,
+                windowStart = windowStart,
+                windowSize = windowSize
+            )
+        ) {
+            save(player)
+            return
+        }
+        val relativeIndex = currentIndex - windowStart
         prefs.edit()
             .putInt("index", relativeIndex)
             .putLong("position", player.currentPosition.coerceAtLeast(0L))
