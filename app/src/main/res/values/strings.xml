@@ -123,4 +123,9 @@
     <string name="next_track">Next track</string>
     <string name="repeat">Repeat</string>
     <string name="library_eyebrow">YOUR COLLECTION  /  NIGHT SESSION</string>
+    <string name="preset_flat">Flat</string>
+    <string name="preset_bass">Bass</string>
+    <string name="preset_vocal">Vocal</string>
+    <string name="preset_classical">Classical</string>
+    <string name="preset_jazz">Jazz</string>
 </resources>
