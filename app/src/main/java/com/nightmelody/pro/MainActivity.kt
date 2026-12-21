@@ -357,5 +357,31 @@ private fun NightMelodyScreen() {
                 }
             }
         }
+        if (showSleepTimer) {
+            AlertDialog(
+                onDismissRequest = { showSleepTimer = false },
+                title = { Text("تایمر خواب") },
+                text = {
+                    Column {
+                        Text("مدت زمان تا توقف پخش")
+                        listOf(15, 30, 45, 60, 90).forEach { minutes ->
+                            Row(
+                                Modifier.fillMaxWidth().clickable { sleepMinutes = minutes }.padding(7.dp),
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                RadioButton(selected = sleepMinutes == minutes, onClick = { sleepMinutes = minutes })
+                                Text(minutes.toString() + " دقیقه")
+                            }
+                        }
+                    }
+                },
+                confirmButton = {
+                    TextButton(onClick = { sleepTimer.start(sleepMinutes); showSleepTimer = false }) { Text("شروع") }
+                },
+                dismissButton = {
+                    TextButton(onClick = { sleepTimer.cancel(); showSleepTimer = false }) { Text("لغو تایمر") }
+                }
+            )
+        }
     }
 }
