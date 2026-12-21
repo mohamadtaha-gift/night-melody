@@ -1,5 +1,6 @@
 package com.nightmelody.pro
 
+import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -46,6 +47,7 @@ internal fun ResponsiveSettingsScreen(
     backupStatus: String? = null
 ) {
     var page by remember { mutableStateOf(SettingsPage.DIRECTORY) }
+    BackHandler(enabled = page != SettingsPage.DIRECTORY) { page = SettingsPage.DIRECTORY }
 
     Column(modifier.fillMaxSize()) {
         if (page != SettingsPage.DIRECTORY) {
@@ -55,7 +57,7 @@ internal fun ResponsiveSettingsScreen(
         }
         Column(
             Modifier.fillMaxSize()
-                .verticalScroll(rememberScrollState())
+                .then(if (page == SettingsPage.AUDIO) Modifier else Modifier.verticalScroll(rememberScrollState()))
                 .padding(horizontal = 2.dp, vertical = 8.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
