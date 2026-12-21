@@ -14,9 +14,6 @@ import androidx.core.content.ContextCompat
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
-import kotlin.math.hypot
-import kotlin.math.pow
-import kotlin.math.sqrt
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.tween
@@ -121,13 +118,7 @@ fun NowPlayingScreen(
                             fft: ByteArray,
                             samplingRate: Int
                         ) {
-                            val levels = List(32) { bar ->
-                                val bin = (2.0.pow(bar / 5.0)).toInt().coerceIn(1, (fft.size / 2) - 1)
-                                val real = fft[bin * 2].toInt()
-                                val imaginary = fft[bin * 2 + 1].toInt()
-                                (hypot(real.toDouble(), imaginary.toDouble()) / 12.0)
-                                    .toFloat().coerceIn(0f, 1f)
-                            }
+                            val levels = visualizerFftToBars(fft)
                             mainHandler.post { visualizerLevels = levels }
                         }
                     }, (Visualizer.getMaxCaptureRate() / 2).coerceAtLeast(1), false, true)
