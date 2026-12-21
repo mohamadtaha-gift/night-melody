@@ -132,6 +132,7 @@ private fun NightMelodyScreen() {
     var currentTrackId by remember { mutableLongStateOf(-1L) }
     var artworkTargetTrackId by remember { mutableLongStateOf(-1L) }
     var artworkTargetAlbum by remember { mutableStateOf<Pair<String, String>?>(null) }
+    var artworkRevision by remember { mutableIntStateOf(0) }
     var showSleepTimer by remember { mutableStateOf(false) }
     var showQueueDialog by remember { mutableStateOf(false) }
     var sleepMinutes by remember { mutableIntStateOf(30) }
@@ -181,6 +182,7 @@ private fun NightMelodyScreen() {
             } else if (artworkTargetAlbum != null) {
                 val (album, artist) = artworkTargetAlbum!!
                 collections.setAlbumArtwork(album, artist, uri)
+                artworkRevision++
             } else if (artworkTargetTrackId == -1L) {
                 selectedWallpaperPhotoUri = uri
                 themePreferences.edit().putString("wallpaper_photo", uri.toString()).apply()
@@ -818,6 +820,7 @@ private fun NightMelodyScreen() {
                         onPlay = { selectedTrack, groupTracks -> startPlayback(selectedTrack, groupTracks) },
                         modifier = Modifier.weight(1f),
                         collections = collections,
+                        artworkRevision = artworkRevision,
                         onChooseAlbumArtwork = { album, artist ->
                             artworkTargetAlbum = album to artist
                             artworkTargetTrackId = 0L
