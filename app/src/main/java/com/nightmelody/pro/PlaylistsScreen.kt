@@ -1,6 +1,9 @@
 package com.nightmelody.pro
 
+import android.net.Uri
 import androidx.activity.compose.BackHandler
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
@@ -12,6 +15,8 @@ import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.ArrowBack
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Favorite
+import androidx.compose.material.icons.filled.Edit
+import androidx.compose.material.icons.filled.Image
 import androidx.compose.material.icons.filled.MusicNote
 import androidx.compose.material.icons.filled.QueueMusic
 import androidx.compose.material3.*
@@ -34,6 +39,20 @@ fun PlaylistsScreen(
     var selected by remember { mutableStateOf<String?>(null) }
     var showCreate by remember { mutableStateOf(false) }
     var showAddTracks by remember { mutableStateOf(false) }
+    var renameTarget by remember { mutableStateOf<String?>(null) }
+    var renameValue by remember { mutableStateOf("") }
+    var artworkTarget by remember { mutableStateOf<String?>(null) }
+    var refreshArtwork by remember { mutableIntStateOf(0) }
+    val context = androidx.compose.ui.platform.LocalContext.current
+    val artworkPicker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri: Uri? ->
+        val target = artworkTarget
+        if (uri != null && target != null) {
+            runCatching { context.contentResolver.takePersistableUriPermission(uri, android.content.Intent.FLAG_GRANT_READ_URI_PERMISSION) }
+            collections.setPlaylistArtwork(target, uri)
+            refreshArtwork++
+        }
+        artworkTarget = null
+    }
     var name by remember { mutableStateOf("") }
     var refresh by remember { mutableIntStateOf(0) }
 
@@ -74,10 +93,18 @@ fun PlaylistsScreen(
                             .clickable { selected = playlist }.padding(16.dp),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
-                        Icon(Icons.Default.QueueMusic, null, tint = Color(0xFF9A67FF))
+                        TrackArtwork(collections.playlistArtwork(playlist), Modifier.size(50.dp), RoundedCornerShape(12.dp))
                         Spacer(Modifier.width(12.dp))
-                        Text(playlist, color = Color.White, modifier = Modifier.weight(1f))
-                        Text(collections.playlistTrackIds(playlist).size.toString(), color = Color.Gray)
+                        Column(Modifier.weight(1f)) {
+                            Text(playlist, color = Color.White, maxLines = 1)
+                            Text(stringResource(R.string.playlist_track_count, collections.playlistTrackIds(playlist).size), color = Color.Gray, fontSize = 11.sp)
+                        }
+                        IconButton(onClick = { artworkTarget = playlist; artworkPicker.launch(arrayOf("image/*")) }) {
+                            Icon(Icons.Default.Image, stringResource(R.string.playlist_artwork), tint = Color(0xFFE6C47A))
+                        }
+                        IconButton(onClick = { renameTarget = playlist; renameValue = playlist }) {
+                            Icon(Icons.Default.Edit, stringResource(R.string.rename_playlist), tint = Color.Gray)
+                        }
                         IconButton(onClick = {
                             collections.deletePlaylist(playlist)
                             names = collections.playlists()
@@ -88,7 +115,11 @@ fun PlaylistsScreen(
         } else {
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                 IconButton(onClick = { selected = null }) { Icon(Icons.Default.ArrowBack, stringResource(R.string.back), tint = Color.White) }
-                Text(selected.orEmpty(), color = Color.White, fontSize = 19.sp, modifier = Modifier.weight(1f))
+                if (selected != "♥ علاقه‌مندی‌ها") {
+                    TrackArtwork(collections.playlistArtwork(selected.orEmpty()), Modifier.size(44.dp), RoundedCornerShape(10.dp))
+                    Spacer(Modifier.width(9.dp))
+                }
+                Text(selected.orEmpty(), color = Color.White, fontSize = 19.sp, modifier = Modifier.weight(1f), maxLines = 1)
                 if (selected != "♥ علاقه‌مندی‌ها") {
                     IconButton(onClick = { showAddTracks = true }) { Icon(Icons.Default.Add, stringResource(R.string.add_track), tint = Color(0xFFE6C47A)) }
                 }
@@ -131,6 +162,25 @@ fun PlaylistsScreen(
                 }) { Text(stringResource(R.string.create)) }
             },
             dismissButton = { TextButton(onClick = { showCreate = false }) { Text(stringResource(R.string.cancel)) } }
+        )
+    }
+
+    if (renameTarget != null) {
+        AlertDialog(
+            onDismissRequest = { renameTarget = null },
+            title = { Text(stringResource(R.string.rename_playlist)) },
+            text = { OutlinedTextField(value = renameValue, onValueChange = { renameValue = it }, label = { Text(stringResource(R.string.name)) }, singleLine = true) },
+            confirmButton = {
+                TextButton(onClick = {
+                    val old = renameTarget
+                    if (old != null && collections.renamePlaylist(old, renameValue)) {
+                        names = collections.playlists()
+                        if (selected == old) selected = renameValue.trim()
+                    }
+                    renameTarget = null
+                }) { Text(stringResource(R.string.save)) }
+            },
+            dismissButton = { TextButton(onClick = { renameTarget = null }) { Text(stringResource(R.string.cancel)) } }
         )
     }
 
