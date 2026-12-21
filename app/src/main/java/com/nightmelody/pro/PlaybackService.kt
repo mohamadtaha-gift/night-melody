@@ -142,6 +142,24 @@ class PlaybackService : MediaLibraryService() {
             else LibraryResult.ofItem(item)
         }
 
+        override fun onSearch(
+            session: MediaLibrarySession,
+            browser: MediaSession.ControllerInfo,
+            query: String,
+            params: LibraryParams?
+        ): ListenableFuture<LibraryResult<Void>> = submit {
+            val normalized = query.trim()
+            val resultCount = if (normalized.isEmpty()) 0 else loadTracksCached().count { track ->
+                track.title.contains(normalized, ignoreCase = true) ||
+                    track.artist.contains(normalized, ignoreCase = true) ||
+                    track.album.contains(normalized, ignoreCase = true)
+            }
+            if (normalized.isNotEmpty()) {
+                session.notifySearchResultChanged(browser, query, resultCount, params)
+            }
+            LibraryResult.ofVoid(params)
+        }
+
         override fun onGetSearchResult(
             session: MediaLibrarySession,
             browser: MediaSession.ControllerInfo,
@@ -239,7 +257,7 @@ class PlaybackService : MediaLibraryService() {
 
     private fun loadTracksCached(): List<MusicTrack> {
         val now = android.os.SystemClock.elapsedRealtime()
-        if (cachedTracks.isNotEmpty() && now - tracksLoadedAtMs < CACHE_TTL_MS) return cachedTracks
+        if (tracksLoadedAtMs > 0L && now - tracksLoadedAtMs < CACHE_TTL_MS) return cachedTracks
         val loaded = MusicRepository(this).loadTracks()
         cachedTracks = loaded
         tracksLoadedAtMs = now
