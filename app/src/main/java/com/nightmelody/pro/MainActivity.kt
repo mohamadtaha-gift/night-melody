@@ -48,6 +48,7 @@ import androidx.media3.common.C
 import androidx.media3.common.MediaItem
 import androidx.media3.common.MediaMetadata
 import androidx.media3.common.Player
+import androidx.media3.common.util.UnstableApi
 import androidx.media3.session.MediaController
 import androidx.media3.session.SessionToken
 import com.google.common.util.concurrent.ListenableFuture
@@ -77,7 +78,7 @@ class MainActivity : AppCompatActivity() {
     }
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
+@OptIn(ExperimentalMaterial3Api::class, UnstableApi::class)
 @Composable
 private fun NightMelodyScreen() {
     val context = LocalContext.current
@@ -110,6 +111,7 @@ private fun NightMelodyScreen() {
     var tracks by remember { mutableStateOf<List<MusicTrack>>(emptyList()) }
     var isScanning by remember { mutableStateOf(false) }
     var controller by remember { mutableStateOf<MediaController?>(null) }
+    var activeAudioSessionId by remember { mutableIntStateOf(0) }
     var currentTitle by remember { mutableStateOf(context.getString(R.string.ready_to_play)) }
     var currentArtist by remember { mutableStateOf(context.getString(R.string.app_name)) }
     var currentArtwork by remember { mutableStateOf<Uri?>(null) }
@@ -317,6 +319,9 @@ private fun NightMelodyScreen() {
                 applySavedSpeedIfAvailable()
             }
             override fun onIsPlayingChanged(playing: Boolean) { isPlaying = playing }
+            override fun onAudioSessionIdChanged(audioSessionId: Int) {
+                activeAudioSessionId = audioSessionId
+            }
             override fun onPlaybackParametersChanged(playbackParameters: androidx.media3.common.PlaybackParameters) {
                 playbackSpeed = playbackParameters.speed
             }
@@ -784,6 +789,7 @@ private fun NightMelodyScreen() {
                         shuffle = shuffleEnabled,
                         repeatMode = repeatMode,
                         speed = playbackSpeed,
+                        audioSessionId = activeAudioSessionId,
                         onSpeedChange = { speed ->
                             controller?.let { player ->
                                 if (player.isCommandAvailable(Player.COMMAND_SET_SPEED_AND_PITCH)) {
