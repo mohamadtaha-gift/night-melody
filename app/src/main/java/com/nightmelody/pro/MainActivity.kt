@@ -273,7 +273,7 @@ private fun NightMelodyScreen() {
                                             val item = MediaItem.Builder().setUri(track.uri).setMediaId(track.id.toString())
                                                 .setMediaMetadata(
                                                     MediaMetadata.Builder().setTitle(track.title).setArtist(track.artist)
-                                                        .setAlbumTitle(track.album).build()
+                                                        .setAlbumTitle(track.album).setArtworkUri(track.albumArtUri).build()
                                                 ).build()
                                             val queue = filtered.map { queued ->
                                                 MediaItem.Builder()
@@ -281,7 +281,7 @@ private fun NightMelodyScreen() {
                                                     .setMediaId(queued.id.toString())
                                                     .setMediaMetadata(
                                                         MediaMetadata.Builder().setTitle(queued.title)
-                                                            .setArtist(queued.artist).setAlbumTitle(queued.album).build()
+                                                            .setArtist(queued.artist).setAlbumTitle(queued.album).setArtworkUri(queued.albumArtUri).build()
                                                     ).build()
                                             }
                                             player.setMediaItems(queue, filtered.indexOf(track), 0L)
