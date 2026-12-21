@@ -27,7 +27,7 @@ import java.util.concurrent.RejectedExecutionException
  * Owns the playback engine and exposes a browsable media tree to system clients
  * (including Android Auto). All MediaStore work is kept off the main thread.
  */
-@OptIn(UnstableApi::class)
+@androidx.annotation.OptIn(UnstableApi::class)
 class PlaybackService : MediaLibraryService() {
     private var mediaLibrarySession: MediaLibrarySession? = null
     private var player: ExoPlayer? = null
@@ -172,7 +172,7 @@ class PlaybackService : MediaLibraryService() {
                 }
                 else -> loadTracksCached().firstOrNull { it.id.toString() == mediaId }?.toMediaItem()
             }
-            if (item == null) LibraryResult.ofError(LibraryResult.RESULT_ERROR_BAD_VALUE)
+            if (item == null) LibraryResult.ofError(androidx.media3.session.SessionError.ERROR_BAD_VALUE)
             else LibraryResult.ofItem(item, null)
         }
 
