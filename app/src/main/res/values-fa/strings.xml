@@ -182,4 +182,5 @@
     <string name="delete_saved_queue">حذف صف ذخیره‌شده</string>
     <string name="queue_restored">صف ذخیره‌شده بارگذاری و پخش آغاز شد.</string>
     <string name="queue_restore_failed">بارگذاری این صف انجام نشد.</string>
+    <string name="audio_visualizer">بصری‌ساز صدا</string>
 </resources>
