@@ -226,4 +226,5 @@
     <plurals name="lyric_line_count"><item quantity="zero">لا توجد أسطر كلمات</item><item quantity="one">سطر كلمات واحد</item><item quantity="two">سطران من الكلمات</item><item quantity="few">%1$d أسطر كلمات</item><item quantity="many">%1$d سطرًا من الكلمات</item><item quantity="other">%1$d سطر كلمات</item></plurals>
     <plurals name="playlist_track_count"><item quantity="zero">لا توجد مقاطع</item><item quantity="one">مقطع واحد</item><item quantity="two">مقطعان</item><item quantity="few">%1$d مقاطع</item><item quantity="many">%1$d مقطعًا</item><item quantity="other">%1$d مقطع</item></plurals>
     <string name="follow_artist">متابعة الفنان</string><string name="unfollow_artist">إلغاء متابعة الفنان</string>
+    <string name="find_missing_tracks">البحث عن المقاطع غير الموجودة</string><string name="missing_artist_tracks_title">المقاطع غير الموجودة لهذا الفنان</string><string name="artist_catalog_loading">جارٍ فحص فهرس الموسيقى…</string><string name="artist_catalog_error">تعذر فحص فهرس الموسيقى. حاول لاحقًا.</string><string name="no_missing_artist_tracks">لم يتم العثور على مقاطع مفقودة في الفهرس المتاح.</string>
 </resources>
