@@ -218,7 +218,7 @@
     <string name="tag_composer">Composer</string>
     <string name="tag_comment">Comment</string>
     <string name="saving">Saving…</string>
-    <string name="save">Save</string>
+    
     <string name="tag_write_permission_required">Select the audio file and grant read/write access to edit its tags.</string>
     <string name="tag_save_success">Audio tags saved and verified.</string>
     <string name="tag_save_failed">Could not save or verify audio tags.</string>
