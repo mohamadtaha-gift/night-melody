@@ -160,35 +160,55 @@ class LibraryCollections(context: Context) {
     }
 
     fun importJson(content: String): Boolean = runCatching {
+        if (content.length > 2 * 1024 * 1024) return false
         val root = JSONObject(content)
-        val favoritesJson = root.optJSONArray("favorites") ?: JSONArray()
-        val favorites = (0 until favoritesJson.length()).mapNotNull { favoritesJson.optLong(it).takeIf { id -> id > 0 } }
-        val lists = root.optJSONObject("playlists") ?: JSONObject()
+        if (root.optInt("version", -1) !in 1..2) return false
+        val favoritesJson = root.optJSONArray("favorites") ?: return false
+        val lists = root.optJSONObject("playlists") ?: return false
         val covers = root.optJSONObject("playlist_artwork") ?: JSONObject()
         val albumCovers = root.optJSONObject("album_artwork") ?: JSONObject()
         val names = mutableSetOf<String>()
         val editor = prefs.edit()
+        val existingKeys = prefs.all.keys
+        existingKeys.filter { it.startsWith("playlist_") || it.startsWith("playlist_art_") || it.startsWith("album_art_") }
+            .forEach(editor::remove)
         for (i in 0 until lists.length()) {
-            val name = lists.names()?.optString(i)?.trim().orEmpty()
-            if (name.isBlank()) continue
+            val name = lists.names()?.optString(i)?.trim()?.take(48).orEmpty()
+            if (name.isBlank()) return false
+            val tracks = lists.optJSONArray(lists.names()?.optString(i)) ?: return false
+            val cleanIds = JSONArray()
+            for (index in 0 until tracks.length()) {
+                val id = tracks.optLong(index, -1L)
+                if (id > 0L) cleanIds.put(id)
+            }
             names.add(name)
-            editor.putString("playlist_$name", lists.optJSONArray(name)?.toString() ?: "[]")
-            val cover = covers.optString(name).takeIf { it.isNotBlank() }
+            editor.putString("playlist_$name", cleanIds.toString())
+            val cover = covers.optString(lists.names()?.optString(i)).takeIf(::isSafeArtworkUri)
             if (cover != null) editor.putString("playlist_art_$name", cover)
-            else editor.remove("playlist_art_$name")
         }
-        val albumCoverKeys = prefs.all.keys.filter { it.startsWith("album_art_") }
-        albumCoverKeys.forEach(editor::remove)
+        val favorites = (0 until favoritesJson.length())
+            .mapNotNull { favoritesJson.optLong(it, -1L).takeIf { id -> id > 0L } }
         val albumKeys = albumCovers.keys()
         while (albumKeys.hasNext()) {
             val key = albumKeys.next()
-            if (key.startsWith("album_art_")) editor.putString(key, albumCovers.optString(key))
+            val value = albumCovers.optString(key)
+            if (key.startsWith("album_art_") && isSafeArtworkUri(value)) editor.putString(key, value)
         }
+        val playCounts = root.optJSONObject("play_counts") ?: JSONObject()
+        val history = root.optJSONArray("recent_history") ?: JSONArray()
         editor.putStringSet("favorites", favorites.map(Long::toString).toSet())
             .putStringSet("playlist_names", names)
-            .putString("play_counts", root.optJSONObject("play_counts")?.toString() ?: "{}")
-            .putString("recent_history", root.optJSONArray("recent_history")?.toString() ?: "[]")
+            .putString("play_counts", playCounts.toString())
+            .putString("recent_history", history.toString())
             .apply()
         true
     }.getOrDefault(false)
+
+    private fun isSafeArtworkUri(value: String): Boolean {
+        if (value.isBlank()) return false
+        return runCatching {
+            android.net.Uri.parse(value).scheme?.lowercase() in setOf("content", "file", "android.resource")
+        }.getOrDefault(false)
+    }
+}
 }
