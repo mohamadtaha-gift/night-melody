@@ -142,7 +142,11 @@ private fun NightMelodyScreen() {
         onDispose { controller?.removeListener(listener) }
     }
 
-    val filtered = tracks.filter { track ->
+    val librarySource = if (selectedTab == "تاریخچه") {
+        val byId = tracks.associateBy { it.id }
+        collections.recentlyPlayed().mapNotNull { byId[it] }
+    } else tracks
+    val filtered = librarySource.filter { track ->
         (track.title.contains(query, true) || track.artist.contains(query, true) || track.album.contains(query, true)) &&
             (!favoritesOnly || track.id in favorites)
     }.let { list ->
@@ -267,6 +271,7 @@ private fun NightMelodyScreen() {
                 Spacer(Modifier.height(8.dp))
                 Text(
                     when (selectedTab) {
+                        "تاریخچه" -> "آخرین شنیده‌ها"
                         "خانه" -> "شب، موسیقی و آرامش"
                         "پلی‌لیست" -> "مجموعه‌های موسیقی"
                         "مرورگر" -> "مرورگر آنلاین"
