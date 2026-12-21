@@ -724,27 +724,25 @@ private fun NightMelodyScreen() {
                     }
             ) {
                 if (!showNowPlaying && selectedTab in libraryTabs && !isNestedDetail) {
-                Spacer(Modifier.height(12.dp))
-                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                    Column(Modifier.weight(1f)) {
-                        Text(stringResource(R.string.library_eyebrow), color = Gold, fontSize = 9.sp, letterSpacing = 1.7.sp, fontWeight = FontWeight.Bold)
-                        Text(
-                            stringResource(selectedTab.headingRes),
-                            color = Color.White, fontSize = 26.sp, lineHeight = 34.sp, fontWeight = FontWeight.Bold
-                        )
-                        Text(stringResource(R.string.library_subtitle), color = Color(0xFF9E91B0), fontSize = 10.sp)
-                    }
-                    Column(
-                        Modifier.background(Panel.copy(alpha = 0.92f), RoundedCornerShape(15.dp))
-                            .border(1.dp, Violet.copy(alpha = 0.38f), RoundedCornerShape(15.dp))
-                            .padding(horizontal = 13.dp, vertical = 9.dp),
-                        horizontalAlignment = Alignment.CenterHorizontally
-                    ) {
-                        Text(tracks.size.toString().padStart(2, '0'), color = Gold, fontSize = 19.sp, fontWeight = FontWeight.Bold)
-                        Text(stringResource(R.string.track_count_label), color = Color(0xFFB9AFC8), fontSize = 9.sp)
-                    }
+                Row(
+                    Modifier.fillMaxWidth().padding(top = 10.dp, bottom = 8.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Text(
+                        stringResource(selectedTab.headingRes),
+                        modifier = Modifier.weight(1f),
+                        color = Color.White,
+                        style = MaterialTheme.typography.titleMedium,
+                        fontWeight = FontWeight.SemiBold,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
+                    )
+                    Text(
+                        "${tracks.size} " + stringResource(R.string.track_count_label),
+                        color = Color(0xFFB9AFC8),
+                        style = MaterialTheme.typography.labelSmall
+                    )
                 }
-                Spacer(Modifier.height(16.dp))
                 }
                 if (!showNowPlaying && selectedTab in listOf(AppDestination.HOME, AppDestination.TRACKS)) {
                     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
