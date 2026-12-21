@@ -120,6 +120,7 @@ private fun NightMelodyScreen() {
     var isPlaying by remember { mutableStateOf(false) }
     var playbackError by remember { mutableStateOf<String?>(null) }
     var query by remember { mutableStateOf("") }
+    var showSearch by remember { mutableStateOf(false) }
     var favoritesOnly by remember { mutableStateOf(false) }
     var sortMode by remember { mutableStateOf(LibrarySortMode.TITLE) }
     var sortMenuExpanded by remember { mutableStateOf(false) }
@@ -547,115 +548,90 @@ private fun NightMelodyScreen() {
             topBar = {
                 if (!showNowPlaying && !isNestedDetail) {
                     if (selectedTab in libraryTabs) {
-                                        BoxWithConstraints(Modifier.fillMaxWidth()) {
-                                        val compactHeader = maxWidth < 400.dp
-                                        Column(
-                                            Modifier.fillMaxWidth()
-                                                .shadow(18.dp, RoundedCornerShape(bottomStart = 26.dp, bottomEnd = 26.dp))
-                                                .background(
-                                                    Brush.verticalGradient(listOf(selectedWallpaper.glow.copy(alpha = 0.42f), selectedWallpaper.top, selectedWallpaper.bottom)),
-                                                    RoundedCornerShape(bottomStart = 26.dp, bottomEnd = 26.dp)
-                                                )
-                                                .border(1.dp, Violet.copy(alpha = 0.34f), RoundedCornerShape(bottomStart = 26.dp, bottomEnd = 26.dp))
-                                                .padding(horizontal = if (compactHeader) 12.dp else 20.dp, vertical = if (compactHeader) 10.dp else 16.dp)
-                                        ) {
-                                            Row(verticalAlignment = Alignment.CenterVertically) {
-                                                Box(
-                                                    Modifier.size(if (compactHeader) 40.dp else 48.dp)
-                                                        .background(Brush.linearGradient(listOf(Violet, Gold)), RoundedCornerShape(16.dp))
-                                                        .border(1.dp, Color(0xFFFFE7B0).copy(alpha = 0.35f), RoundedCornerShape(16.dp)),
-                                                    contentAlignment = Alignment.Center
-                                                ) {
-                                                    Text("NM", color = Night, fontSize = 16.sp, fontWeight = FontWeight.Black, letterSpacing = (-1).sp)
-                                                }
-                                                Spacer(Modifier.width(12.dp))
-                                                Column(Modifier.weight(1f)) {
-                                                    Text("NIGHT MELODY", color = Gold, fontSize = 11.sp, letterSpacing = 2.8.sp, fontWeight = FontWeight.Bold)
-                                                    Text("PRO", color = Color.White, fontSize = if (compactHeader) 24.sp else 29.sp, lineHeight = if (compactHeader) 26.sp else 31.sp, fontWeight = FontWeight.ExtraBold)
-                                                    if (!compactHeader) Text(stringResource(R.string.app_tagline), color = Color(0xFFB9A9D0), fontSize = 10.sp, letterSpacing = 0.3.sp)
-                                                }
-                                                IconButton(
-                                                    onClick = {
-                                                        if (ContextCompat.checkSelfPermission(context, permission) == PackageManager.PERMISSION_GRANTED) {
-                                                            scope.launch { scan() }
-                                                        } else permissionLauncher.launch(permission)
-                                                    },
-                                                    enabled = !isScanning,
-                                                    modifier = Modifier.background(Color.White.copy(alpha = 0.055f), CircleShape)
-                                                        .border(1.dp, Violet.copy(alpha = 0.40f), CircleShape)
-                                                ) {
-                                                    if (isScanning) {
-                                                        CircularProgressIndicator(Modifier.size(19.dp), color = Gold, strokeWidth = 2.dp)
-                                                    } else {
-                                                        Icon(Icons.Default.Refresh, stringResource(R.string.refresh_library), tint = Gold)
-                                                    }
-                                                }
-                                                Spacer(Modifier.width(7.dp))
-                                                IconButton(
-                                                    onClick = { selectedTab = AppDestination.SETTINGS },
-                                                    modifier = Modifier.background(Color.White.copy(alpha = 0.055f), CircleShape)
-                                                        .border(1.dp, Violet.copy(alpha = 0.40f), CircleShape)
-                                                ) { Icon(Icons.Default.Settings, stringResource(R.string.settings), tint = Color.White) }
-                                            }
-                                            Spacer(Modifier.height(if (compactHeader) 8.dp else 16.dp))
-                                            Row(
-                                                Modifier.fillMaxWidth()
-                                                    .background(Panel.copy(alpha = 0.92f).copy(alpha = 0.82f), RoundedCornerShape(17.dp))
-                                                    .border(1.dp, Violet.copy(alpha = 0.45f).copy(alpha = 0.75f), RoundedCornerShape(17.dp))
-                                                    .padding(horizontal = 14.dp),
-                                                verticalAlignment = Alignment.CenterVertically
-                                            ) {
-                                                Icon(Icons.Default.Search, null, tint = Violet)
-                                                Spacer(Modifier.width(8.dp))
-                                                TextField(
-                                                    value = query, onValueChange = { query = it },
-                                                    placeholder = { Text(stringResource(R.string.search_placeholder), color = Color(0xFF8F849F), fontSize = 12.sp) },
-                                                    modifier = Modifier.weight(1f), singleLine = true,
-                                                    colors = TextFieldDefaults.colors(
-                                                        focusedTextColor = Color.White, unfocusedTextColor = Color.White,
-                                                        focusedContainerColor = Color.Transparent, unfocusedContainerColor = Color.Transparent,
-                                                        focusedIndicatorColor = Color.Transparent, unfocusedIndicatorColor = Color.Transparent,
-                                                        cursorColor = Gold
-                                                    )
-                                                )
-                                            }
-                                            
-                                        }
-                                        }
-                    } else {
                         Surface(
-                            color = Panel.copy(alpha = 0.94f),
-                            tonalElevation = 10.dp,
-                            shadowElevation = 12.dp
+                            color = Panel.copy(alpha = 0.96f),
+                            tonalElevation = 8.dp,
+                            shadowElevation = 8.dp
                         ) {
+                            Column(Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 5.dp)) {
+                                Row(
+                                    Modifier.fillMaxWidth().height(48.dp),
+                                    verticalAlignment = Alignment.CenterVertically
+                                ) {
+                                    Box(
+                                        Modifier.size(34.dp)
+                                            .background(Brush.linearGradient(listOf(Violet, Gold)), RoundedCornerShape(11.dp)),
+                                        contentAlignment = Alignment.Center
+                                    ) { Text("NM", color = Night, fontSize = 12.sp, fontWeight = FontWeight.Black) }
+                                    Spacer(Modifier.width(10.dp))
+                                    Column(Modifier.weight(1f)) {
+                                        Text("NIGHT MELODY", color = Gold, fontSize = 10.sp, letterSpacing = 1.8.sp, fontWeight = FontWeight.Bold)
+                                        Text("PRO", color = Color.White, fontSize = 17.sp, lineHeight = 19.sp, fontWeight = FontWeight.ExtraBold)
+                                    }
+                                    IconButton(onClick = { showSearch = !showSearch; if (!showSearch) query = "" }) {
+                                        Icon(
+                                            if (showSearch) Icons.Default.Close else Icons.Default.Search,
+                                            contentDescription = stringResource(R.string.search_placeholder),
+                                            tint = Gold
+                                        )
+                                    }
+                                    IconButton(
+                                        onClick = {
+                                            if (ContextCompat.checkSelfPermission(context, permission) == PackageManager.PERMISSION_GRANTED) {
+                                                scope.launch { scan() }
+                                            } else permissionLauncher.launch(permission)
+                                        },
+                                        enabled = !isScanning
+                                    ) {
+                                        if (isScanning) CircularProgressIndicator(Modifier.size(18.dp), color = Gold, strokeWidth = 2.dp)
+                                        else Icon(Icons.Default.Refresh, stringResource(R.string.refresh_library), tint = Color.White)
+                                    }
+                                    IconButton(onClick = { selectedTab = AppDestination.SETTINGS; showSearch = false }) {
+                                        Icon(Icons.Default.Settings, stringResource(R.string.settings), tint = Color.White)
+                                    }
+                                }
+                                if (showSearch) {
+                                    Spacer(Modifier.height(4.dp))
+                                    OutlinedTextField(
+                                        value = query,
+                                        onValueChange = { query = it },
+                                        modifier = Modifier.fillMaxWidth(),
+                                        singleLine = true,
+                                        placeholder = { Text(stringResource(R.string.search_placeholder)) },
+                                        leadingIcon = { Icon(Icons.Default.Search, null, tint = Violet) },
+                                        trailingIcon = {
+                                            IconButton(onClick = { query = "" }) {
+                                                Icon(Icons.Default.Close, stringResource(R.string.clear), tint = Color.Gray)
+                                            }
+                                        },
+                                        shape = RoundedCornerShape(14.dp)
+                                    )
+                                }
+                            }
+                        }
+                    } else {
+                        Surface(color = Panel.copy(alpha = 0.94f), tonalElevation = 8.dp) {
                             Row(
-                                Modifier.fillMaxWidth().height(64.dp).padding(horizontal = 12.dp),
+                                Modifier.fillMaxWidth().height(52.dp).padding(horizontal = 10.dp),
                                 verticalAlignment = Alignment.CenterVertically
                             ) {
-                                IconButton(onClick = { selectedTab = AppDestination.TRACKS }) {
+                                IconButton(onClick = { selectedTab = AppDestination.TRACKS; showSearch = false }) {
                                     Icon(Icons.Default.ArrowBack, stringResource(R.string.back), tint = Gold)
                                 }
-                                Spacer(Modifier.width(8.dp))
-                                Column(Modifier.weight(1f)) {
-                                    Text(
-                                        stringResource(selectedTab.titleRes),
-                                        color = Color.White,
-                                        style = MaterialTheme.typography.titleLarge,
-                                        fontWeight = FontWeight.Bold
-                                    )
-                                    Text(
-                                        "NIGHT MELODY PRO",
-                                        color = Gold.copy(alpha = 0.82f),
-                                        style = MaterialTheme.typography.labelSmall,
-                                        letterSpacing = 1.4.sp
-                                    )
-                                }
-                                if (selectedTab == AppDestination.SETTINGS) {
-                                    Icon(Icons.Default.Tune, null, tint = Violet)
-                                } else if (selectedTab == AppDestination.LYRICS) {
-                                    Icon(Icons.Default.MusicNote, null, tint = Violet)
-                                } else if (selectedTab == AppDestination.BROWSER) {
-                                    Icon(Icons.Default.Language, null, tint = Violet)
+                                Text(
+                                    stringResource(selectedTab.titleRes),
+                                    modifier = Modifier.weight(1f),
+                                    color = Color.White,
+                                    style = MaterialTheme.typography.titleMedium,
+                                    fontWeight = FontWeight.Bold,
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis
+                                )
+                                when (selectedTab) {
+                                    AppDestination.SETTINGS -> Icon(Icons.Default.Tune, null, tint = Violet)
+                                    AppDestination.LYRICS -> Icon(Icons.Default.MusicNote, null, tint = Violet)
+                                    AppDestination.BROWSER -> Icon(Icons.Default.Language, null, tint = Violet)
+                                    else -> Unit
                                 }
                             }
                         }
@@ -664,81 +640,66 @@ private fun NightMelodyScreen() {
             },
             bottomBar = {
                 if (!showNowPlaying && selectedTab in libraryTabs && !isNestedDetail) {
-                Column(Modifier.background(Panel).padding(horizontal = 14.dp, vertical = 10.dp)) {
-                    Row(Modifier.fillMaxWidth().clickable { showNowPlaying = true }, verticalAlignment = Alignment.CenterVertically) {
-                        TrackArtwork(currentArtwork, Modifier.size(44.dp), CircleShape)
-                        Spacer(Modifier.width(12.dp))
-                        Column(Modifier.weight(1f)) {
-                            Text(currentTitle, color = Color.White, maxLines = 1, overflow = TextOverflow.Ellipsis, fontWeight = FontWeight.SemiBold)
-                            Text("NIGHT MELODY PRO", color = Gold, fontSize = 11.sp)
-                        }
-                        IconButton(onClick = { controller?.seekToPreviousMediaItem() }) { Icon(Icons.Default.SkipPrevious, null, tint = Color.White) }
-                        IconButton(onClick = { togglePlayback() }) {
-                            Icon(if (isPlaying) Icons.Default.PauseCircleFilled else Icons.Default.PlayCircleFilled, null, tint = Gold, modifier = Modifier.size(38.dp))
-                        }
-                        IconButton(onClick = { controller?.seekToNextMediaItem() }) { Icon(Icons.Default.SkipNext, null, tint = Color.White) }
-                        IconButton(onClick = { showQueueDialog = true }) { Icon(Icons.Default.QueueMusic, stringResource(R.string.queue), tint = Gold) }
-                    }
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        IconButton(onClick = {
-                            controller?.let { it.shuffleModeEnabled = !it.shuffleModeEnabled }
-                        }) { Icon(Icons.Default.Shuffle, stringResource(R.string.shuffle), tint = if (shuffleEnabled) Gold else Color.Gray) }
-                        Column(Modifier.weight(1f)) {
-                            Slider(
-                                value = currentPosition.coerceIn(0f, totalDuration),
-                                onValueChange = { currentPosition = it },
-                                onValueChangeFinished = { controller?.seekTo(currentPosition.toLong()) },
-                                valueRange = 0f..totalDuration.coerceAtLeast(1f),
-                                colors = SliderDefaults.colors(thumbColor = Gold, activeTrackColor = Violet, inactiveTrackColor = Color.DarkGray)
-                            )
-                            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                                Text(formatTime(currentPosition.toLong()), color = Color.Gray, fontSize = 10.sp)
-                                Text(formatTime(totalDuration.toLong()), color = Color.Gray, fontSize = 10.sp)
+                    Column(Modifier.background(Panel.copy(alpha = 0.98f))) {
+                        Row(
+                            Modifier.fillMaxWidth().height(62.dp).clickable { showNowPlaying = true }
+                                .padding(horizontal = 10.dp, vertical = 5.dp),
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            TrackArtwork(currentArtwork, Modifier.size(42.dp), RoundedCornerShape(10.dp))
+                            Spacer(Modifier.width(10.dp))
+                            Column(Modifier.weight(1f)) {
+                                Text(currentTitle, color = Color.White, maxLines = 1, overflow = TextOverflow.Ellipsis,
+                                    fontWeight = FontWeight.SemiBold, fontSize = 13.sp)
+                                Text(currentArtist, color = Gold, maxLines = 1, overflow = TextOverflow.Ellipsis, fontSize = 11.sp)
+                            }
+                            IconButton(onClick = { controller?.seekToPreviousMediaItem() }) {
+                                Icon(Icons.Default.SkipPrevious, null, tint = Color.White)
+                            }
+                            IconButton(onClick = { togglePlayback() }) {
+                                Icon(if (isPlaying) Icons.Default.PauseCircleFilled else Icons.Default.PlayCircleFilled,
+                                    null, tint = Gold, modifier = Modifier.size(32.dp))
+                            }
+                            IconButton(onClick = { controller?.seekToNextMediaItem() }) {
+                                Icon(Icons.Default.SkipNext, null, tint = Color.White)
                             }
                         }
-                        IconButton(onClick = {
-                            controller?.let {
-                                it.repeatMode = when (it.repeatMode) {
-                                    Player.REPEAT_MODE_OFF -> Player.REPEAT_MODE_ALL
-                                    Player.REPEAT_MODE_ALL -> Player.REPEAT_MODE_ONE
-                                    else -> Player.REPEAT_MODE_OFF
+                        LinearProgressIndicator(
+                            progress = { (currentPosition / totalDuration.coerceAtLeast(1f)).coerceIn(0f, 1f) },
+                            modifier = Modifier.fillMaxWidth().height(2.dp),
+                            color = Violet,
+                            trackColor = Panel
+                        )
+                        NavigationBar(
+                            modifier = Modifier.height(58.dp),
+                            containerColor = Panel.copy(alpha = 0.98f),
+                            tonalElevation = 8.dp
+                        ) {
+                            libraryTabs.forEach { tab ->
+                                val tabIcon = when (tab) {
+                                    AppDestination.HOME -> Icons.Default.Home
+                                    AppDestination.TRACKS -> Icons.Default.LibraryMusic
+                                    AppDestination.ALBUMS -> Icons.Default.Album
+                                    AppDestination.ARTISTS -> Icons.Default.People
+                                    AppDestination.FOLDERS -> Icons.Default.Folder
+                                    AppDestination.HISTORY -> Icons.Default.History
+                                    else -> Icons.Default.MusicNote
                                 }
-                            }
-                        }) {
-                            Icon(if (repeatMode == Player.REPEAT_MODE_ONE) Icons.Default.RepeatOne else Icons.Default.Repeat,
-                                stringResource(R.string.repeat), tint = if (repeatMode == Player.REPEAT_MODE_OFF) Color.Gray else Gold)
-                        }
-                    }
-                    Spacer(Modifier.height(8.dp))
-                }
-                    NavigationBar(
-                        containerColor = Panel.copy(alpha = 0.98f),
-                        tonalElevation = 12.dp
-                    ) {
-                        libraryTabs.forEach { tab ->
-                            val tabIcon = when (tab) {
-                                AppDestination.HOME -> Icons.Default.Home
-                                AppDestination.TRACKS -> Icons.Default.LibraryMusic
-                                AppDestination.ALBUMS -> Icons.Default.Album
-                                AppDestination.ARTISTS -> Icons.Default.People
-                                AppDestination.FOLDERS -> Icons.Default.Folder
-                                AppDestination.HISTORY -> Icons.Default.History
-                                else -> Icons.Default.MusicNote
-                            }
-                            NavigationBarItem(
-                                selected = selectedTab == tab,
-                                onClick = { selectedTab = tab; showNowPlaying = false },
-                                icon = { Icon(tabIcon, contentDescription = stringResource(tab.titleRes)) },
-                                label = { Text(stringResource(tab.titleRes), fontSize = 9.sp, maxLines = 1) },
-                                alwaysShowLabel = true,
-                                colors = NavigationBarItemDefaults.colors(
-                                    selectedIconColor = Gold,
-                                    selectedTextColor = Gold,
-                                    indicatorColor = Violet.copy(alpha = 0.22f),
-                                    unselectedIconColor = Color(0xFF9E91B0),
-                                    unselectedTextColor = Color(0xFF9E91B0)
+                                NavigationBarItem(
+                                    selected = selectedTab == tab,
+                                    onClick = { selectedTab = tab; showNowPlaying = false; showSearch = false; query = "" },
+                                    icon = { Icon(tabIcon, contentDescription = stringResource(tab.titleRes)) },
+                                    label = { Text(stringResource(tab.titleRes), fontSize = 9.sp, maxLines = 1) },
+                                    alwaysShowLabel = true,
+                                    colors = NavigationBarItemDefaults.colors(
+                                        selectedIconColor = Gold,
+                                        selectedTextColor = Gold,
+                                        indicatorColor = Violet.copy(alpha = 0.22f),
+                                        unselectedIconColor = Color(0xFF9E91B0),
+                                        unselectedTextColor = Color(0xFF9E91B0)
+                                    )
                                 )
-                            )
+                            }
                         }
                     }
                 }
