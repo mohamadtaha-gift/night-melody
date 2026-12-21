@@ -45,6 +45,28 @@ class AudioEffectsController {
         (0 until eq.numberOfBands.toInt()).map { eq.getCenterFreq(it.toShort()).toInt() / 1000 }
     }.getOrDefault(emptyList())
 
+    fun applySavedSettings(context: android.content.Context) {
+        val prefs = context.getSharedPreferences("night_melody_audio_effects", android.content.Context.MODE_PRIVATE)
+        val curves = mapOf(
+            "Flat" to listOf(0, 0, 0, 0, 0),
+            "Bass" to listOf(6, 4, 1, -1, -2),
+            "Vocal" to listOf(-2, 0, 4, 3, 0),
+            "Classical" to listOf(4, 2, 0, 2, 4),
+            "Jazz" to listOf(3, 1, -1, 2, 4)
+        )
+        val curve = curves[prefs.getString("preset", "Flat")] ?: curves.getValue("Flat")
+        val count = bandCount()
+        if (count > 0) {
+            for (index in 0 until count) {
+                val curveIndex = if (count == 1) 2 else (index.toFloat() / (count - 1) * 4f).toInt().coerceIn(0, 4)
+                setBandLevel(index, curve[curveIndex] * 100)
+            }
+        }
+        setBassStrength(prefs.getInt("bass", 0))
+        setVirtualizerStrength(prefs.getInt("spatial", 0))
+        setLoudnessGain(prefs.getInt("loudness", 0))
+    }
+
     fun setBandLevel(index: Int, levelMb: Int) {
         runCatching {
             val eq = equalizer ?: return
