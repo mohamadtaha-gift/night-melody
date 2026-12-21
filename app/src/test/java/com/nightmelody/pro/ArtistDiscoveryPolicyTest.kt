@@ -14,6 +14,13 @@ class ArtistDiscoveryPolicyTest {
     ) = ArtistRelease(title, artist, album, "2026-01-01", url)
 
     @Test
+    fun doesNotReplayOldDiscoveriesAfterNotificationPermissionChanges() {
+        val current = setOf("old", "new")
+        val previouslyNotified = setOf("old")
+        assertEquals(setOf("new"), ArtistDiscoveryPolicy.newlyDiscoveredFingerprints(current, previouslyNotified))
+    }
+
+    @Test
     fun acceptsOnlyAbsoluteHttpsLinksWithAHostAndWithoutUserInfo() {
         assertTrue(ArtistDiscoveryPolicy.isSafeStoreUrl("https://music.example/song?id=1"))
         assertFalse(ArtistDiscoveryPolicy.isSafeStoreUrl("http://music.example/song"))
