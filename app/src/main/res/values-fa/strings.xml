@@ -191,4 +191,22 @@
     <string name="replaygain_album">آلبوم</string>
     <string name="replaygain_preamp">پیش‌تقویت</string>
     <string name="replaygain_prevent_clipping">جلوگیری از اعوجاج صدا</string>
+
+    <string name="edit_audio_tags">ویرایش اطلاعات آهنگ</string>
+    <string name="tag_title">عنوان</string>
+    <string name="tag_artist">هنرمند</string>
+    <string name="tag_album">آلبوم</string>
+    <string name="tag_album_artist">هنرمند آلبوم</string>
+    <string name="tag_genre">سبک</string>
+    <string name="tag_year">سال</string>
+    <string name="tag_track_number">شمارهٔ آهنگ</string>
+    <string name="tag_disc_number">شمارهٔ دیسک</string>
+    <string name="tag_composer">آهنگ‌ساز</string>
+    <string name="tag_comment">توضیحات</string>
+    <string name="saving">در حال ذخیره…</string>
+    <string name="save">ذخیره</string>
+    <string name="tag_write_permission_required">برای ویرایش، فایل صوتی را انتخاب و مجوز خواندن و نوشتن را تأیید کن.</string>
+    <string name="tag_save_success">اطلاعات آهنگ ذخیره و بررسی شد.</string>
+    <string name="tag_save_failed">ذخیره یا بررسی اطلاعات آهنگ انجام نشد.</string>
+
 </resources>
