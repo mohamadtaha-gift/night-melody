@@ -142,6 +142,57 @@ fun LibraryGroupsScreen(
                     }) { Icon(Icons.Default.Image, stringResource(R.string.choose_album_artwork), tint = Color(0xFFE6C47A)) }
                 }
             }
+            if (destination == AppDestination.ALBUMS || destination == AppDestination.ARTISTS) {
+                val heroTrack = selectedTracks.firstOrNull()
+                if (heroTrack != null) {
+                    Row(
+                        Modifier.fillMaxWidth()
+                            .padding(bottom = 12.dp)
+                            .background(
+                                Brush.linearGradient(listOf(Color(0xFF342447), Color(0xFF171120))),
+                                RoundedCornerShape(20.dp)
+                            )
+                            .border(
+                                1.dp,
+                                Brush.linearGradient(listOf(Color(0xFF9A75C5), Color(0xFFB99758), Color(0xFF514067))),
+                                RoundedCornerShape(20.dp)
+                            )
+                            .padding(14.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        TrackArtwork(
+                            if (destination == AppDestination.ALBUMS) {
+                                collections?.albumArtwork(heroTrack.album, heroTrack.artist) ?: heroTrack.albumArtUri
+                            } else heroTrack.albumArtUri,
+                            Modifier.size(84.dp),
+                            RoundedCornerShape(16.dp)
+                        )
+                        Spacer(Modifier.size(14.dp))
+                        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(5.dp)) {
+                            Text(
+                                if (destination == AppDestination.ALBUMS) heroTrack.album else heroTrack.artist,
+                                color = Color.White,
+                                fontWeight = FontWeight.Bold,
+                                fontSize = 15.sp,
+                                maxLines = 2,
+                                overflow = TextOverflow.Ellipsis
+                            )
+                            Text(
+                                if (destination == AppDestination.ALBUMS) heroTrack.artist else stringResource(R.string.heading_artists),
+                                color = Color(0xFFE6C47A),
+                                fontSize = 11.sp,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis
+                            )
+                            Text(
+                                androidx.compose.ui.res.pluralStringResource(R.plurals.group_track_count, selectedTracks.size, selectedTracks.size),
+                                color = Color(0xFFB9A9D0),
+                                fontSize = 11.sp
+                            )
+                        }
+                    }
+                }
+            }
             if (destination == AppDestination.ARTISTS) {
                 val artistName = selectedGroup.orEmpty()
                 val isFollowed = followedArtists.any {
