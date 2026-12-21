@@ -33,6 +33,11 @@ class PlaybackService : MediaLibraryService() {
     private lateinit var queueStore: PlayerQueueStore
     private val effects = AudioEffectsController()
     private var currentReplayGainDb: Float = 0f
+    private var currentReplayGainTags = ReplayGainTags()
+    private lateinit var replayGainPrefs: android.content.SharedPreferences
+    private val replayGainSettingsListener = android.content.SharedPreferences.OnSharedPreferenceChangeListener { _, _ ->
+        player?.let { applyReplayGain(it, currentReplayGainTags) }
+    }
     private val ioExecutor = Executors.newSingleThreadExecutor { runnable ->
         Thread(runnable, "NightMelody-MediaLibrary").apply { isDaemon = true }
     }
@@ -242,6 +247,8 @@ class PlaybackService : MediaLibraryService() {
         )
         audioPrefs = getSharedPreferences("night_melody_audio_effects", MODE_PRIVATE)
         audioPrefs.registerOnSharedPreferenceChangeListener(audioSettingsListener)
+        replayGainPrefs = getSharedPreferences("night_melody_replay_gain", MODE_PRIVATE)
+        replayGainPrefs.registerOnSharedPreferenceChangeListener(replayGainSettingsListener)
         val exo = ExoPlayer.Builder(this).build().apply {
             setAudioAttributes(AudioAttributes.DEFAULT, true)
             setHandleAudioBecomingNoisy(true)
@@ -261,18 +268,8 @@ class PlaybackService : MediaLibraryService() {
                     saveProgress()
                 }
                 override fun onMetadata(metadata: androidx.media3.common.Metadata) {
-                    val prefs = getSharedPreferences("night_melody_replay_gain", MODE_PRIVATE)
-                    val mode = runCatching {
-                        ReplayGainMode.valueOf(prefs.getString("mode", "OFF") ?: "OFF")
-                    }.getOrDefault(ReplayGainMode.OFF)
-                    val tags = ReplayGain.readTags(metadata)
-                    currentReplayGainDb = ReplayGain.gainDb(
-                        tags = tags,
-                        mode = mode,
-                        preampDb = prefs.getFloat("preamp_db", 0f),
-                        preventClipping = prefs.getBoolean("prevent_clipping", true)
-                    )
-                    applyReplayGain(exo, currentReplayGainDb)
+                    currentReplayGainTags = ReplayGain.readTags(metadata)
+                    applyReplayGain(exo, currentReplayGainTags)
                 }
                 override fun onTimelineChanged(timeline: androidx.media3.common.Timeline, reason: Int) = persist()
                 override fun onShuffleModeEnabledChanged(shuffleModeEnabled: Boolean) = saveProgress()
@@ -306,9 +303,18 @@ class PlaybackService : MediaLibraryService() {
         restoreQueue(exo)
     }
 
-    private fun applyReplayGain(exo: ExoPlayer, gainDb: Float) {
-        exo.volume = ReplayGain.attenuationVolume(gainDb)
-        effects.setReplayGainGain(gainDb)
+    private fun applyReplayGain(exo: ExoPlayer, tags: ReplayGainTags) {
+        val mode = runCatching {
+            ReplayGainMode.valueOf(replayGainPrefs.getString("mode", "OFF") ?: "OFF")
+        }.getOrDefault(ReplayGainMode.OFF)
+        currentReplayGainDb = ReplayGain.gainDb(
+            tags = tags,
+            mode = mode,
+            preampDb = replayGainPrefs.getFloat("preamp_db", 0f),
+            preventClipping = replayGainPrefs.getBoolean("prevent_clipping", true)
+        )
+        exo.volume = ReplayGain.attenuationVolume(currentReplayGainDb)
+        effects.setReplayGainGain(currentReplayGainDb)
     }
 
     private fun <T> submit(block: () -> T): ListenableFuture<T> {
@@ -392,6 +398,7 @@ class PlaybackService : MediaLibraryService() {
         persist()
         runCatching { contentResolver.unregisterContentObserver(mediaStoreObserver) }
         audioPrefs.unregisterOnSharedPreferenceChangeListener(audioSettingsListener)
+        replayGainPrefs.unregisterOnSharedPreferenceChangeListener(replayGainSettingsListener)
         effects.release()
         mediaLibrarySession?.release()
         mediaLibrarySession = null
