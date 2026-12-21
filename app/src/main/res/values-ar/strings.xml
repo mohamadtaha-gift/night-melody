@@ -178,4 +178,12 @@
     <string name="queue_restored">تم تحميل القائمة المحفوظة وبدء التشغيل.</string>
     <string name="queue_restore_failed">تعذر تحميل هذه القائمة.</string>
     <string name="audio_visualizer">مرئي الصوت</string>
+
+    <string name="replaygain_title">ReplayGain</string>
+    <string name="replaygain_description">يضبط مستوى صوت التشغيل باستخدام بيانات ReplayGain المضمنة عند توفرها.</string>
+    <string name="replaygain_off">إيقاف</string>
+    <string name="replaygain_track">المسار</string>
+    <string name="replaygain_album">الألبوم</string>
+    <string name="replaygain_preamp">التهيئة المسبقة</string>
+    <string name="replaygain_prevent_clipping">منع تشويه الصوت</string>
 </resources>
