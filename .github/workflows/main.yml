@@ -5,6 +5,9 @@ on:
   push:
     branches:
       - "rebuild/**"
+  pull_request:
+    branches:
+      - main
 
 permissions:
   contents: read
