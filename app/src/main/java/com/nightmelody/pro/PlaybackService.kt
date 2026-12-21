@@ -15,10 +15,16 @@ class PlaybackService : MediaSessionService() {
     private var player: ExoPlayer? = null
     private lateinit var queueStore: PlayerQueueStore
     private val effects = AudioEffectsController()
+    private lateinit var audioPrefs: android.content.SharedPreferences
+    private val audioSettingsListener = android.content.SharedPreferences.OnSharedPreferenceChangeListener { _, _ ->
+        runCatching { effects.applySavedSettings(this) }
+    }
 
     override fun onCreate() {
         super.onCreate()
         queueStore = PlayerQueueStore(this)
+        audioPrefs = getSharedPreferences("night_melody_audio_effects", MODE_PRIVATE)
+        audioPrefs.registerOnSharedPreferenceChangeListener(audioSettingsListener)
         val exo = ExoPlayer.Builder(this).build().apply {
             setAudioAttributes(AudioAttributes.DEFAULT, true)
             setHandleAudioBecomingNoisy(true)
@@ -27,7 +33,9 @@ class PlaybackService : MediaSessionService() {
                 override fun onMediaItemTransition(mediaItem: MediaItem?, reason: Int) = persist()
                 override fun onPlaybackStateChanged(playbackState: Int) {
                     if (playbackState == Player.STATE_READY) {
-                        runCatching { effects.attach(audioSessionId) }
+                        runCatching {
+                            if (effects.attach(audioSessionId)) effects.applySavedSettings(this@PlaybackService)
+                        }
                     }
                     persist()
                 }
@@ -70,6 +78,7 @@ class PlaybackService : MediaSessionService() {
 
     override fun onDestroy() {
         persist()
+        audioPrefs.unregisterOnSharedPreferenceChangeListener(audioSettingsListener)
         effects.release()
         mediaSession?.release()
         mediaSession = null
