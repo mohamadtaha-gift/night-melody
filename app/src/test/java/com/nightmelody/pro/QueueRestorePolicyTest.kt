@@ -39,6 +39,15 @@ class QueueRestorePolicyTest {
     }
 
     @Test
+    fun normalizesSurvivingIndicesBeforeSelectingRestoreTarget() {
+        assertEquals(
+            QueueRestoreSelection(restoredIndex = 1, positionMs = 0L),
+            QueueRestorePolicy.select(4, 20_000L, listOf(8, 5, 5, -1, 2))
+        )
+        assertNull(QueueRestorePolicy.select(0, 20_000L, listOf(-1, -2)))
+    }
+
+    @Test
     fun negativeSavedIndexSelectsFirstSurvivingEntry() {
         assertEquals(
             QueueRestoreSelection(restoredIndex = 0, positionMs = 0L),
