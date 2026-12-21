@@ -1,0 +1,92 @@
+package com.nightmelody.pro
+
+import android.content.Context
+import android.net.Uri
+import androidx.media3.common.MediaItem
+import androidx.media3.common.MediaMetadata
+import androidx.media3.common.Player
+import androidx.media3.exoplayer.ExoPlayer
+import org.json.JSONArray
+import org.json.JSONObject
+
+/** Stores named playback queues independently from the active resume queue. */
+class SavedPlaybackQueues(context: Context) {
+    private val prefs = context.applicationContext.getSharedPreferences("night_melody_saved_queues", Context.MODE_PRIVATE)
+
+    fun names(): List<String> = prefs.getStringSet("names", emptySet()).orEmpty().toList().sorted()
+
+    fun save(name: String, player: Player): Boolean {
+        val cleanName = name.trim().take(48)
+        if (cleanName.isBlank() || player.mediaItemCount == 0) return false
+        val items = JSONArray()
+        for (index in 0 until player.mediaItemCount) {
+            val item = player.getMediaItemAt(index)
+            val metadata = item.mediaMetadata
+            val uri = item.localConfiguration?.uri?.toString().orEmpty()
+            if (uri.isBlank()) continue
+            items.put(JSONObject().apply {
+                put("uri", uri)
+                put("id", item.mediaId)
+                put("title", metadata.title?.toString().orEmpty())
+                put("artist", metadata.artist?.toString().orEmpty())
+                put("album", metadata.albumTitle?.toString().orEmpty())
+                put("artwork", metadata.artworkUri?.toString().orEmpty())
+            })
+        }
+        if (items.length() == 0) return false
+        val snapshot = JSONObject().apply {
+            put("items", items)
+            put("index", player.currentMediaItemIndex.coerceIn(0, items.length() - 1))
+            put("position", player.currentPosition.coerceAtLeast(0L))
+            put("shuffle", player.shuffleModeEnabled)
+            put("repeat", player.repeatMode)
+        }
+        val nextNames = names().toMutableSet().apply { add(cleanName) }
+        prefs.edit().putString("queue_$cleanName", snapshot.toString())
+            .putStringSet("names", nextNames).apply()
+        return true
+    }
+
+    fun restore(name: String, player: ExoPlayer): Boolean = runCatching {
+        if (name !in names()) return false
+        val raw = prefs.getString("queue_$name", null) ?: return false
+        val snapshot = JSONObject(raw)
+        val json = snapshot.optJSONArray("items") ?: return false
+        val items = (0 until json.length()).mapNotNull { index ->
+            val row = json.optJSONObject(index) ?: return@mapNotNull null
+            val uri = runCatching { Uri.parse(row.optString("uri")) }.getOrNull()
+                ?: return@mapNotNull null
+            if (uri.scheme?.lowercase() !in setOf("content", "file")) return@mapNotNull null
+            val artwork = row.optString("artwork").takeIf { value ->
+                value.isNotBlank() && runCatching {
+                    Uri.parse(value).scheme?.lowercase() in setOf("content", "file", "android.resource")
+                }.getOrDefault(false)
+            }
+            MediaItem.Builder().setUri(uri).setMediaId(row.optString("id"))
+                .setMediaMetadata(MediaMetadata.Builder()
+                    .setTitle(row.optString("title"))
+                    .setArtist(row.optString("artist"))
+                    .setAlbumTitle(row.optString("album"))
+                    .setArtworkUri(artwork?.let(Uri::parse))
+                    .build())
+                .build()
+        }
+        if (items.isEmpty()) return false
+        val index = snapshot.optInt("index", 0).coerceIn(0, items.lastIndex)
+        val position = snapshot.optLong("position", 0L).coerceAtLeast(0L)
+        player.setMediaItems(items, index, position)
+        player.shuffleModeEnabled = snapshot.optBoolean("shuffle", false)
+        player.repeatMode = snapshot.optInt("repeat", Player.REPEAT_MODE_OFF)
+            .coerceIn(Player.REPEAT_MODE_OFF, Player.REPEAT_MODE_ALL)
+        player.prepare()
+        player.play()
+        true
+    }.getOrDefault(false)
+
+    fun delete(name: String) {
+        if (name !in names()) return
+        prefs.edit().remove("queue_$name")
+            .putStringSet("names", names().toMutableSet().apply { remove(name) })
+            .apply()
+    }
+}
