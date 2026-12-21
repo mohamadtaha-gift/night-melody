@@ -40,7 +40,10 @@ class PlaybackService : MediaSessionService() {
             setHandleAudioBecomingNoisy(true)
             setWakeMode(C.WAKE_MODE_LOCAL)
             addListener(object : Player.Listener {
-                override fun onMediaItemTransition(mediaItem: MediaItem?, reason: Int) = persist()
+                override fun onMediaItemTransition(mediaItem: MediaItem?, reason: Int) = saveProgress()
+                override fun onTimelineChanged(timeline: androidx.media3.common.Timeline, reason: Int) = persist()
+                override fun onShuffleModeEnabledChanged(shuffleModeEnabled: Boolean) = saveProgress()
+                override fun onRepeatModeChanged(repeatMode: Int) = saveProgress()
                 override fun onPlaybackStateChanged(playbackState: Int) {
                     if (playbackState == Player.STATE_READY) {
                         runCatching {
@@ -50,7 +53,7 @@ class PlaybackService : MediaSessionService() {
                     persist()
                 }
                 override fun onIsPlayingChanged(isPlaying: Boolean) {
-                    persist()
+                    saveProgress()
                     progressSaveHandler.removeCallbacks(progressSaveTask)
                     if (isPlaying) progressSaveHandler.postDelayed(progressSaveTask, 5_000L)
                 }
@@ -58,7 +61,7 @@ class PlaybackService : MediaSessionService() {
                     oldPosition: Player.PositionInfo,
                     newPosition: Player.PositionInfo,
                     reason: Int
-                ) = persist()
+                ) = saveProgress()
             })
         }
         player = exo
@@ -80,6 +83,11 @@ class PlaybackService : MediaSessionService() {
     private fun persist() {
         val exo = player ?: return
         runCatching { queueStore.save(exo) }
+    }
+
+    private fun saveProgress() {
+        val exo = player ?: return
+        runCatching { queueStore.saveProgress(exo) }
     }
 
     override fun onGetSession(controllerInfo: MediaSession.ControllerInfo): MediaSession? = mediaSession
