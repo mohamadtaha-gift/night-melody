@@ -6,6 +6,8 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.lazy.animateScrollToItem
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Description
@@ -26,14 +28,30 @@ fun LyricsScreen(trackId: Long, positionMs: Long, modifier: Modifier = Modifier)
     var source by remember(trackId) { mutableStateOf(if (trackId > 0L) prefs.getString("lrc_$trackId", "").orEmpty() else "") }
     var lines by remember(trackId) { mutableStateOf(LrcLyrics.parse(source)) }
     val active = remember(lines, positionMs) { LrcLyrics.activeLineIndex(lines, positionMs) }
+    val listState = rememberLazyListState()
+    var importMessage by remember(trackId) { mutableStateOf<String?>(null) }
+    LaunchedEffect(active, lines.size) {
+        if (active >= 0 && active < lines.size) {
+            listState.animateScrollToItem(active)
+        }
+    }
     val picker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
         if (uri != null && trackId > 0L) {
-            runCatching {
-                context.contentResolver.openInputStream(uri)?.bufferedReader()?.use { it.readText() }
-            }.getOrNull()?.let { text ->
-                source = text
-                lines = LrcLyrics.parse(text)
-                prefs.edit().putString("lrc_$trackId", text).apply()
+            val imported = runCatching {
+                context.contentResolver.openInputStream(uri)?.bufferedReader(Charsets.UTF_8)?.use { it.readText() }
+            }.getOrNull()
+            if (imported.isNullOrBlank()) {
+                importMessage = "خواندن فایل متن آهنگ ممکن نشد."
+            } else {
+                val parsed = LrcLyrics.parse(imported)
+                if (parsed.isEmpty()) {
+                    importMessage = "زمان‌بندی معتبر LRC در این فایل پیدا نشد."
+                } else {
+                    source = imported
+                    lines = parsed
+                    importMessage = "متن همگام با موفقیت وارد شد."
+                    prefs.edit().putString("lrc_$trackId", imported).apply()
+                }
             }
         }
     }
@@ -43,11 +61,14 @@ fun LyricsScreen(trackId: Long, positionMs: Long, modifier: Modifier = Modifier)
                 Text("متن هماهنگ آهنگ", color = Color.White, fontSize = 20.sp, fontWeight = FontWeight.Bold)
                 Text(if (lines.isEmpty()) "فایل LRC را برای این آهنگ وارد کن" else lines.size.toString() + " خط متن", color = Color.Gray, fontSize = 12.sp)
             }
-            Button(onClick = { picker.launch(arrayOf("text/plain", "application/octet-stream")) }, enabled = trackId > 0L) {
+            Button(onClick = { importMessage = null; picker.launch(arrayOf("text/plain", "application/octet-stream")) }, enabled = trackId > 0L) {
                 Icon(Icons.Default.Description, null)
                 Spacer(Modifier.width(5.dp))
                 Text("واردکردن LRC")
             }
+        }
+        importMessage?.let { message ->
+            Text(message, color = if (lines.isNotEmpty()) Color(0xFFE6C47A) else Color(0xFFFF9EAA), fontSize = 11.sp)
         }
         if (lines.isEmpty()) {
             Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
@@ -55,6 +76,7 @@ fun LyricsScreen(trackId: Long, positionMs: Long, modifier: Modifier = Modifier)
             }
         } else {
             LazyColumn(
+                state = listState,
                 modifier = Modifier.fillMaxSize(),
                 contentPadding = PaddingValues(vertical = 20.dp),
                 verticalArrangement = Arrangement.spacedBy(16.dp)
