@@ -727,11 +727,11 @@ private fun NightMelodyScreen() {
                             }
                     ) {
                         Row(
-                            Modifier.fillMaxWidth().height(56.dp).clickable { showNowPlaying = true }
-                                .padding(horizontal = 10.dp, vertical = 5.dp),
+                            Modifier.fillMaxWidth().height(62.dp).clickable { showNowPlaying = true }
+                                .padding(horizontal = 10.dp, vertical = 4.dp),
                             verticalAlignment = Alignment.CenterVertically
                         ) {
-                            TrackArtwork(currentArtwork, Modifier.size(40.dp), RoundedCornerShape(10.dp))
+                            TrackArtwork(currentArtwork, Modifier.size(42.dp), RoundedCornerShape(10.dp))
                             Spacer(Modifier.width(10.dp))
                             Column(Modifier.weight(1f)) {
                                 Text(currentTitle, color = Color.White, maxLines = 1, overflow = TextOverflow.Ellipsis,
