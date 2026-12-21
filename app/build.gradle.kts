@@ -36,8 +36,8 @@ dependencies {
     implementation("androidx.compose.ui:ui-tooling-preview")
     implementation("androidx.compose.material3:material3")
     implementation("androidx.compose.material:material-icons-extended")
-    implementation("androidx.media3:media3-exoplayer:1.5.1")
-    implementation("androidx.media3:media3-session:1.5.1")
+    implementation("androidx.media3:media3-exoplayer:1.11.1")
+    implementation("androidx.media3:media3-session:1.11.1")
     // Android-compatible Jaudiotagger fork (LGPL-2.1-or-later), used for persistent audio tag edits.
     implementation("com.github.Shabinder:JAudioTagger-Android:1.0")
     debugImplementation("androidx.compose.ui:ui-tooling")
