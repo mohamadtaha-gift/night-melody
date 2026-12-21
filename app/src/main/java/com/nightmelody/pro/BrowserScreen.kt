@@ -34,6 +34,7 @@ import java.text.DateFormat
 import java.util.Date
 import org.json.JSONArray
 import org.json.JSONObject
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -121,6 +122,8 @@ fun BrowserScreen(
                 }
                 context.getSharedPreferences("night_melody_browser", 0)
                     .edit().putString("artist_checks", checksJson.toString()).apply()
+            } catch (cancelled: CancellationException) {
+                throw cancelled
             } catch (failure: Exception) {
                 releaseError = context.getString(R.string.artist_search_failed)
             } finally {
