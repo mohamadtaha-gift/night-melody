@@ -1,0 +1,30 @@
+package com.nightmelody.pro
+
+/** Pure queue-resume selection logic, indexed against the original persisted queue. */
+internal data class QueueRestoreSelection(
+    val restoredIndex: Int,
+    val positionMs: Long
+)
+
+internal object QueueRestorePolicy {
+    /**
+     * Keeps the saved track when available; otherwise resumes at the next surviving
+     * original entry, or the final surviving entry if none follow it.
+     * A position is retained only when the exact saved entry survives.
+     */
+    fun select(
+        savedIndex: Int,
+        savedPositionMs: Long,
+        survivingOriginalIndices: List<Int>
+    ): QueueRestoreSelection? {
+        if (survivingOriginalIndices.isEmpty()) return null
+        val target = savedIndex.coerceAtLeast(0)
+        val originalIndex = survivingOriginalIndices.firstOrNull { it >= target }
+            ?: survivingOriginalIndices.last()
+        val restoredIndex = survivingOriginalIndices.indexOf(originalIndex)
+        return QueueRestoreSelection(
+            restoredIndex = restoredIndex,
+            positionMs = if (originalIndex == target) savedPositionMs.coerceAtLeast(0L) else 0L
+        )
+    }
+}
