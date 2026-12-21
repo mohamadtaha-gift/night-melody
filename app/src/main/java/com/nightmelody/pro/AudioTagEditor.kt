@@ -9,6 +9,7 @@ import com.shabinder.jaudiotagger.tag.Tag
 import java.io.File
 import java.io.FileOutputStream
 import java.io.IOException
+import java.util.Locale
 
 /**
  * Writes audio tags through a private temporary copy, then copies the verified result
@@ -34,12 +35,12 @@ internal object AudioTagEditor {
     )
 
     fun isSupportedName(name: String): Boolean =
-        name.substringAfterLast('.', "").lowercase() in supportedExtensions
+        name.substringAfterLast('.', "").lowercase(Locale.ROOT) in supportedExtensions
 
     fun updateContentUri(context: Context, uri: Uri, edit: Edit) {
         val displayName = queryDisplayName(context, uri)
             ?: throw IOException("Unable to determine the selected audio file name")
-        val extension = displayName.substringAfterLast('.', "").lowercase()
+        val extension = displayName.substringAfterLast('.', "").lowercase(Locale.ROOT)
         require(extension in supportedExtensions) { "This audio format is not supported for tag editing" }
 
         val working = File.createTempFile("nightmelody-tag-", ".$extension", context.cacheDir)
