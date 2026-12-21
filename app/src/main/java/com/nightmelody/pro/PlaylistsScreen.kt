@@ -106,7 +106,7 @@ fun PlaylistsScreen(
                         TrackArtwork(collections.playlistArtwork(playlist), Modifier.size(50.dp), RoundedCornerShape(12.dp))
                         Spacer(Modifier.width(12.dp))
                         Column(Modifier.weight(1f)) {
-                            Text(playlist, color = Color.White, maxLines = 1)
+                            Text(playlist, color = Color.White, maxLines = 2, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
                             Text(androidx.compose.ui.res.pluralStringResource(R.plurals.playlist_track_count, trackCount, trackCount), color = Color.Gray, fontSize = 11.sp)
                         }
                         IconButton(onClick = { artworkTarget = playlist; artworkPicker.launch(arrayOf("image/*")) }) {
@@ -129,7 +129,7 @@ fun PlaylistsScreen(
                     TrackArtwork(collections.playlistArtwork(selected.orEmpty()), Modifier.size(44.dp), RoundedCornerShape(10.dp))
                     Spacer(Modifier.width(9.dp))
                 }
-                Text(if (isFavoritesPlaylist(selected)) stringResource(R.string.favorites) else selected.orEmpty(), color = Color.White, fontSize = 19.sp, modifier = Modifier.weight(1f), maxLines = 1)
+                Text(if (isFavoritesPlaylist(selected)) stringResource(R.string.favorites) else selected.orEmpty(), color = Color.White, fontSize = 19.sp, modifier = Modifier.weight(1f), maxLines = 2, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
                 if (!isFavoritesPlaylist(selected)) {
                     IconButton(onClick = { showAddTracks = true }) { Icon(Icons.Default.Add, stringResource(R.string.add_track), tint = Color(0xFFE6C47A)) }
                 }
@@ -144,8 +144,8 @@ fun PlaylistsScreen(
                         Icon(Icons.Default.MusicNote, null, tint = Color(0xFFE6C47A))
                         Spacer(Modifier.width(10.dp))
                         Column(Modifier.weight(1f)) {
-                            Text(track.title, color = Color.White, maxLines = 1)
-                            Text(track.artist, color = Color.Gray, fontSize = 11.sp, maxLines = 1)
+                            Text(track.title, color = Color.White, maxLines = 2, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
+                            Text(track.artist, color = Color.Gray, fontSize = 11.sp, maxLines = 2, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
                         }
                         if (!isFavoritesPlaylist(selected)) {
                             IconButton(onClick = {
@@ -207,8 +207,8 @@ fun PlaylistsScreen(
                             refresh++
                         }.padding(vertical = 9.dp), verticalAlignment = Alignment.CenterVertically) {
                             Column(Modifier.weight(1f)) {
-                                Text(track.title, maxLines = 1)
-                                Text(track.artist, color = Color.Gray, fontSize = 11.sp)
+                                Text(track.title, maxLines = 2, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
+                                Text(track.artist, color = Color.Gray, fontSize = 11.sp, maxLines = 2, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
                             }
                             Text(if (alreadyAdded) stringResource(R.string.added) else "+ " + stringResource(R.string.add), color = if (alreadyAdded) Color.Gray else Color(0xFF9A67FF))
                         }
