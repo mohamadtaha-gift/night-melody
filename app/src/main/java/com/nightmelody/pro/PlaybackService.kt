@@ -262,6 +262,7 @@ class PlaybackService : MediaLibraryService() {
                     Log.e("NightMelodyPlayback", "PlaybackService player error code=${error.errorCode}", error)
                 }
                 override fun onMediaItemTransition(mediaItem: MediaItem?, reason: Int) {
+                    currentReplayGainTags = ReplayGainTags()
                     currentReplayGainDb = 0f
                     volume = 1f
                     effects.setReplayGainGain(0f)
