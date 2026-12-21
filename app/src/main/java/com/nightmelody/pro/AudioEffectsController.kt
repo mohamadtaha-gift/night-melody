@@ -19,7 +19,7 @@ class AudioEffectsController {
     @Synchronized
     fun attach(audioSessionId: Int): Boolean {
         if (audioSessionId <= 0) return false
-        if (sessionId == audioSessionId && equalizer != null) return true
+        if (sessionId == audioSessionId && listOfNotNull(equalizer, bassBoost, virtualizer, loudness).isNotEmpty()) return true
         release()
         sessionId = audioSessionId
         // Audio effects are vendor-dependent: one unsupported effect must not disable
