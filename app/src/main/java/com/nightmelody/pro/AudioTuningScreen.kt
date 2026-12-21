@@ -193,6 +193,7 @@ fun AudioTuningScreen(modifier: Modifier = Modifier) {
         modifier.verticalScroll(rememberScrollState()).padding(horizontal = 2.dp, vertical = 12.dp),
         verticalArrangement = Arrangement.spacedBy(14.dp)
     ) {
+        Text(stringResource(R.string.audio_section), color = MaterialTheme.colorScheme.secondary, style = MaterialTheme.typography.titleSmall)
         Column(
             Modifier.fillMaxWidth()
                 .clip(shape)
