@@ -108,7 +108,7 @@ fun AudioTuningScreen(modifier: Modifier = Modifier) {
             stringResource(R.string.equalizer_bands_note),
             color = Color.Gray, fontSize = 11.sp
         )
-        bandNames.forEachIndexed { index, name ->
+        bandNameRes.forEachIndexed { index, _ ->
             EqualizerBand(stringResource(bandNameRes[index]), bands[index]) { value ->
                 bands[index] = value
                 customBands = true
