@@ -1,6 +1,7 @@
 package com.nightmelody.pro
 
 import androidx.annotation.StringRes
+import java.util.Locale
 
 /**
  * Stable, locale-independent library ordering choices.
@@ -42,26 +43,26 @@ internal fun filterAndSortTracks(
 
     return when (sortMode) {
         LibrarySortMode.ARTIST -> matchingTracks.sortedWith(
-            compareBy<MusicTrack> { it.artist.lowercase() }
-                .thenBy { it.title.lowercase() }
+            compareBy<MusicTrack> { it.artist.lowercase(Locale.ROOT) }
+                .thenBy { it.title.lowercase(Locale.ROOT) }
         )
         LibrarySortMode.ALBUM -> matchingTracks.sortedWith(
-            compareBy<MusicTrack> { it.album.lowercase() }
-                .thenBy { it.title.lowercase() }
-                .thenBy { it.artist.lowercase() }
+            compareBy<MusicTrack> { it.album.lowercase(Locale.ROOT) }
+                .thenBy { it.title.lowercase(Locale.ROOT) }
+                .thenBy { it.artist.lowercase(Locale.ROOT) }
         )
         LibrarySortMode.MOST_PLAYED -> matchingTracks.sortedWith(
             compareByDescending<MusicTrack> { playCounts[it.id] ?: 0 }
-                .thenBy { it.title.lowercase() }
+                .thenBy { it.title.lowercase(Locale.ROOT) }
         )
         LibrarySortMode.RECENTLY_PLAYED -> matchingTracks.sortedWith(
             compareBy<MusicTrack> { recentOrder[it.id] ?: Int.MAX_VALUE }
-                .thenBy { it.title.lowercase() }
+                .thenBy { it.title.lowercase(Locale.ROOT) }
         )
         LibrarySortMode.DURATION -> matchingTracks.sortedWith(
             compareByDescending<MusicTrack> { it.durationMs }
-                .thenBy { it.title.lowercase() }
+                .thenBy { it.title.lowercase(Locale.ROOT) }
         )
-        LibrarySortMode.TITLE -> matchingTracks.sortedBy { it.title.lowercase() }
+        LibrarySortMode.TITLE -> matchingTracks.sortedBy { it.title.lowercase(Locale.ROOT) }
     }
 }
