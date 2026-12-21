@@ -29,11 +29,11 @@ internal fun ResponsiveSettingsScreen(
     selectedWallpaperId: String,
     onWallpaperSelected: (String) -> Unit,
     onSetSleepTimer: () -> Unit,
+    modifier: Modifier = Modifier,
     onPickWallpaperPhoto: () -> Unit = {},
     onExportBackup: () -> Unit = {},
     onImportBackup: () -> Unit = {},
-    backupStatus: String? = null,
-    modifier: Modifier = Modifier
+    backupStatus: String? = null
 ) {
     androidx.compose.foundation.layout.BoxWithConstraints(modifier.fillMaxSize()) {
         val wideLayout = maxWidth >= 720.dp
@@ -102,10 +102,24 @@ private fun SettingsOptions(
         }
         SettingsPanel { ReplayGainSettingsPanel() }
         SettingsPanel { LanguageSelector() }
+        Text(stringResource(R.string.appearance_section), color = MaterialTheme.colorScheme.secondary, style = MaterialTheme.typography.titleSmall)
         SettingsPanel { PaletteSelector(selectedId = selectedThemeId, onSelect = onThemeSelected) }
         SettingsPanel {
             WallpaperSelector(selectedId = selectedWallpaperId, onSelect = onWallpaperSelected)
             Button(onClick = onPickWallpaperPhoto) { Text(stringResource(R.string.choose_wallpaper_photo)) }
+        }
+        SettingsPanel {
+            Text(stringResource(R.string.library_backup_title), color = MaterialTheme.colorScheme.onSurface, style = MaterialTheme.typography.titleMedium)
+            Text(stringResource(R.string.library_backup_description), color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodySmall)
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                Button(onClick = onExportBackup, modifier = Modifier.weight(1f)) {
+                    Text(stringResource(R.string.export_backup))
+                }
+                Button(onClick = onImportBackup, modifier = Modifier.weight(1f)) {
+                    Text(stringResource(R.string.import_backup))
+                }
+            }
+            backupStatus?.let { Text(it, color = MaterialTheme.colorScheme.secondary, style = MaterialTheme.typography.bodySmall) }
         }
     }
 }
