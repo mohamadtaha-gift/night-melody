@@ -105,11 +105,12 @@ fun NowPlayingScreen(
     }
 
     BoxWithConstraints(Modifier.fillMaxSize()) {
-        val discSize = (maxHeight * 0.36f).coerceIn(190.dp, 280.dp)
+        val compactLayout = maxHeight < 620.dp || maxWidth < 360.dp
+        val discSize = (maxHeight * if (compactLayout) 0.25f else 0.34f).coerceIn(112.dp, 280.dp)
         Column(
         Modifier.fillMaxSize().background(
             Brush.verticalGradient(listOf(androidx.compose.ui.graphics.Color(0xFF24143A), androidx.compose.ui.graphics.Color(0xFF090611)))
-        ).padding(horizontal = 22.dp),
+        ).padding(horizontal = if (compactLayout) 12.dp else 22.dp),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
         Row(Modifier.fillMaxWidth().padding(top = 8.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -149,9 +150,9 @@ fun NowPlayingScreen(
             Box(Modifier.size(9.dp).clip(CircleShape).background(androidx.compose.ui.graphics.Color(0xFFE6C47A)))
         }
         Spacer(Modifier.weight(1f))
-        Text(title, color = androidx.compose.ui.graphics.Color.White, fontSize = 24.sp, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        Text(title, color = androidx.compose.ui.graphics.Color.White, fontSize = if (compactLayout) 19.sp else 24.sp, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
         Text(artist, color = androidx.compose.ui.graphics.Color(0xFFE6C47A), fontSize = 15.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
-        Spacer(Modifier.height(20.dp))
+        Spacer(Modifier.height(if (compactLayout) 8.dp else 20.dp))
         Slider(
             value = (if (isSeeking) seekPosition else positionMs.toFloat())
                 .coerceIn(0f, durationMs.coerceAtLeast(1L).toFloat()),
@@ -201,7 +202,7 @@ fun NowPlayingScreen(
                 Icon(if (repeatMode == Player.REPEAT_MODE_ONE) Icons.Default.RepeatOne else Icons.Default.Repeat, stringResource(R.string.repeat), tint = if (repeatMode == 0) androidx.compose.ui.graphics.Color.Gray else androidx.compose.ui.graphics.Color(0xFFE6C47A))
             }
         }
-        Spacer(Modifier.height(34.dp))
+        Spacer(Modifier.height(if (compactLayout) 8.dp else 34.dp))
         }
     }
     if (equalizerSheetOpen) {
