@@ -204,7 +204,7 @@
     <string name="tag_composer">آهنگ‌ساز</string>
     <string name="tag_comment">توضیحات</string>
     <string name="saving">در حال ذخیره…</string>
-    <string name="save">ذخیره</string>
+    
     <string name="tag_write_permission_required">برای ویرایش، فایل صوتی را انتخاب و مجوز خواندن و نوشتن را تأیید کن.</string>
     <string name="tag_save_success">اطلاعات آهنگ ذخیره و بررسی شد.</string>
     <string name="tag_save_failed">ذخیره یا بررسی اطلاعات آهنگ انجام نشد.</string>
