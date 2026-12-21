@@ -50,7 +50,7 @@ class PlaybackService : MediaSessionService() {
                             if (effects.attach(audioSessionId)) effects.applySavedSettings(this@PlaybackService)
                         }
                     }
-                    persist()
+                    saveProgress()
                 }
                 override fun onIsPlayingChanged(isPlaying: Boolean) {
                     saveProgress()
