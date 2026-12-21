@@ -31,6 +31,7 @@ internal data class NightPalette(
     val secondary: Color
 )
 
+// Palette definitions are shared by the root MaterialTheme and the Settings selector.
 internal val NightPalettes = listOf(
     NightPalette("violet", R.string.theme_violet, Color(0xFF090611), Color(0xFF171126), Color(0xFF9A67FF), Color(0xFFE6C47A)),
     NightPalette("ocean", R.string.theme_ocean, Color(0xFF061117), Color(0xFF10232B), Color(0xFF35C5D8), Color(0xFFFFC66D)),
