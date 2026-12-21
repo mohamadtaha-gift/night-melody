@@ -293,7 +293,7 @@ private fun LiveAudioSpectrum(modifier: Modifier = Modifier) {
                                 fft: ByteArray,
                                 samplingRate: Int
                             ) {
-                                val next = visualizerFftToBars(fft)
+                                val next = visualizerFftToBars(fft, samplingRateMilliHz = samplingRate)
                                 mainHandler.post {
                                     levels = levels.indices.map { index ->
                                         (levels[index] * 0.68f + next[index] * 0.32f)
