@@ -8,7 +8,19 @@ class NavigationBackPolicyTest {
     fun nowPlayingIsDismissedBeforeOtherDestinations() {
         assertEquals(
             NavigationBackAction.DISMISS_NOW_PLAYING,
-            resolveNavigationBackAction(true, true, false)
+            resolveNavigationBackAction(true, true, true, false)
+        )
+    }
+
+    @Test
+    fun searchIsDismissedBeforePoppingDetailOrLeavingLibrary() {
+        assertEquals(
+            NavigationBackAction.DISMISS_SEARCH,
+            resolveNavigationBackAction(false, true, true, false)
+        )
+        assertEquals(
+            NavigationBackAction.DISMISS_SEARCH,
+            resolveNavigationBackAction(false, true, false, true)
         )
     }
 
@@ -16,7 +28,7 @@ class NavigationBackPolicyTest {
     fun nestedDetailIsPoppedBeforeReturningToLibraryRoot() {
         assertEquals(
             NavigationBackAction.POP_DETAIL,
-            resolveNavigationBackAction(false, true, false)
+            resolveNavigationBackAction(false, false, true, false)
         )
     }
 
@@ -24,7 +36,7 @@ class NavigationBackPolicyTest {
     fun nonLibraryDestinationReturnsToTracks() {
         assertEquals(
             NavigationBackAction.RETURN_TO_TRACKS,
-            resolveNavigationBackAction(false, false, false)
+            resolveNavigationBackAction(false, false, false, false)
         )
     }
 
@@ -32,7 +44,7 @@ class NavigationBackPolicyTest {
     fun libraryRootLeavesSystemBackUnconsumed() {
         assertEquals(
             NavigationBackAction.NONE,
-            resolveNavigationBackAction(false, false, true)
+            resolveNavigationBackAction(false, false, false, true)
         )
     }
 }
