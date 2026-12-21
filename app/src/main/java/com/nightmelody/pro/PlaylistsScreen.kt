@@ -34,6 +34,8 @@ internal const val FAVORITES_PLAYLIST_KEY = "__night_melody_favorites__"
 
 internal fun isFavoritesPlaylist(key: String?): Boolean = key == FAVORITES_PLAYLIST_KEY
 
+internal fun normalizePlaylistName(name: String): String = name.trim().take(48)
+
 @Composable
 fun PlaylistsScreen(
     tracks: List<MusicTrack>,
@@ -185,7 +187,7 @@ fun PlaylistsScreen(
                     val old = renameTarget
                     if (old != null && collections.renamePlaylist(old, renameValue)) {
                         names = collections.playlists()
-                        if (selected == old) selected = renameValue.trim()
+                        if (selected == old) selected = normalizePlaylistName(renameValue)
                     }
                     renameTarget = null
                 }) { Text(stringResource(R.string.save)) }
