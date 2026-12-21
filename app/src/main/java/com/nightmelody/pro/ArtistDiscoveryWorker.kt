@@ -69,7 +69,7 @@ internal class ArtistDiscoveryWorker(
             )
         }
         val notification = NotificationCompat.Builder(applicationContext, CHANNEL_ID)
-            .setSmallIcon(R.drawable.ic_launcher_foreground)
+            .setSmallIcon(R.mipmap.ic_launcher)
             .setContentTitle(applicationContext.getString(R.string.artist_discovery_notification_title))
             .setContentText(applicationContext.getString(R.string.artist_discovery_notification_body, trackCount, artistCount))
             .setAutoCancel(true)
