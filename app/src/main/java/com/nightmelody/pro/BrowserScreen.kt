@@ -59,7 +59,7 @@ fun BrowserScreen(modifier: Modifier = Modifier) {
         val url = if (target.startsWith("https://", true) || target.startsWith("http://", true)) target
             else "https://www.google.com/search?q=" + URLEncoder.encode(target, "UTF-8")
         val parsed = runCatching { Uri.parse(url) }.getOrNull()
-        if (parsed?.scheme?.lowercase() in setOf("https", "http") && !parsed.host.isNullOrBlank()) {
+        if (parsed != null && parsed.scheme?.lowercase() in setOf("https", "http") && !parsed.host.isNullOrBlank()) {
             webView?.loadUrl(url)
         }
     }
