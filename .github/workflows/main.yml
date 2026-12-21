@@ -1,13 +1,9 @@
 name: NIGHT MELODY PRO - Android APK
 
 on:
+  # APK builds are manual only. Source commits must never create an APK
+  # unless the owner explicitly starts a build.
   workflow_dispatch:
-  push:
-    branches:
-      - "rebuild/**"
-  pull_request:
-    branches:
-      - main
 
 permissions:
   contents: read
