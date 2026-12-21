@@ -26,6 +26,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
@@ -187,7 +188,14 @@ private fun SettingsPanel(content: @Composable ColumnScope.() -> Unit) {
         tonalElevation = 8.dp,
         shadowElevation = 10.dp,
         border = androidx.compose.foundation.BorderStroke(
-            1.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.20f)
+            1.dp,
+            Brush.horizontalGradient(
+                listOf(
+                    MaterialTheme.colorScheme.primary.copy(alpha = 0.42f),
+                    MaterialTheme.colorScheme.secondary.copy(alpha = 0.30f),
+                    MaterialTheme.colorScheme.primary.copy(alpha = 0.16f)
+                )
+            )
         )
     ) {
         Column(
