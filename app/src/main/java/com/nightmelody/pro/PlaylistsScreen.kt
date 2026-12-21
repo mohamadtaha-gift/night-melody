@@ -1,5 +1,6 @@
 package com.nightmelody.pro
 
+import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
@@ -26,7 +27,8 @@ import androidx.compose.ui.unit.sp
 fun PlaylistsScreen(
     tracks: List<MusicTrack>,
     collections: LibraryCollections,
-    onPlay: (MusicTrack) -> Unit
+    onPlay: (MusicTrack) -> Unit,
+    onDetailChanged: (Boolean) -> Unit = {}
 ) {
     var names by remember { mutableStateOf(collections.playlists()) }
     var selected by remember { mutableStateOf<String?>(null) }
@@ -34,6 +36,9 @@ fun PlaylistsScreen(
     var showAddTracks by remember { mutableStateOf(false) }
     var name by remember { mutableStateOf("") }
     var refresh by remember { mutableIntStateOf(0) }
+
+    LaunchedEffect(selected) { onDetailChanged(selected != null) }
+    BackHandler(enabled = selected != null) { selected = null }
 
     val favoriteIds = collections.favorites()
     val visibleTracks = remember(tracks, selected, favoriteIds, refresh) {
