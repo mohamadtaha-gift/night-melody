@@ -122,4 +122,5 @@
     <string name="play_pause">پخش یا توقف</string>
     <string name="next_track">آهنگ بعدی</string>
     <string name="repeat">تکرار</string>
+    <string name="library_eyebrow">مجموعهٔ تو  /  حال‌وهوای شب</string>
 </resources>
