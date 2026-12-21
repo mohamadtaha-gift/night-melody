@@ -1,6 +1,8 @@
 package com.nightmelody.pro
 
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
@@ -68,7 +70,7 @@ fun AudioTuningScreen(modifier: Modifier = Modifier) {
     }
     var menu by remember { mutableStateOf(false) }
 
-    Column(modifier.fillMaxSize().padding(vertical = 10.dp)) {
+    Column(modifier.verticalScroll(rememberScrollState()).padding(vertical = 10.dp)) {
         Text(stringResource(R.string.audio_processing), color = Color.White, fontSize = 21.sp)
         Text(
             stringResource(R.string.audio_processing_note),
