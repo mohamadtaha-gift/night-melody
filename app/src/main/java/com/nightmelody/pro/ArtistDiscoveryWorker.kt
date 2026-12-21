@@ -18,8 +18,7 @@ internal class ArtistDiscoveryWorker(
     params: WorkerParameters
 ) : CoroutineWorker(appContext, params) {
     override suspend fun doWork(): Result {
-        val store = FollowedArtistsStore(applicationContext)
-        val followed = store.artists()
+        val followed = FollowedArtistsStore(applicationContext).artists()
         if (followed.isEmpty()) return Result.success()
 
         return try {
@@ -33,22 +32,20 @@ internal class ArtistDiscoveryWorker(
             }
             val library = MusicRepository(applicationContext).loadTracks()
             val discoveries = ArtistDiscoveryRepository.scan(followed, library, Locale.getDefault().country)
-            val missing = discoveries.flatMap { it.missingTracks }
+            val missing = ArtistDiscoveryPolicy.sanitize(discoveries.flatMap { it.missingTracks })
             DiscoveredArtistTracksStore.save(applicationContext, missing)
-            fun fingerprint(release: ArtistRelease) = listOf(
-                MusicTextNormalizer.normalize(release.artist),
-                MusicTextNormalizer.normalize(release.title),
-                MusicTextNormalizer.normalize(release.album)
-            ).joinToString("|")
-            val fingerprints = missing.map(::fingerprint).toSet()
+
+            val fingerprints = missing.map(ArtistDiscoveryPolicy::fingerprint).toSet()
             val prefs = applicationContext.getSharedPreferences("night_melody_discovery", Context.MODE_PRIVATE)
             val previous = prefs.getStringSet("notified_tracks", emptySet()).orEmpty()
             val newFingerprints = fingerprints - previous
             val notificationsAllowed = Build.VERSION.SDK_INT < 33 ||
                 ContextCompat.checkSelfPermission(applicationContext, Manifest.permission.POST_NOTIFICATIONS) == PackageManager.PERMISSION_GRANTED
             if (newFingerprints.isNotEmpty() && notificationsAllowed) {
-                val newTracks = missing.filter { fingerprint(it) in newFingerprints }
-                val newArtistCount = discoveries.count { result -> result.missingTracks.any { fingerprint(it) in newFingerprints } }
+                val newTracks = missing.filter { ArtistDiscoveryPolicy.fingerprint(it) in newFingerprints }
+                val newArtistCount = discoveries.count { result ->
+                    result.missingTracks.any { ArtistDiscoveryPolicy.fingerprint(it) in newFingerprints }
+                }
                 notifyNewFindings(newTracks.size, newArtistCount)
                 prefs.edit().putStringSet("notified_tracks", (previous + fingerprints).toSet()).apply()
             }
