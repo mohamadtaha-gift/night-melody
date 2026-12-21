@@ -247,4 +247,5 @@
     <string name="live_spectrum_permission">برای نمایش طیف زنده، مجوز میکروفون را فعال کنید.</string>
     <string name="live_spectrum_start_playback">برای فعال شدن طیف زنده، پخش موسیقی را شروع کنید.</string>
     <string name="live_spectrum_note">طیف صدا به‌صورت زنده از خروجی صوتی دنبال می‌شود.</string>
+    <string name="live_spectrum_grant_permission">اعطای مجوز میکروفون</string>
 </resources>
