@@ -238,4 +238,6 @@
     <string name="discovered_tracks_count">%1$d مقطعًا في الفهرس غير موجود في مكتبتك</string>
     <string name="discovery_refresh">تحديث</string>
     <string name="open_music_catalog">فتح فهرس الموسيقى</string>
+    <string name="sort_most_tracks">الأكثر مقاطع</string>
+    <string name="sort_alphabetical">ترتيب أبجدي</string>
 </resources>
