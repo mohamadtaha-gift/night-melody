@@ -774,7 +774,7 @@ private fun NightMelodyScreen() {
                                     selected = selectedTab == tab,
                                     onClick = { selectedTab = tab; showNowPlaying = false; showSearch = false; query = "" },
                                     icon = { Icon(tabIcon, contentDescription = stringResource(tab.titleRes)) },
-                                    label = { Text(stringResource(tab.titleRes), fontSize = 9.sp, maxLines = 1) },
+                                    label = { Text(stringResource(tab.titleRes), fontSize = 9.sp, maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis) },
                                     alwaysShowLabel = true,
                                     colors = NavigationBarItemDefaults.colors(
                                         selectedIconColor = Gold,
