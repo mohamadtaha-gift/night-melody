@@ -1,6 +1,11 @@
 package com.nightmelody.pro
 
 import kotlin.math.pow
+import androidx.media3.common.Metadata
+import androidx.media3.common.util.UnstableApi
+import androidx.media3.extractor.metadata.id3.TextInformationFrame
+import androidx.media3.extractor.metadata.mp3.Mp3InfoReplayGain
+import androidx.media3.extractor.metadata.vorbis.VorbisComment
 
 enum class ReplayGainMode { OFF, TRACK, ALBUM }
 
@@ -12,6 +17,38 @@ data class ReplayGainTags(
 )
 
 object ReplayGain {
+    @OptIn(UnstableApi::class)
+    fun readTags(metadata: Metadata): ReplayGainTags {
+        val values = mutableMapOf<String, String>()
+        var lameTrackGain: Float? = null
+        var lameAlbumGain: Float? = null
+        var lamePeak: Float? = null
+        for (index in 0 until metadata.length()) {
+            when (val entry = metadata[index]) {
+                is VorbisComment -> values[entry.key.uppercase()] = entry.value
+                is TextInformationFrame -> {
+                    if (entry.id == "TXXX" && !entry.description.isNullOrBlank()) {
+                        values[entry.description.uppercase()] = entry.values.firstOrNull().orEmpty()
+                    }
+                }
+                is Mp3InfoReplayGain -> {
+                    lamePeak = entry.peak.takeIf { it > 0f && it.isFinite() }
+                    listOfNotNull(entry.field1, entry.field2).forEach { field ->
+                        when (field.name) {
+                            Mp3InfoReplayGain.GainField.NAME_RADIO -> lameTrackGain = field.gain
+                            Mp3InfoReplayGain.GainField.NAME_AUDIOPHILE -> lameAlbumGain = field.gain
+                        }
+                    }
+                }
+            }
+        }
+        return ReplayGainTags(
+            trackGainDb = parseGain(values["REPLAYGAIN_TRACK_GAIN"]) ?: lameTrackGain,
+            albumGainDb = parseGain(values["REPLAYGAIN_ALBUM_GAIN"]) ?: lameAlbumGain,
+            trackPeak = parsePeak(values["REPLAYGAIN_TRACK_PEAK"]) ?: lamePeak,
+            albumPeak = parsePeak(values["REPLAYGAIN_ALBUM_PEAK"])
+        )
+    }
     fun parseGain(value: String?): Float? {
         if (value.isNullOrBlank()) return null
         val number = value.trim().removeSuffix("dB").trim().toFloatOrNull() ?: return null
