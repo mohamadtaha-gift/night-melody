@@ -55,6 +55,7 @@ fun LibraryGroupsScreen(
     onPlay: (MusicTrack, List<MusicTrack>) -> Unit,
     modifier: Modifier = Modifier,
     collections: LibraryCollections? = null,
+    artworkRevision: Int = 0,
     onChooseAlbumArtwork: (String, String) -> Unit = { _, _ -> },
     onDetailChanged: (Boolean) -> Unit = {}
 ) {
