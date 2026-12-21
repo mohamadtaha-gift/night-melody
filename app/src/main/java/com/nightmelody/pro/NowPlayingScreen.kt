@@ -113,14 +113,14 @@ fun NowPlayingScreen(
         val discSize = minOf(maxHeight * if (compactLayout) 0.25f else 0.34f, (maxWidth - 60.dp).coerceAtLeast(96.dp)).coerceIn(96.dp, 280.dp)
         Column(
         Modifier.fillMaxSize().background(
-            Brush.verticalGradient(listOf(androidx.compose.ui.graphics.Color(0xFF24143A), androidx.compose.ui.graphics.Color(0xFF090611)))
+            Brush.verticalGradient(listOf(MaterialTheme.colorScheme.surface, MaterialTheme.colorScheme.background))
         ).padding(horizontal = if (compactLayout) 12.dp else 22.dp),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
         Row(Modifier.fillMaxWidth().padding(top = 8.dp), verticalAlignment = Alignment.CenterVertically) {
             IconButton(onClick = onBack) { Icon(Icons.Default.ArrowBack, stringResource(R.string.back), tint = androidx.compose.ui.graphics.Color.White) }
             Spacer(Modifier.weight(1f))
-            Text("NOW PLAYING", color = androidx.compose.ui.graphics.Color(0xFFE6C47A), letterSpacing = 2.sp, fontSize = 15.sp, fontWeight = FontWeight.Bold)
+            Text("NOW PLAYING", color = MaterialTheme.colorScheme.secondary, letterSpacing = 2.sp, fontSize = 15.sp, fontWeight = FontWeight.Bold)
             Spacer(Modifier.weight(1f))
             Spacer(Modifier.width(42.dp))
         }
@@ -141,17 +141,17 @@ fun NowPlayingScreen(
                 }
                 Box(
                     Modifier.size(discSize * 0.43f).clip(CircleShape)
-                        .background(Brush.linearGradient(listOf(androidx.compose.ui.graphics.Color(0xFF9A67FF), androidx.compose.ui.graphics.Color(0xFFE6C47A)))),
+                        .background(Brush.linearGradient(listOf(MaterialTheme.colorScheme.primary, MaterialTheme.colorScheme.secondary))),
                     contentAlignment = Alignment.Center
                 ) {
                     if (bitmap != null) {
                         Image(bitmap!!.asImageBitmap(), contentDescription = stringResource(R.string.album_artwork), modifier = Modifier.fillMaxSize().clip(CircleShape))
                     } else {
-                        Text("NM", color = androidx.compose.ui.graphics.Color(0xFF090611), fontSize = if (compactLayout) 23.sp else 34.sp, fontWeight = FontWeight.ExtraBold)
+                        Text("NM", color = MaterialTheme.colorScheme.background, fontSize = if (compactLayout) 23.sp else 34.sp, fontWeight = FontWeight.ExtraBold)
                     }
                 }
             }
-            Box(Modifier.size(9.dp).clip(CircleShape).background(androidx.compose.ui.graphics.Color(0xFFE6C47A)))
+            Box(Modifier.size(9.dp).clip(CircleShape).background(MaterialTheme.colorScheme.secondary))
             Canvas(Modifier.fillMaxSize()) {
                 val pivot = Offset(size.width * 0.86f, size.height * 0.10f)
                 val stylus = Offset(size.width * 0.72f, size.height * 0.39f)
@@ -169,14 +169,14 @@ fun NowPlayingScreen(
                     strokeWidth = 2.dp.toPx(),
                     cap = StrokeCap.Round
                 )
-                drawCircle(androidx.compose.ui.graphics.Color(0xFFE6C47A), radius = 10.dp.toPx(), center = pivot)
+                drawCircle(MaterialTheme.colorScheme.secondary, radius = 10.dp.toPx(), center = pivot)
                 drawCircle(androidx.compose.ui.graphics.Color(0xFF5A4A70), radius = 4.dp.toPx(), center = pivot)
-                drawCircle(androidx.compose.ui.graphics.Color(0xFFE6C47A), radius = 4.dp.toPx(), center = stylus)
+                drawCircle(MaterialTheme.colorScheme.secondary, radius = 4.dp.toPx(), center = stylus)
             }
         }
         Spacer(Modifier.weight(1f))
         Text(title, color = androidx.compose.ui.graphics.Color.White, fontSize = if (compactLayout) 19.sp else 24.sp, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
-        Text(artist, color = androidx.compose.ui.graphics.Color(0xFFE6C47A), fontSize = 15.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        Text(artist, color = MaterialTheme.colorScheme.secondary, fontSize = 15.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
         Spacer(Modifier.height(if (compactLayout) 8.dp else 20.dp))
         Slider(
             value = (if (isSeeking) seekPosition else positionMs.toFloat())
@@ -190,7 +190,7 @@ fun NowPlayingScreen(
                 isSeeking = false
             },
             valueRange = 0f..durationMs.coerceAtLeast(1L).toFloat(),
-            colors = SliderDefaults.colors(thumbColor = androidx.compose.ui.graphics.Color(0xFFE6C47A), activeTrackColor = androidx.compose.ui.graphics.Color(0xFF9A67FF))
+            colors = SliderDefaults.colors(thumbColor = MaterialTheme.colorScheme.secondary, activeTrackColor = MaterialTheme.colorScheme.primary)
         )
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
             Text(formatTime(displayedPosition), color = androidx.compose.ui.graphics.Color.Gray, fontSize = 11.sp)
@@ -198,17 +198,17 @@ fun NowPlayingScreen(
         }
         Spacer(Modifier.height(8.dp))
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-            OutlinedButton(onClick = { equalizerSheetOpen = true }, colors = ButtonDefaults.outlinedButtonColors(contentColor = androidx.compose.ui.graphics.Color(0xFFE6C47A)), border = androidx.compose.foundation.BorderStroke(1.dp, androidx.compose.ui.graphics.Color(0xFF70538E))) {
+            OutlinedButton(onClick = { equalizerSheetOpen = true }, colors = ButtonDefaults.outlinedButtonColors(contentColor = MaterialTheme.colorScheme.secondary), border = androidx.compose.foundation.BorderStroke(1.dp, androidx.compose.ui.graphics.Color(0xFF70538E))) {
                 Text(stringResource(R.string.equalizer_profile), fontWeight = FontWeight.SemiBold)
             }
             Box {
                 TextButton(onClick = { speedMenuExpanded = true }) {
-                    Text(stringResource(R.string.playback_speed, speed.toString()), color = androidx.compose.ui.graphics.Color(0xFFE6C47A), fontWeight = FontWeight.SemiBold)
+                    Text(stringResource(R.string.playback_speed, speed.toString()), color = MaterialTheme.colorScheme.secondary, fontWeight = FontWeight.SemiBold)
                 }
                 DropdownMenu(expanded = speedMenuExpanded, onDismissRequest = { speedMenuExpanded = false }) {
                     listOf(0.5f, 0.75f, 1f, 1.25f, 1.5f, 1.75f, 2f).forEach { option ->
                         DropdownMenuItem(
-                            text = { Text("${option}×", color = if (option == speed) androidx.compose.ui.graphics.Color(0xFFE6C47A) else androidx.compose.ui.graphics.Color.White) },
+                            text = { Text("${option}×", color = if (option == speed) MaterialTheme.colorScheme.secondary else androidx.compose.ui.graphics.Color.White) },
                             onClick = { onSpeedChange(option); speedMenuExpanded = false }
                         )
                     }
@@ -217,21 +217,21 @@ fun NowPlayingScreen(
         }
         Spacer(Modifier.height(4.dp))
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly, verticalAlignment = Alignment.CenterVertically) {
-            IconButton(onClick = onShuffle) { Icon(Icons.Default.Shuffle, stringResource(R.string.shuffle), tint = if (shuffle) androidx.compose.ui.graphics.Color(0xFFE6C47A) else androidx.compose.ui.graphics.Color.Gray) }
+            IconButton(onClick = onShuffle) { Icon(Icons.Default.Shuffle, stringResource(R.string.shuffle), tint = if (shuffle) MaterialTheme.colorScheme.secondary else androidx.compose.ui.graphics.Color.Gray) }
             IconButton(onClick = onPrevious) { Icon(Icons.Default.SkipPrevious, stringResource(R.string.previous_track), tint = androidx.compose.ui.graphics.Color.White, modifier = Modifier.size(34.dp)) }
             IconButton(onClick = onPlayPause) {
-                Icon(if (isPlaying) Icons.Default.PauseCircleFilled else Icons.Default.PlayCircleFilled, stringResource(R.string.play_pause), tint = androidx.compose.ui.graphics.Color(0xFFE6C47A), modifier = Modifier.size(68.dp))
+                Icon(if (isPlaying) Icons.Default.PauseCircleFilled else Icons.Default.PlayCircleFilled, stringResource(R.string.play_pause), tint = MaterialTheme.colorScheme.secondary, modifier = Modifier.size(68.dp))
             }
             IconButton(onClick = onNext) { Icon(Icons.Default.SkipNext, stringResource(R.string.next_track), tint = androidx.compose.ui.graphics.Color.White, modifier = Modifier.size(34.dp)) }
             IconButton(onClick = onRepeat) {
-                Icon(if (repeatMode == Player.REPEAT_MODE_ONE) Icons.Default.RepeatOne else Icons.Default.Repeat, stringResource(R.string.repeat), tint = if (repeatMode == 0) androidx.compose.ui.graphics.Color.Gray else androidx.compose.ui.graphics.Color(0xFFE6C47A))
+                Icon(if (repeatMode == Player.REPEAT_MODE_ONE) Icons.Default.RepeatOne else Icons.Default.Repeat, stringResource(R.string.repeat), tint = if (repeatMode == 0) androidx.compose.ui.graphics.Color.Gray else MaterialTheme.colorScheme.secondary)
             }
         }
         Spacer(Modifier.height(if (compactLayout) 8.dp else 34.dp))
         }
     }
     if (equalizerSheetOpen) {
-        ModalBottomSheet(onDismissRequest = { equalizerSheetOpen = false }, containerColor = androidx.compose.ui.graphics.Color(0xFF171126), contentColor = androidx.compose.ui.graphics.Color.White, dragHandle = { BottomSheetDefaults.DragHandle(color = androidx.compose.ui.graphics.Color(0xFFE6C47A)) }) {
+        ModalBottomSheet(onDismissRequest = { equalizerSheetOpen = false }, containerColor = MaterialTheme.colorScheme.surface, contentColor = androidx.compose.ui.graphics.Color.White, dragHandle = { BottomSheetDefaults.DragHandle(color = MaterialTheme.colorScheme.secondary) }) {
             AudioTuningScreen(Modifier.fillMaxWidth().padding(horizontal = 20.dp))
         }
     }
