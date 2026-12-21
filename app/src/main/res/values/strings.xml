@@ -225,4 +225,5 @@
     <plurals name="lyric_line_count"><item quantity="one">%1$d lyric line</item><item quantity="other">%1$d lyric lines</item></plurals>
     <plurals name="playlist_track_count"><item quantity="one">%1$d track</item><item quantity="other">%1$d tracks</item></plurals>
     <string name="follow_artist">Follow artist</string><string name="unfollow_artist">Unfollow artist</string>
+    <string name="find_missing_tracks">Find missing tracks</string><string name="missing_artist_tracks_title">Missing tracks by this artist</string><string name="artist_catalog_loading">Checking the music catalog…</string><string name="artist_catalog_error">Could not check the music catalog. Try again later.</string><string name="no_missing_artist_tracks">No missing tracks were found in the available catalog.</string>
 </resources>
