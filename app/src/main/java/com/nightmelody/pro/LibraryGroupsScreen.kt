@@ -107,7 +107,7 @@ fun LibraryGroupsScreen(
                         Text(selectedTracks.firstOrNull()?.artist.orEmpty(), color = Color(0xFFE6C47A), fontSize = 11.sp,
                             maxLines = 1, overflow = TextOverflow.Ellipsis)
                     }
-                    Text(stringResource(R.string.group_track_count, selectedTracks.size), color = Color(0xFFB9A9D0), fontSize = 11.sp)
+                    Text(androidx.compose.ui.res.pluralStringResource(R.plurals.group_track_count, selectedTracks.size, selectedTracks.size), color = Color(0xFFB9A9D0), fontSize = 11.sp)
                 }
                 if (destination == AppDestination.ALBUMS) {
                     IconButton(onClick = {
@@ -140,7 +140,7 @@ fun LibraryGroupsScreen(
             Row(Modifier.fillMaxWidth().padding(bottom = 12.dp), verticalAlignment = Alignment.CenterVertically) {
                 Column(Modifier.weight(1f)) {
                     Text(heading, color = Color.White, fontSize = 20.sp, fontWeight = FontWeight.Bold)
-                    Text(stringResource(R.string.group_collection_count, grouped.size), color = Color(0xFFB9A9D0), fontSize = 11.sp)
+                    Text(androidx.compose.ui.res.pluralStringResource(R.plurals.group_collection_count, grouped.size, grouped.size), color = Color(0xFFB9A9D0), fontSize = 11.sp)
                 }
                 Icon(Icons.Default.MusicNote, null, tint = Color(0xFFE6C47A), modifier = Modifier.size(25.dp))
             }
@@ -165,7 +165,7 @@ fun LibraryGroupsScreen(
                                 if (destination == AppDestination.FOLDERS && entry.key.contains('/')) {
                                     Text(entry.key, color = Color(0xFF9E91B0), fontSize = 10.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
                                 }
-                                Text(stringResource(R.string.group_track_count, entry.value.size), color = Color(0xFFB9A9D0), fontSize = 11.sp)
+                                Text(androidx.compose.ui.res.pluralStringResource(R.plurals.group_track_count, entry.value.size, entry.value.size), color = Color(0xFFB9A9D0), fontSize = 11.sp)
                                 if (destination == AppDestination.ALBUMS) {
                                     Text(entry.value.first().artist, color = Color(0xFFE6C47A), fontSize = 10.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
                                 }
