@@ -17,6 +17,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ArrowBack
 import androidx.compose.material.icons.filled.MusicNote
+import androidx.compose.material.icons.filled.Image
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.Text
@@ -53,6 +54,8 @@ fun LibraryGroupsScreen(
     tracks: List<MusicTrack>,
     onPlay: (MusicTrack, List<MusicTrack>) -> Unit,
     modifier: Modifier = Modifier,
+    collections: LibraryCollections? = null,
+    onChooseAlbumArtwork: (String, String) -> Unit = { _, _ -> },
     onDetailChanged: (Boolean) -> Unit = {}
 ) {
     val unknown = when (destination) {
@@ -105,6 +108,12 @@ fun LibraryGroupsScreen(
                     }
                     Text(stringResource(R.string.group_track_count, selectedTracks.size), color = Color(0xFFB9A9D0), fontSize = 11.sp)
                 }
+                if (destination == AppDestination.ALBUMS) {
+                    IconButton(onClick = {
+                        val first = selectedTracks.firstOrNull()
+                        if (first != null) onChooseAlbumArtwork(first.album, first.artist)
+                    }) { Icon(Icons.Default.Image, stringResource(R.string.choose_album_artwork), tint = Color(0xFFE6C47A)) }
+                }
             }
             LazyColumn(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 items(selectedTracks, key = { it.id }) { track ->
@@ -116,7 +125,7 @@ fun LibraryGroupsScreen(
                             .padding(11.dp),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
-                        TrackArtwork(track.albumArtUri, Modifier.size(46.dp))
+                        TrackArtwork(if (destination == AppDestination.ALBUMS) collections?.albumArtwork(track.album, track.artist) ?: track.albumArtUri else track.albumArtUri, Modifier.size(46.dp))
                         Spacer(Modifier.size(11.dp))
                         Column(Modifier.weight(1f)) {
                             Text(track.title, color = Color.White, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
@@ -148,7 +157,7 @@ fun LibraryGroupsScreen(
                                 .padding(12.dp),
                             verticalAlignment = Alignment.CenterVertically
                         ) {
-                            TrackArtwork(firstTrack.albumArtUri, Modifier.size(58.dp), RoundedCornerShape(13.dp))
+                            TrackArtwork(if (destination == AppDestination.ALBUMS) collections?.albumArtwork(firstTrack.album, firstTrack.artist) ?: firstTrack.albumArtUri else firstTrack.albumArtUri, Modifier.size(58.dp), RoundedCornerShape(13.dp))
                             Spacer(Modifier.size(13.dp))
                             Column(Modifier.weight(1f)) {
                                 Text(groupDisplayName(destination, entry.key), color = Color.White, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
