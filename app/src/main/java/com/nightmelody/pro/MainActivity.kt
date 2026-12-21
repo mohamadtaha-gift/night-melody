@@ -131,6 +131,7 @@ private fun NightMelodyScreen() {
     var playbackSpeed by remember { mutableFloatStateOf(1f) }
     var currentTrackId by remember { mutableLongStateOf(-1L) }
     var artworkTargetTrackId by remember { mutableLongStateOf(-1L) }
+    var artworkTargetAlbum by remember { mutableStateOf<Pair<String, String>?>(null) }
     var showSleepTimer by remember { mutableStateOf(false) }
     var showQueueDialog by remember { mutableStateOf(false) }
     var sleepMinutes by remember { mutableIntStateOf(30) }
@@ -177,6 +178,10 @@ private fun NightMelodyScreen() {
                 context.getSharedPreferences("night_melody_artwork", android.content.Context.MODE_PRIVATE)
                     .edit().putString("track_${artworkTargetTrackId}", uri.toString()).apply()
                 if (artworkTargetTrackId == currentTrackId) currentArtwork = uri
+            } else if (artworkTargetAlbum != null) {
+                val (album, artist) = artworkTargetAlbum!!
+                collections.setAlbumArtwork(album, artist, uri)
+                artworkTargetAlbum = null
             } else if (artworkTargetTrackId == -1L) {
                 selectedWallpaperPhotoUri = uri
                 themePreferences.edit().putString("wallpaper_photo", uri.toString()).apply()
@@ -804,6 +809,12 @@ private fun NightMelodyScreen() {
                         tracks = filtered,
                         onPlay = { selectedTrack, groupTracks -> startPlayback(selectedTrack, groupTracks) },
                         modifier = Modifier.weight(1f),
+                        collections = collections,
+                        onChooseAlbumArtwork = { album, artist ->
+                            artworkTargetAlbum = album to artist
+                            artworkTargetTrackId = 0L
+                            artworkPickerLauncher.launch(arrayOf("image/*"))
+                        },
                         onDetailChanged = { isNestedDetail = it }
                     )
                 } else if (tracks.isEmpty()) {
