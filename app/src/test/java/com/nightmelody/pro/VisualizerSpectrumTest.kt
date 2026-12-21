@@ -33,6 +33,15 @@ class VisualizerSpectrumTest {
     }
 
     @Test
+    fun sampleRateChangesFrequencyPositionAndInvalidRateIsSilent() {
+        val fft = ByteArray(512).also { it[200] = 110 }
+        val fullRate = visualizerFftToBars(fft, samplingRateMilliHz = 44_100_000)
+        val halfRate = visualizerFftToBars(fft, samplingRateMilliHz = 22_050_000)
+        assertTrue(fullRate.indices.maxBy { fullRate[it] } > halfRate.indices.maxBy { halfRate[it] })
+        assertEquals(List(32) { 0f }, visualizerFftToBars(fft, samplingRateMilliHz = 0))
+    }
+
+    @Test
     fun magnitudeUsesPerceptualDbScaleAndHandlesSilence() {
         assertEquals(0f, visualizerMagnitudeToLevel(0, 0), 0.0001f)
         assertEquals(1f, visualizerMagnitudeToLevel(128, 0), 0.0001f)
