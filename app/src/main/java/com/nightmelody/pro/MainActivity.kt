@@ -9,6 +9,7 @@ import android.util.Log
 import android.net.Uri
 import android.os.Bundle
 import androidx.appcompat.app.AppCompatActivity
+import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.compose.setContent
 import androidx.activity.result.contract.ActivityResultContracts
@@ -17,6 +18,8 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.gestures.detectHorizontalDragGestures
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -109,6 +112,7 @@ private fun NightMelodyScreen() {
     var sortMode by remember { mutableStateOf(LibrarySortMode.TITLE) }
     var sortMenuExpanded by remember { mutableStateOf(false) }
     var selectedTab by remember { mutableStateOf(AppDestination.TRACKS) }
+    var isNestedDetail by remember { mutableStateOf(false) }
     val collections = remember { LibraryCollections(context) }
     var favorites by remember { mutableStateOf(collections.favorites()) }
     var currentPosition by remember { mutableFloatStateOf(0f) }
@@ -379,10 +383,14 @@ private fun NightMelodyScreen() {
         }
     }
 
-    val libraryTabs = setOf(
+    val libraryTabOrder = listOf(
         AppDestination.HOME, AppDestination.TRACKS, AppDestination.ALBUMS,
         AppDestination.ARTISTS, AppDestination.FOLDERS, AppDestination.HISTORY
     )
+    val libraryTabs = libraryTabOrder.toSet()
+    BackHandler(enabled = showNowPlaying || selectedTab !in libraryTabs) {
+        if (showNowPlaying) showNowPlaying = false else selectedTab = AppDestination.TRACKS
+    }
 
     MaterialTheme(
         colorScheme = darkColorScheme(
@@ -399,7 +407,7 @@ private fun NightMelodyScreen() {
             containerColor = Color.Transparent,
             topBar = {
                 if (!showNowPlaying) {
-                    if (selectedTab in libraryTabs) {
+                    if (selectedTab in libraryTabs && !isNestedDetail) {
                                         BoxWithConstraints(Modifier.fillMaxWidth()) {
                                         val compactHeader = maxWidth < 400.dp
                                         Column(
@@ -516,7 +524,7 @@ private fun NightMelodyScreen() {
                 }
             },
             bottomBar = {
-                if (!showNowPlaying && selectedTab in libraryTabs) {
+                if (!showNowPlaying && selectedTab in libraryTabs && !isNestedDetail) {
                 Column(Modifier.background(Panel).padding(horizontal = 14.dp, vertical = 10.dp)) {
                     Row(Modifier.fillMaxWidth().clickable { showNowPlaying = true }, verticalAlignment = Alignment.CenterVertically) {
                         TrackArtwork(currentArtwork, Modifier.size(44.dp), CircleShape)
@@ -597,8 +605,25 @@ private fun NightMelodyScreen() {
                 }
             }
         ) { padding ->
-            Column(Modifier.fillMaxSize().padding(padding).padding(horizontal = 18.dp)) {
-                if (!showNowPlaying && selectedTab in libraryTabs) {
+            Column(
+                Modifier.fillMaxSize().padding(padding).padding(horizontal = 18.dp)
+                    .pointerInput(selectedTab, showNowPlaying, isNestedDetail) {
+                        if (!showNowPlaying && !isNestedDetail && selectedTab in libraryTabs) {
+                            var horizontalDistance = 0f
+                            detectHorizontalDragGestures(
+                                onHorizontalDrag = { _, amount -> horizontalDistance += amount },
+                                onDragEnd = {
+                                    val current = libraryTabOrder.indexOf(selectedTab)
+                                    if (horizontalDistance < -72f && current < libraryTabOrder.lastIndex) selectedTab = libraryTabOrder[current + 1]
+                                    else if (horizontalDistance > 72f && current > 0) selectedTab = libraryTabOrder[current - 1]
+                                    horizontalDistance = 0f
+                                },
+                                onDragCancel = { horizontalDistance = 0f }
+                            ) { _, amount -> horizontalDistance += amount }
+                        }
+                    }
+            ) {
+                if (!showNowPlaying && selectedTab in libraryTabs && !isNestedDetail) {
                 Spacer(Modifier.height(12.dp))
                 Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                     Column(Modifier.weight(1f)) {
@@ -723,9 +748,9 @@ private fun NightMelodyScreen() {
                 } else if (selectedTab == AppDestination.BROWSER) {
                     BrowserScreen(Modifier.weight(1f), tracks = tracks, favoriteTrackIds = favorites)
                 } else if (selectedTab == AppDestination.PLAYLISTS) {
-                    PlaylistsScreen(tracks = tracks, collections = collections) { selectedTrack ->
+                    PlaylistsScreen(tracks = tracks, collections = collections, onPlay = { selectedTrack ->
                         startPlayback(selectedTrack, tracks)
-                    }
+                    }, onDetailChanged = { isNestedDetail = it })
                 } else if (selectedTab == AppDestination.ALBUMS ||
                     selectedTab == AppDestination.ARTISTS ||
                     selectedTab == AppDestination.FOLDERS
@@ -734,7 +759,8 @@ private fun NightMelodyScreen() {
                         destination = selectedTab,
                         tracks = filtered,
                         onPlay = { selectedTrack, groupTracks -> startPlayback(selectedTrack, groupTracks) },
-                        modifier = Modifier.weight(1f)
+                        modifier = Modifier.weight(1f),
+                        onDetailChanged = { isNestedDetail = it }
                     )
                 } else if (tracks.isEmpty()) {
                     Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
