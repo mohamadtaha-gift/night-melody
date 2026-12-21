@@ -17,9 +17,12 @@ data class ReplayGainTags(
 
 object ReplayGain {
     @OptIn(UnstableApi::class)
-    fun readTags(metadata: Metadata): ReplayGainTags {
+    fun readTags(metadata: Metadata): ReplayGainTags = readTags(listOf(metadata))
+
+    @OptIn(UnstableApi::class)
+    fun readTags(metadataSources: Iterable<Metadata>): ReplayGainTags {
         val values = mutableMapOf<String, String>()
-        for (index in 0 until metadata.length()) {
+        for (metadata in metadataSources) for (index in 0 until metadata.length()) {
             when (val entry = metadata[index]) {
                 is VorbisComment -> values[entry.key.uppercase()] = entry.value
                 is TextInformationFrame -> {
