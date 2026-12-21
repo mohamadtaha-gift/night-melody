@@ -69,6 +69,14 @@ private fun VerticalEqualizerBand(
     val primary = MaterialTheme.colorScheme.primary
     val accent = MaterialTheme.colorScheme.secondary
     val onSurface = MaterialTheme.colorScheme.onSurface
+    val animatedValue = androidx.compose.animation.core.animateFloatAsState(
+        targetValue = value.coerceIn(-1500f, 1500f),
+        animationSpec = androidx.compose.animation.core.spring(
+            stiffness = androidx.compose.animation.core.Spring.StiffnessMediumLow,
+            dampingRatio = androidx.compose.animation.core.Spring.DampingRatioNoBouncy
+        ),
+        label = "equalizer-band-thumb"
+    ).value
     Column(
         modifier = modifier,
         horizontalAlignment = Alignment.CenterHorizontally,
@@ -112,7 +120,7 @@ private fun VerticalEqualizerBand(
                 cornerRadius = CornerRadius(trackWidth)
             )
             val zeroY = centerY
-            val valueY = centerY - (value / 1500f).coerceIn(-1f, 1f) * (centerY - 9.dp.toPx())
+            val valueY = centerY - (animatedValue / 1500f).coerceIn(-1f, 1f) * (centerY - 12.dp.toPx())
             val top = minOf(zeroY, valueY)
             val height = kotlin.math.abs(zeroY - valueY).coerceAtLeast(3.dp.toPx())
             drawRoundRect(
@@ -127,15 +135,23 @@ private fun VerticalEqualizerBand(
                 end = Offset(trackLeft + trackWidth + 5.dp.toPx(), centerY),
                 strokeWidth = 1.dp.toPx()
             )
+            // Soft halo + compact rounded-rect thumb for a tactile hardware-EQ feel.
             drawCircle(
-                color = accent,
-                radius = 8.dp.toPx(),
+                color = accent.copy(alpha = 0.22f),
+                radius = 13.dp.toPx(),
                 center = Offset(size.width / 2f, valueY)
             )
-            drawCircle(
-                color = Color.White.copy(alpha = 0.9f),
-                radius = 3.dp.toPx(),
-                center = Offset(size.width / 2f, valueY)
+            drawRoundRect(
+                color = accent,
+                topLeft = Offset(size.width / 2f - 8.dp.toPx(), valueY - 11.dp.toPx()),
+                size = Size(16.dp.toPx(), 22.dp.toPx()),
+                cornerRadius = CornerRadius(7.dp.toPx())
+            )
+            drawRoundRect(
+                color = Color.White.copy(alpha = 0.92f),
+                topLeft = Offset(size.width / 2f - 5.dp.toPx(), valueY - 7.dp.toPx()),
+                size = Size(10.dp.toPx(), 14.dp.toPx()),
+                cornerRadius = CornerRadius(4.dp.toPx())
             )
         }
         Text(label, color = MaterialTheme.colorScheme.onSurface, fontSize = 10.sp, maxLines = 1)
@@ -448,6 +464,87 @@ private fun LiveAudioSpectrum(modifier: Modifier = Modifier) {
 }
 
 @Composable
+private fun AudioControlSlider(
+    value: Float,
+    valueRange: ClosedFloatingPointRange<Float>,
+    onValueChange: (Float) -> Unit,
+    modifier: Modifier = Modifier
+) {
+    val primary = MaterialTheme.colorScheme.primary
+    val accent = MaterialTheme.colorScheme.secondary
+    val muted = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.16f)
+    val normalized = ((value.coerceIn(valueRange) - valueRange.start) /
+        (valueRange.endInclusive - valueRange.start).coerceAtLeast(0.0001f)).coerceIn(0f, 1f)
+    val animated = androidx.compose.animation.core.animateFloatAsState(
+        targetValue = normalized,
+        animationSpec = androidx.compose.animation.core.spring(
+            stiffness = androidx.compose.animation.core.Spring.StiffnessMedium,
+            dampingRatio = androidx.compose.animation.core.Spring.DampingRatioNoBouncy
+        ),
+        label = "audio-control-slider"
+    ).value
+    Canvas(
+        modifier.fillMaxWidth().height(38.dp)
+            .pointerInput(valueRange) {
+                fun update(positionX: Float) {
+                    val fraction = (positionX / size.width).coerceIn(0f, 1f)
+                    onValueChange(valueRange.start + fraction * (valueRange.endInclusive - valueRange.start))
+                }
+                detectTapGestures { update(it.x) }
+            }
+            .pointerInput(valueRange) {
+                detectDragGestures { change, _ ->
+                    change.consume()
+                    val fraction = (change.position.x / size.width).coerceIn(0f, 1f)
+                    onValueChange(valueRange.start + fraction * (valueRange.endInclusive - valueRange.start))
+                }
+            }
+            .semantics {
+                progressBarRangeInfo = ProgressBarRangeInfo(
+                    value.coerceIn(valueRange),
+                    valueRange
+                )
+                setProgress { target ->
+                    onValueChange(target.coerceIn(valueRange))
+                    true
+                }
+            }
+    ) {
+        val trackHeight = 7.dp.toPx()
+        val centerY = size.height / 2f
+        val left = 7.dp.toPx()
+        val right = size.width - 7.dp.toPx()
+        val trackWidth = right - left
+        val thumbX = left + trackWidth * animated
+        drawRoundRect(
+            color = muted,
+            topLeft = Offset(left, centerY - trackHeight / 2f),
+            size = Size(trackWidth, trackHeight),
+            cornerRadius = CornerRadius(trackHeight)
+        )
+        drawRoundRect(
+            brush = Brush.horizontalGradient(listOf(primary, accent)),
+            topLeft = Offset(left, centerY - trackHeight / 2f),
+            size = Size((thumbX - left).coerceAtLeast(0f), trackHeight),
+            cornerRadius = CornerRadius(trackHeight)
+        )
+        drawCircle(accent.copy(alpha = 0.20f), 14.dp.toPx(), Offset(thumbX, centerY))
+        drawRoundRect(
+            color = accent,
+            topLeft = Offset(thumbX - 10.dp.toPx(), centerY - 10.dp.toPx()),
+            size = Size(20.dp.toPx(), 20.dp.toPx()),
+            cornerRadius = CornerRadius(7.dp.toPx())
+        )
+        drawRoundRect(
+            color = Color.White.copy(alpha = 0.94f),
+            topLeft = Offset(thumbX - 3.dp.toPx(), centerY - 3.dp.toPx()),
+            size = Size(6.dp.toPx(), 6.dp.toPx()),
+            cornerRadius = CornerRadius(3.dp.toPx())
+        )
+    }
+}
+
+@Composable
 private fun AudioControlCard(
     title: String,
     valueLabel: String,
@@ -459,24 +556,36 @@ private fun AudioControlCard(
     Column(
         Modifier.fillMaxWidth()
             .clip(shape)
-            .background(MaterialTheme.colorScheme.surface.copy(alpha = 0.88f))
-            .border(1.dp, MaterialTheme.colorScheme.onSurface.copy(alpha = 0.07f), shape)
-            .padding(horizontal = 16.dp, vertical = 13.dp)
+            .background(
+                Brush.linearGradient(
+                    listOf(
+                        MaterialTheme.colorScheme.surface.copy(alpha = 0.94f),
+                        MaterialTheme.colorScheme.surface.copy(alpha = 0.78f)
+                    )
+                )
+            )
+            .border(1.dp, MaterialTheme.colorScheme.secondary.copy(alpha = 0.16f), shape)
+            .padding(horizontal = 16.dp, vertical = 12.dp)
     ) {
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
             Text(title, color = MaterialTheme.colorScheme.onSurface, style = MaterialTheme.typography.titleSmall)
             Spacer(Modifier.weight(1f))
-            Text(valueLabel, color = MaterialTheme.colorScheme.secondary, style = MaterialTheme.typography.labelMedium)
+            Surface(
+                color = MaterialTheme.colorScheme.secondary.copy(alpha = 0.12f),
+                shape = RoundedCornerShape(9.dp)
+            ) {
+                Text(
+                    valueLabel,
+                    modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp),
+                    color = MaterialTheme.colorScheme.secondary,
+                    style = MaterialTheme.typography.labelMedium
+                )
+            }
         }
-        Slider(
-            value = value.coerceIn(valueRange),
-            onValueChange = onValueChange,
+        AudioControlSlider(
+            value = value,
             valueRange = valueRange,
-            colors = SliderDefaults.colors(
-                thumbColor = MaterialTheme.colorScheme.secondary,
-                activeTrackColor = MaterialTheme.colorScheme.primary,
-                inactiveTrackColor = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.14f)
-            )
+            onValueChange = onValueChange
         )
     }
 }
