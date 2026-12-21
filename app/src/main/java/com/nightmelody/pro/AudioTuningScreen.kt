@@ -399,10 +399,31 @@ private fun LiveAudioSpectrum(modifier: Modifier = Modifier) {
                 )
             }
         }
-        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-            Text("60 Hz", color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.labelSmall)
-            Text("1 kHz", color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.labelSmall)
-            Text("12 kHz", color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.labelSmall)
+        // Match tick positions to the logarithmic 30 Hz–16 kHz spectrum scale.
+        BoxWithConstraints(Modifier.fillMaxWidth().height(18.dp)) {
+            val tickColor = MaterialTheme.colorScheme.onSurfaceVariant
+            val tickStyle = MaterialTheme.typography.labelSmall
+            Text(
+                "60 Hz",
+                modifier = Modifier.align(Alignment.CenterStart)
+                    .offset(x = maxWidth * 0.106f - 13.dp),
+                color = tickColor,
+                style = tickStyle
+            )
+            Text(
+                "1 kHz",
+                modifier = Modifier.align(Alignment.CenterStart)
+                    .offset(x = maxWidth * 0.593f - 15.dp),
+                color = tickColor,
+                style = tickStyle
+            )
+            Text(
+                "12 kHz",
+                modifier = Modifier.align(Alignment.CenterStart)
+                    .offset(x = maxWidth * 0.946f - 19.dp),
+                color = tickColor,
+                style = tickStyle
+            )
         }
         if (!hasPermission) {
             TextButton(onClick = { permissionLauncher.launch(Manifest.permission.RECORD_AUDIO) }) {
