@@ -472,36 +472,7 @@ private fun NightMelodyScreen() {
                                                     )
                                                 )
                                             }
-                                            Spacer(Modifier.height(if (compactHeader) 6.dp else 12.dp))
-                                            Row(
-                                                Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
-                                                horizontalArrangement = Arrangement.spacedBy(7.dp),
-                                                verticalAlignment = Alignment.CenterVertically
-                                            ) {
-                                                AppDestination.entries.filter { it != AppDestination.SETTINGS }.forEach { tab ->
-                                                    val selected = selectedTab == tab
-                                                    TextButton(
-                                                        onClick = { selectedTab = tab; showNowPlaying = false },
-                                                        modifier = Modifier
-                                                            .background(
-                                                                if (selected) Violet.copy(alpha = 0.28f) else Color.White.copy(alpha = 0.035f),
-                                                                RoundedCornerShape(13.dp)
-                                                            )
-                                                            .border(
-                                                                1.dp,
-                                                                if (selected) Gold.copy(alpha = 0.55f) else Violet.copy(alpha = 0.34f),
-                                                                RoundedCornerShape(13.dp)
-                                                            )
-                                                    ) {
-                                                        Text(
-                                                            stringResource(tab.titleRes),
-                                                            color = if (selected) Gold else Color(0xFFC5B9D4),
-                                                            fontSize = 11.sp,
-                                                            fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium
-                                                        )
-                                                    }
-                                                }
-                                            }
+                                            
                                         }
                                         }
                     } else {
@@ -545,7 +516,7 @@ private fun NightMelodyScreen() {
                 }
             },
             bottomBar = {
-                if (!showNowPlaying && selectedTab in setOf(AppDestination.HOME, AppDestination.TRACKS, AppDestination.ALBUMS, AppDestination.ARTISTS, AppDestination.FOLDERS, AppDestination.HISTORY, AppDestination.PLAYLISTS)) {
+                if (!showNowPlaying && selectedTab in libraryTabs) {
                 Column(Modifier.background(Panel).padding(horizontal = 14.dp, vertical = 10.dp)) {
                     Row(Modifier.fillMaxWidth().clickable { showNowPlaying = true }, verticalAlignment = Alignment.CenterVertically) {
                         TrackArtwork(currentArtwork, Modifier.size(44.dp), CircleShape)
@@ -593,6 +564,36 @@ private fun NightMelodyScreen() {
                     }
                     Spacer(Modifier.height(8.dp))
                 }
+                    NavigationBar(
+                        containerColor = Panel.copy(alpha = 0.98f),
+                        tonalElevation = 12.dp
+                    ) {
+                        libraryTabs.forEach { tab ->
+                            val tabIcon = when (tab) {
+                                AppDestination.HOME -> Icons.Default.Home
+                                AppDestination.TRACKS -> Icons.Default.LibraryMusic
+                                AppDestination.ALBUMS -> Icons.Default.Album
+                                AppDestination.ARTISTS -> Icons.Default.People
+                                AppDestination.FOLDERS -> Icons.Default.Folder
+                                AppDestination.HISTORY -> Icons.Default.History
+                                else -> Icons.Default.MusicNote
+                            }
+                            NavigationBarItem(
+                                selected = selectedTab == tab,
+                                onClick = { selectedTab = tab; showNowPlaying = false },
+                                icon = { Icon(tabIcon, contentDescription = stringResource(tab.titleRes)) },
+                                label = { Text(stringResource(tab.titleRes), fontSize = 9.sp, maxLines = 1) },
+                                alwaysShowLabel = true,
+                                colors = NavigationBarItemDefaults.colors(
+                                    selectedIconColor = Gold,
+                                    selectedTextColor = Gold,
+                                    indicatorColor = Violet.copy(alpha = 0.22f),
+                                    unselectedIconColor = Color(0xFF9E91B0),
+                                    unselectedTextColor = Color(0xFF9E91B0)
+                                )
+                            )
+                        }
+                    }
                 }
             }
         ) { padding ->
