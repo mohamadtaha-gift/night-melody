@@ -68,8 +68,12 @@ fun LibraryGroupsScreen(
                 AppDestination.ARTISTS -> track.artist.takeIf { it.isNotBlank() } ?: unknown
                 else -> track.folderPath?.trimEnd('/')?.takeIf { it.isNotBlank() } ?: unknown
             }
-        }.toSortedMap(String.CASE_INSENSITIVE_ORDER)
+        }.toSortedMap(Comparator { first, second ->
+            val insensitive = first.compareTo(second, ignoreCase = true)
+            if (insensitive != 0) insensitive else first.compareTo(second)
+        })
     }
+    val groupEntries = remember(grouped) { grouped.entries.toList() }
     var selectedGroup by rememberSaveable(destination) { mutableStateOf<String?>(null) }
     val selectedTracks = selectedGroup?.let { grouped[it].orEmpty() }.orEmpty()
     val heading = when (destination) {
@@ -129,7 +133,7 @@ fun LibraryGroupsScreen(
                 Text(stringResource(R.string.no_tracks), color = Color(0xFFB9A9D0), modifier = Modifier.padding(16.dp))
             } else {
                 LazyColumn(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                    items(grouped.entries.toList(), key = { it.key }) { entry ->
+                    items(groupEntries, key = { it.key }) { entry ->
                         val firstTrack = entry.value.first()
                         Row(
                             Modifier.fillMaxWidth()
