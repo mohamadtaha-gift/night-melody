@@ -642,7 +642,7 @@ private fun NightMelodyScreen() {
                 } else if (selectedTab == AppDestination.LYRICS) {
                     LyricsScreen(trackId = currentTrackId, positionMs = currentPosition.toLong(), modifier = Modifier.weight(1f))
                 } else if (selectedTab == AppDestination.BROWSER) {
-                    BrowserScreen(Modifier.weight(1f))
+                    BrowserScreen(Modifier.weight(1f), tracks = tracks, favoriteTrackIds = favorites)
                 } else if (selectedTab == AppDestination.PLAYLISTS) {
                     PlaylistsScreen(tracks = tracks, collections = collections) { selectedTrack ->
                         startPlayback(selectedTrack, tracks)
