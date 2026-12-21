@@ -264,6 +264,7 @@ private fun LiveAudioSpectrum(modifier: Modifier = Modifier) {
         )
     }
     var levels by remember { mutableStateOf(List(32) { 0f }) }
+    var peakLevels by remember { mutableStateOf(List(32) { 0f }) }
     var available by remember { mutableStateOf(false) }
     val permissionLauncher = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
         hasPermission = granted
@@ -297,6 +298,9 @@ private fun LiveAudioSpectrum(modifier: Modifier = Modifier) {
                                     levels = levels.indices.map { index ->
                                         (levels[index] * 0.68f + next[index] * 0.32f)
                                             .coerceIn(0f, 1f)
+                                    }
+                                    peakLevels = peakLevels.indices.map { index ->
+                                        maxOf(next[index], (peakLevels[index] - 0.018f).coerceAtLeast(0f))
                                     }
                                 }
                             }
@@ -386,7 +390,19 @@ private fun LiveAudioSpectrum(modifier: Modifier = Modifier) {
                         cornerRadius = CornerRadius(2.dp.toPx())
                     )
                 }
+                val peakY = size.height - (size.height * (0.08f + peakLevels[index] * 0.88f))
+                drawRoundRect(
+                    color = Color.White.copy(alpha = 0.82f),
+                    topLeft = Offset(x, peakY.coerceIn(0f, size.height - 2.dp.toPx())),
+                    size = Size(barWidth, 2.dp.toPx()),
+                    cornerRadius = CornerRadius(2.dp.toPx())
+                )
             }
+        }
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+            Text("60 Hz", color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.labelSmall)
+            Text("1 kHz", color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.labelSmall)
+            Text("12 kHz", color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.labelSmall)
         }
         if (!hasPermission) {
             TextButton(onClick = { permissionLauncher.launch(Manifest.permission.RECORD_AUDIO) }) {
