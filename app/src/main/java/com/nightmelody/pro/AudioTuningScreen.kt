@@ -1,16 +1,36 @@
 package com.nightmelody.pro
 
+import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.gestures.detectDragGestures
+import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.ProgressBarRangeInfo
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.progressBarRangeInfo
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.setProgress
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import kotlin.math.roundToInt
 
 private val bandNameRes = listOf(R.string.band_sub_bass, R.string.band_bass, R.string.band_mid, R.string.band_clarity, R.string.band_air)
 
@@ -31,20 +51,117 @@ private val equalizerPresetCurves = mapOf(
 )
 
 @Composable
-private fun EqualizerBand(label: String, value: Float, onValueChange: (Float) -> Unit) {
-    Column(Modifier.fillMaxWidth()) {
-        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-            Text(label, color = Color.White, fontSize = 13.sp)
-            Text("%+.1f dB".format(value / 100f), color = Color(0xFFE6C47A), fontSize = 12.sp)
+private fun VerticalEqualizerBand(
+    label: String,
+    value: Float,
+    onValueChange: (Float) -> Unit,
+    modifier: Modifier = Modifier
+) {
+    val primary = MaterialTheme.colorScheme.primary
+    val accent = MaterialTheme.colorScheme.secondary
+    val onSurface = MaterialTheme.colorScheme.onSurface
+    Column(
+        modifier = modifier,
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(7.dp)
+    ) {
+        Text("%+.1f".format(value / 100f), color = accent, fontSize = 11.sp, maxLines = 1)
+        Canvas(
+            Modifier
+                .width(38.dp)
+                .height(142.dp)
+                .clip(RoundedCornerShape(18.dp))
+                .pointerInput(Unit) {
+                    detectTapGestures { point ->
+                        val normalized = (1f - point.y / size.height).coerceIn(0f, 1f)
+                        onValueChange(-1500f + normalized * 3000f)
+                    }
+                }
+                .pointerInput(Unit) {
+                    detectDragGestures { change, _ ->
+                        change.consume()
+                        val normalized = (1f - change.position.y / size.height).coerceIn(0f, 1f)
+                        onValueChange(-1500f + normalized * 3000f)
+                    }
+                }
+                .semantics {
+                    contentDescription = label
+                    progressBarRangeInfo = ProgressBarRangeInfo(value, -1500f..1500f)
+                    setProgress { target ->
+                        onValueChange(target.coerceIn(-1500f, 1500f))
+                        true
+                    }
+                }
+        ) {
+            val centerY = size.height / 2f
+            val trackWidth = 7.dp.toPx()
+            val trackLeft = (size.width - trackWidth) / 2f
+            drawRoundRect(
+                color = onSurface.copy(alpha = 0.13f),
+                topLeft = Offset(trackLeft, 0f),
+                size = Size(trackWidth, size.height),
+                cornerRadius = CornerRadius(trackWidth)
+            )
+            val zeroY = centerY
+            val valueY = centerY - (value / 1500f).coerceIn(-1f, 1f) * (centerY - 9.dp.toPx())
+            val top = minOf(zeroY, valueY)
+            val height = kotlin.math.abs(zeroY - valueY).coerceAtLeast(3.dp.toPx())
+            drawRoundRect(
+                brush = Brush.verticalGradient(listOf(accent, primary)),
+                topLeft = Offset(trackLeft - 1.dp.toPx(), top),
+                size = Size(trackWidth + 2.dp.toPx(), height),
+                cornerRadius = CornerRadius(8.dp.toPx())
+            )
+            drawLine(
+                color = onSurface.copy(alpha = 0.42f),
+                start = Offset(trackLeft - 5.dp.toPx(), centerY),
+                end = Offset(trackLeft + trackWidth + 5.dp.toPx(), centerY),
+                strokeWidth = 1.dp.toPx()
+            )
+            drawCircle(
+                color = accent,
+                radius = 8.dp.toPx(),
+                center = Offset(size.width / 2f, valueY)
+            )
+            drawCircle(
+                color = Color.White.copy(alpha = 0.9f),
+                radius = 3.dp.toPx(),
+                center = Offset(size.width / 2f, valueY)
+            )
+        }
+        Text(label, color = MaterialTheme.colorScheme.onSurface, fontSize = 10.sp, maxLines = 1)
+    }
+}
+
+@Composable
+private fun AudioControlCard(
+    title: String,
+    valueLabel: String,
+    value: Float,
+    valueRange: ClosedFloatingPointRange<Float>,
+    onValueChange: (Float) -> Unit
+) {
+    val shape = RoundedCornerShape(20.dp)
+    Column(
+        Modifier.fillMaxWidth()
+            .clip(shape)
+            .background(MaterialTheme.colorScheme.surface.copy(alpha = 0.88f))
+            .border(1.dp, MaterialTheme.colorScheme.onSurface.copy(alpha = 0.07f), shape)
+            .padding(horizontal = 16.dp, vertical = 13.dp)
+    ) {
+        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+            Text(title, color = MaterialTheme.colorScheme.onSurface, style = MaterialTheme.typography.titleSmall)
+            Spacer(Modifier.weight(1f))
+            Text(valueLabel, color = MaterialTheme.colorScheme.secondary, style = MaterialTheme.typography.labelMedium)
         }
         Slider(
-            value = value,
+            value = value.coerceIn(valueRange),
             onValueChange = onValueChange,
-            valueRange = -1500f..1500f,
+            valueRange = valueRange,
             colors = SliderDefaults.colors(
-                thumbColor = Color(0xFFE6C47A),
-                activeTrackColor = Color(0xFF9A67FF),
-                inactiveTrackColor = Color.DarkGray
+                thumbColor = MaterialTheme.colorScheme.secondary,
+                activeTrackColor = MaterialTheme.colorScheme.primary,
+                inactiveTrackColor = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.14f)
             )
         )
     }
@@ -69,94 +186,125 @@ fun AudioTuningScreen(modifier: Modifier = Modifier) {
         }
     }
     var menu by remember { mutableStateOf(false) }
+    val shape = RoundedCornerShape(24.dp)
 
-    Column(modifier.verticalScroll(rememberScrollState()).padding(vertical = 10.dp)) {
-        Text(stringResource(R.string.audio_processing), color = Color.White, fontSize = 21.sp)
-        Text(
-            stringResource(R.string.audio_processing_note),
-            color = Color.Gray, fontSize = 12.sp
-        )
-        Spacer(Modifier.height(16.dp))
-        Text(stringResource(R.string.equalizer_profile), color = Color(0xFFE6C47A))
-        Box {
-            OutlinedButton(onClick = { menu = true }) { Text(stringResource(presetNameRes(preset))) }
-            DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
-                listOf("Flat", "Bass", "Vocal", "Classical", "Jazz").forEach { option ->
-                    DropdownMenuItem(text = { Text(stringResource(presetNameRes(option))) }, onClick = {
-                        preset = option
-                        customBands = false
-                        val curve = equalizerPresetCurves.getValue(option)
-                        curve.forEachIndexed { index, level -> bands[index] = (level * 100).toFloat() }
-                        prefs.edit().putString("preset", option)
-                            .putBoolean("custom_bands_enabled", false)
-                            .apply {
-                                curve.forEachIndexed { index, level -> putInt("band_$index", level * 100) }
-                            }.apply()
-                        menu = false
-                    })
+    Column(
+        modifier.verticalScroll(rememberScrollState()).padding(horizontal = 2.dp, vertical = 12.dp),
+        verticalArrangement = Arrangement.spacedBy(14.dp)
+    ) {
+        Column(
+            Modifier.fillMaxWidth()
+                .clip(shape)
+                .background(Brush.linearGradient(listOf(
+                    MaterialTheme.colorScheme.primary.copy(alpha = 0.30f),
+                    MaterialTheme.colorScheme.surface,
+                    MaterialTheme.colorScheme.secondary.copy(alpha = 0.10f)
+                )))
+                .border(1.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.30f), shape)
+                .padding(18.dp)
+        ) {
+            Text(stringResource(R.string.audio_processing), color = MaterialTheme.colorScheme.onSurface, style = MaterialTheme.typography.headlineSmall)
+            Spacer(Modifier.height(5.dp))
+            Text(stringResource(R.string.audio_processing_note), color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodySmall)
+            Spacer(Modifier.height(14.dp))
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Column(Modifier.weight(1f)) {
+                    Text(stringResource(R.string.equalizer_profile), color = MaterialTheme.colorScheme.secondary, style = MaterialTheme.typography.labelLarge)
+                    Text(stringResource(presetNameRes(preset)), color = MaterialTheme.colorScheme.onSurface, style = MaterialTheme.typography.titleMedium)
+                }
+                Box {
+                    FilledTonalButton(onClick = { menu = true }) {
+                        Text(stringResource(presetNameRes(preset)))
+                    }
+                    DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
+                        listOf("Flat", "Bass", "Vocal", "Classical", "Jazz").forEach { option ->
+                            DropdownMenuItem(text = { Text(stringResource(presetNameRes(option))) }, onClick = {
+                                preset = option
+                                customBands = false
+                                val curve = equalizerPresetCurves.getValue(option)
+                                curve.forEachIndexed { index, level -> bands[index] = (level * 100).toFloat() }
+                                prefs.edit().putString("preset", option)
+                                    .putBoolean("custom_bands_enabled", false)
+                                    .apply {
+                                        curve.forEachIndexed { index, level -> putInt("band_$index", level * 100) }
+                                    }.apply()
+                                menu = false
+                            })
+                        }
+                    }
                 }
             }
         }
 
-        Spacer(Modifier.height(12.dp))
-        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-            Text(stringResource(R.string.equalizer_bands), color = Color.White, fontSize = 15.sp)
-            Switch(checked = customBands, onCheckedChange = {
-                customBands = it
-                prefs.edit().putBoolean("custom_bands_enabled", it).apply()
-            })
-        }
-        Text(
-            stringResource(R.string.equalizer_bands_note),
-            color = Color.Gray, fontSize = 11.sp
-        )
-        bandNameRes.forEachIndexed { index, _ ->
-            EqualizerBand(stringResource(bandNameRes[index]), bands[index]) { value ->
-                bands[index] = value
-                customBands = true
-                prefs.edit().putBoolean("custom_bands_enabled", true)
-                    .putInt("band_$index", value.toInt()).apply()
+        Column(
+            Modifier.fillMaxWidth()
+                .clip(shape)
+                .background(MaterialTheme.colorScheme.surface)
+                .border(1.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.22f), shape)
+                .padding(15.dp)
+        ) {
+            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                Column(Modifier.weight(1f)) {
+                    Text(stringResource(R.string.equalizer_bands), color = MaterialTheme.colorScheme.onSurface, style = MaterialTheme.typography.titleMedium)
+                    Text(stringResource(R.string.equalizer_bands_note), color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 11.sp)
+                }
+                Switch(checked = customBands, onCheckedChange = {
+                    customBands = it
+                    prefs.edit().putBoolean("custom_bands_enabled", it).apply()
+                })
+            }
+            Spacer(Modifier.height(12.dp))
+            Row(
+                Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceEvenly,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                bandNameRes.forEachIndexed { index, nameRes ->
+                    VerticalEqualizerBand(
+                        label = stringResource(nameRes),
+                        value = bands[index],
+                        onValueChange = { value ->
+                            bands[index] = value
+                            customBands = true
+                            prefs.edit().putBoolean("custom_bands_enabled", true)
+                                .putInt("band_$index", value.roundToInt()).apply()
+                        },
+                        modifier = Modifier.weight(1f)
+                    )
+                }
             }
         }
 
-        Spacer(Modifier.height(8.dp))
-        Text(stringResource(R.string.bass_boost), color = Color.White)
-        Slider(value = bass, onValueChange = {
+        Text(stringResource(R.string.audio_processing), color = MaterialTheme.colorScheme.secondary, style = MaterialTheme.typography.titleMedium)
+        AudioControlCard(stringResource(R.string.bass_boost), "${bass.toInt()} / 1000", bass, 0f..1000f) {
             bass = it
             prefs.edit().putInt("bass", it.toInt()).apply()
-        }, valueRange = 0f..1000f)
-        Text("${bass.toInt()} / 1000", color = Color.Gray, fontSize = 11.sp)
-
-        Spacer(Modifier.height(6.dp))
-        Text(stringResource(R.string.spatial_audio), color = Color.White)
-        Slider(value = spatial, onValueChange = {
+        }
+        AudioControlCard(stringResource(R.string.spatial_audio), "${spatial.toInt()} / 1000", spatial, 0f..1000f) {
             spatial = it
             prefs.edit().putInt("spatial", it.toInt()).apply()
-        }, valueRange = 0f..1000f)
-        Text("${spatial.toInt()} / 1000", color = Color.Gray, fontSize = 11.sp)
-
-        Spacer(Modifier.height(6.dp))
-        Text(stringResource(R.string.loudness_boost), color = Color.White)
-        Slider(value = loudness, onValueChange = {
+        }
+        AudioControlCard(stringResource(R.string.loudness_boost), "${loudness.toInt()} mB", loudness, 0f..1200f) {
             loudness = it
             prefs.edit().putInt("loudness", it.toInt()).apply()
-        }, valueRange = 0f..1200f)
-        Text("${loudness.toInt()} mB", color = Color.Gray, fontSize = 11.sp)
+        }
 
-        Spacer(Modifier.height(12.dp))
-        OutlinedButton(onClick = {
-            preset = "Flat"
-            bass = 0f
-            spatial = 0f
-            loudness = 0f
-            customBands = false
-            for (index in bands.indices) bands[index] = 0f
-            prefs.edit().putString("preset", "Flat")
-                .putBoolean("custom_bands_enabled", false)
-                .putInt("bass", 0).putInt("spatial", 0).putInt("loudness", 0)
-                .apply {
-                    for (index in 0..4) putInt("band_$index", 0)
-                }.apply()
-        }) { Text(stringResource(R.string.reset_audio)) }
+        OutlinedButton(
+            onClick = {
+                preset = "Flat"
+                bass = 0f
+                spatial = 0f
+                loudness = 0f
+                customBands = false
+                for (index in bands.indices) bands[index] = 0f
+                prefs.edit().putString("preset", "Flat")
+                    .putBoolean("custom_bands_enabled", false)
+                    .putInt("bass", 0).putInt("spatial", 0).putInt("loudness", 0)
+                    .apply {
+                        for (index in 0..4) putInt("band_$index", 0)
+                    }.apply()
+            },
+            modifier = Modifier.fillMaxWidth()
+        ) { Text(stringResource(R.string.reset_audio)) }
     }
 }
