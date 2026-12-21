@@ -20,6 +20,7 @@ import androidx.compose.material.icons.filled.ArrowBack
 import androidx.compose.material.icons.filled.MusicNote
 import androidx.compose.material.icons.filled.Image
 import androidx.compose.material3.Icon
+import androidx.compose.material3.Button
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.Text
 import androidx.activity.compose.BackHandler
@@ -58,7 +59,9 @@ fun LibraryGroupsScreen(
     collections: LibraryCollections? = null,
     artworkRevision: Int = 0,
     onChooseAlbumArtwork: (String, String) -> Unit = { _, _ -> },
-    onDetailChanged: (Boolean) -> Unit = {}
+    onDetailChanged: (Boolean) -> Unit = {},
+    followedArtists: Set<String> = emptySet(),
+    onToggleFollowArtist: (String) -> Unit = {}
 ) {
     val unknown = when (destination) {
         AppDestination.ALBUMS -> stringResource(R.string.unknown_album)
@@ -120,6 +123,18 @@ fun LibraryGroupsScreen(
                         val first = selectedTracks.firstOrNull()
                         if (first != null) onChooseAlbumArtwork(first.album, first.artist)
                     }) { Icon(Icons.Default.Image, stringResource(R.string.choose_album_artwork), tint = Color(0xFFE6C47A)) }
+                }
+            }
+            if (destination == AppDestination.ARTISTS) {
+                val artistName = selectedGroup.orEmpty()
+                val isFollowed = followedArtists.any {
+                    MusicTextNormalizer.normalize(it) == MusicTextNormalizer.normalize(artistName)
+                }
+                Button(
+                    onClick = { onToggleFollowArtist(artistName) },
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    Text(stringResource(if (isFollowed) R.string.unfollow_artist else R.string.follow_artist))
                 }
             }
             LazyColumn(state = detailListState, verticalArrangement = Arrangement.spacedBy(8.dp)) {
