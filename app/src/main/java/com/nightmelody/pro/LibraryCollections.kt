@@ -76,11 +76,21 @@ class LibraryCollections(context: Context) {
         }.getOrDefault(emptyList())
     }
 
-    fun playCount(trackId: Long): Int {
+    /** Reads the play-count index once for sorting large libraries. */
+    fun playCounts(): Map<Long, Int> {
         val json = runCatching { JSONObject(prefs.getString("play_counts", "{}") ?: "{}") }
             .getOrElse { JSONObject() }
-        return json.optInt(trackId.toString(), 0)
+        val result = mutableMapOf<Long, Int>()
+        val keys = json.keys()
+        while (keys.hasNext()) {
+            val key = keys.next()
+            val trackId = key.toLongOrNull() ?: continue
+            result[trackId] = json.optInt(key, 0).coerceAtLeast(0)
+        }
+        return result
     }
+
+    fun playCount(trackId: Long): Int = playCounts()[trackId] ?: 0
 
     fun lastPlayedTrack(): Long = prefs.getLong("last_played_track", -1L)
 
