@@ -300,6 +300,7 @@ private fun NightMelodyScreen() {
             currentTitle = selectedTrack.title
             currentArtist = selectedTrack.artist
             currentArtwork = selectedTrack.albumArtUri
+            showNowPlaying = true
         } catch (failure: RuntimeException) {
             playbackError = "شروع پخش ممکن نشد؛ دسترسی فایل را بررسی کن یا آهنگ دیگری را امتحان کن."
         }
@@ -314,6 +315,7 @@ private fun NightMelodyScreen() {
         Scaffold(
             containerColor = Night,
             topBar = {
+                if (!showNowPlaying) {
                 Column(
                     Modifier.fillMaxWidth()
                         .background(
@@ -335,7 +337,7 @@ private fun NightMelodyScreen() {
                         Spacer(Modifier.width(12.dp))
                         Column(Modifier.weight(1f)) {
                             Text("NIGHT MELODY", color = Gold, fontSize = 11.sp, letterSpacing = 2.8.sp, fontWeight = FontWeight.Bold)
-                            Text("PRO", color = Color.White, fontSize = 29.sp, lineHeight = 31.sp, fontWeight = FontWeight.ExtraBold)
+                            Text("PRO", color = Color.White, fontSize = 34.sp, lineHeight = 36.sp, fontWeight = FontWeight.ExtraBold)
                             Text("صدای شب، امضای تو", color = Color(0xFFB9A9D0), fontSize = 10.sp, letterSpacing = 0.3.sp)
                         }
                         IconButton(
@@ -407,8 +409,10 @@ private fun NightMelodyScreen() {
                         }
                     }
                 }
+                }
             },
             bottomBar = {
+                if (!showNowPlaying) {
                 Column(Modifier.background(Panel).padding(horizontal = 14.dp, vertical = 10.dp)) {
                     Row(Modifier.fillMaxWidth().clickable { showNowPlaying = true }, verticalAlignment = Alignment.CenterVertically) {
                         Box(
@@ -461,9 +465,11 @@ private fun NightMelodyScreen() {
                     }
                     Spacer(Modifier.height(8.dp))
                 }
+                }
             }
         ) { padding ->
             Column(Modifier.fillMaxSize().padding(padding).padding(horizontal = 18.dp)) {
+                if (!showNowPlaying) {
                 Spacer(Modifier.height(12.dp))
                 Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                     Column(Modifier.weight(1f)) {
@@ -477,7 +483,7 @@ private fun NightMelodyScreen() {
                                 "تنظیمات" -> "شخصی‌سازی تجربه"
                                 else -> "کتابخانهٔ موسیقی"
                             },
-                            color = Color.White, fontSize = 23.sp, lineHeight = 30.sp, fontWeight = FontWeight.Bold
+                            color = Color.White, fontSize = 26.sp, lineHeight = 34.sp, fontWeight = FontWeight.Bold
                         )
                         Text("فضایی برای کشف و شنیدن دوباره", color = Color(0xFF9E91B0), fontSize = 10.sp)
                     }
@@ -492,6 +498,7 @@ private fun NightMelodyScreen() {
                     }
                 }
                 Spacer(Modifier.height(16.dp))
+                }
                 if (!showNowPlaying && selectedTab in listOf("خانه", "آهنگ‌ها")) {
                     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                         FilterChip(
