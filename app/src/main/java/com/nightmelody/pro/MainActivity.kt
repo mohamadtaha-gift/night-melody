@@ -695,7 +695,7 @@ private fun NightMelodyScreen() {
             },
             bottomBar = {
                 if (!showNowPlaying && selectedTab in libraryTabs && !isNestedDetail) {
-                    Column(Modifier.background(Panel.copy(alpha = 0.98f))) {
+                    Column(Modifier.background(Panel.copy(alpha = if (glassEffectEnabled) 0.74f else 0.98f))) {
                         Row(
                             Modifier.fillMaxWidth().height(62.dp).clickable { showNowPlaying = true }
                                 .padding(horizontal = 10.dp, vertical = 5.dp),
