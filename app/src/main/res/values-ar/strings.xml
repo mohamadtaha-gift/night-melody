@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">نايت ميلودي برو</string>
+    <string name="app_tagline">الليل، والموسيقى، وبصمتك الخاصة</string>
+    <string name="sleep_timer">مؤقّت النوم</string>
+    <string name="sleep_timer_description">إيقاف التشغيل تلقائياً بعد المدة المحددة</string>
+    <string name="set_sleep_timer">ضبط المؤقّت</string>
+    <string name="language_title">لغة التطبيق</string>
+    <string name="language_english">English</string>
+    <string name="language_persian">فارسی</string>
+    <string name="language_arabic">العربية</string>
+</resources>
