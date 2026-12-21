@@ -21,10 +21,14 @@ import androidx.compose.material.icons.filled.MusicNote
 import androidx.compose.material.icons.filled.Image
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Button
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.Text
 import androidx.activity.compose.BackHandler
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -36,10 +40,17 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+import android.content.Intent
+import android.net.Uri
+import java.util.Locale
 
 private const val ALBUM_GROUP_SEPARATOR = "\u001F"
 
@@ -63,6 +74,12 @@ fun LibraryGroupsScreen(
     followedArtists: Set<String> = emptySet(),
     onToggleFollowArtist: (String) -> Unit = {}
 ) {
+    val context = LocalContext.current
+    val scope = rememberCoroutineScope()
+    var showDiscovery by remember { mutableStateOf(false) }
+    var discoveryLoading by remember { mutableStateOf(false) }
+    var discoveryResults by remember { mutableStateOf<List<ArtistRelease>>(emptyList()) }
+    var discoveryError by remember { mutableStateOf<String?>(null) }
     val unknown = when (destination) {
         AppDestination.ALBUMS -> stringResource(R.string.unknown_album)
         AppDestination.ARTISTS -> stringResource(R.string.unknown_artist)
@@ -136,6 +153,90 @@ fun LibraryGroupsScreen(
                 ) {
                     Text(stringResource(if (isFollowed) R.string.unfollow_artist else R.string.follow_artist))
                 }
+                if (isFollowed) {
+                    Button(
+                        onClick = {
+                            showDiscovery = true
+                            discoveryLoading = true
+                            discoveryError = null
+                            discoveryResults = emptyList()
+                            scope.launch {
+                                val result = withContext(Dispatchers.IO) {
+                                    runCatching {
+                                        ArtistReleaseRepository.search(artistName, Locale.getDefault().country)
+                                    }
+                                }
+                                discoveryLoading = false
+                                result.onSuccess { releases ->
+                                    val missing = MissingArtistTracks.find(
+                                        releases.map { CatalogTrackIdentity(it.title, it.artist, it.album) },
+                                        tracks.map { LocalTrackIdentity(it.title, it.artist, it.album) }
+                                    )
+                                    val keys = missing.map {
+                                        Triple(
+                                            MusicTextNormalizer.normalize(it.title),
+                                            MusicTextNormalizer.normalize(it.artist),
+                                            MusicTextNormalizer.normalize(it.album)
+                                        )
+                                    }.toSet()
+                                    discoveryResults = releases.filter {
+                                        Triple(
+                                            MusicTextNormalizer.normalize(it.title),
+                                            MusicTextNormalizer.normalize(it.artist),
+                                            MusicTextNormalizer.normalize(it.album)
+                                        ) in keys
+                                    }
+                                }.onFailure { failure ->
+                                    discoveryError = failure.message ?: context.getString(R.string.artist_catalog_error)
+                                }
+                            }
+                        },
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
+                        Text(stringResource(R.string.find_missing_tracks))
+                    }
+                }
+            }
+            if (showDiscovery) {
+                AlertDialog(
+                    onDismissRequest = { if (!discoveryLoading) showDiscovery = false },
+                    title = { Text(stringResource(R.string.missing_artist_tracks_title)) },
+                    text = {
+                        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                            when {
+                                discoveryLoading -> {
+                                    CircularProgressIndicator()
+                                    Text(stringResource(R.string.artist_catalog_loading))
+                                }
+                                discoveryError != null -> Text(stringResource(R.string.artist_catalog_error))
+                                discoveryResults.isEmpty() -> Text(stringResource(R.string.no_missing_artist_tracks))
+                                else -> LazyColumn {
+                                    items(discoveryResults, key = { it.storeUrl }) { release ->
+                                        Column(
+                                            Modifier.fillMaxWidth().clickable {
+                                                runCatching {
+                                                    context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(release.storeUrl)))
+                                                }
+                                            }.padding(vertical = 6.dp)
+                                        ) {
+                                            Text(release.title, color = Color.White, fontWeight = FontWeight.SemiBold)
+                                            Text(
+                                                listOf(release.artist, release.album).filter(String::isNotBlank).joinToString(" • "),
+                                                color = Color(0xFFB9A9D0),
+                                                fontSize = 11.sp
+                                            )
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    confirmButton = {
+                        TextButton(onClick = { showDiscovery = false }, enabled = !discoveryLoading) {
+                            Text(stringResource(R.string.close))
+                        }
+                    }
+                )
             }
             LazyColumn(state = detailListState, verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 items(selectedTracks, key = { it.id }) { track ->
