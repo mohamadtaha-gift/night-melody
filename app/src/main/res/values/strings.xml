@@ -186,4 +186,14 @@
     <string name="backup_invalid_or_failed">This backup is invalid or could not be restored.</string>
     <string name="backup_import_confirmation">Restoring this backup replaces your current favorites and playlists with the data in the file. Continue?</string>
     <string name="continue_action">Continue</string>
+    <string name="queue_name">Queue name</string>
+    <string name="save_queue">Save queue</string>
+    <string name="saved_queues">Saved queues</string>
+    <string name="no_saved_queues">No saved queues yet.</string>
+    <string name="queue_saved">Queue saved.</string>
+    <string name="queue_save_failed">Could not save this queue.</string>
+    <string name="load_queue">Load</string>
+    <string name="delete_saved_queue">Delete saved queue</string>
+    <string name="queue_restored">Saved queue loaded and playback started.</string>
+    <string name="queue_restore_failed">Could not load this saved queue.</string>
 </resources>
