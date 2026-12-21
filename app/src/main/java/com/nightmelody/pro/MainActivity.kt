@@ -85,6 +85,7 @@ private fun NightMelodyScreen() {
     var repeatMode by remember { mutableIntStateOf(Player.REPEAT_MODE_OFF) }
     var currentTrackId by remember { mutableLongStateOf(-1L) }
     var showSleepTimer by remember { mutableStateOf(false) }
+    var showQueueDialog by remember { mutableStateOf(false) }
     var sleepMinutes by remember { mutableIntStateOf(30) }
     val sleepTimer = remember { SleepTimer { controller?.pause() } }
 
@@ -216,6 +217,7 @@ private fun NightMelodyScreen() {
                             Icon(if (isPlaying) Icons.Default.PauseCircleFilled else Icons.Default.PlayCircleFilled, null, tint = Gold, modifier = Modifier.size(38.dp))
                         }
                         IconButton(onClick = { controller?.seekToNextMediaItem() }) { Icon(Icons.Default.SkipNext, null, tint = Color.White) }
+                        IconButton(onClick = { showQueueDialog = true }) { Icon(Icons.Default.QueueMusic, "صف پخش", tint = Gold) }
                     }
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         IconButton(onClick = {
@@ -435,6 +437,35 @@ private fun NightMelodyScreen() {
                     }
                 }
             }
+        }
+        if (showQueueDialog) {
+            AlertDialog(
+                onDismissRequest = { showQueueDialog = false },
+                title = { Text("صف پخش") },
+                text = {
+                    val player = controller
+                    if (player == null || player.mediaItemCount == 0) {
+                        Text("صف پخش خالی است.")
+                    } else {
+                        LazyColumn(Modifier.heightIn(max = 360.dp)) {
+                            items((0 until player.mediaItemCount).toList(), key = { i -> player.getMediaItemAt(i).mediaId + "_" + i }) { index ->
+                                val item = player.getMediaItemAt(index)
+                                Row(Modifier.fillMaxWidth().padding(vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+                                    Column(Modifier.weight(1f)) {
+                                        Text(item.mediaMetadata.title?.toString() ?: "آهنگ بدون عنوان", maxLines = 1, overflow = TextOverflow.Ellipsis)
+                                        Text(if (index == player.currentMediaItemIndex) "در حال پخش" else "جایگاه " + (index + 1), color = if (index == player.currentMediaItemIndex) Gold else Color.Gray, fontSize = 11.sp)
+                                    }
+                                    IconButton(onClick = { if (index > 0) player.moveMediaItem(index, index - 1) }, enabled = index > 0) { Icon(Icons.Default.KeyboardArrowUp, "بالا") }
+                                    IconButton(onClick = { if (index < player.mediaItemCount - 1) player.moveMediaItem(index, index + 1) }, enabled = index < player.mediaItemCount - 1) { Icon(Icons.Default.KeyboardArrowDown, "پایین") }
+                                    IconButton(onClick = { player.removeMediaItem(index) }) { Icon(Icons.Default.Close, "حذف", tint = MaterialTheme.colorScheme.error) }
+                                }
+                            }
+                        }
+                    }
+                },
+                confirmButton = { TextButton(onClick = { showQueueDialog = false }) { Text("بستن") } },
+                dismissButton = { TextButton(onClick = { controller?.clearMediaItems(); showQueueDialog = false }) { Text("پاک‌کردن صف") } }
+            )
         }
         if (showSleepTimer) {
             AlertDialog(
