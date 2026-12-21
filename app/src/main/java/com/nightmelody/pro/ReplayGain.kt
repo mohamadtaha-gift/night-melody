@@ -1,6 +1,7 @@
 package com.nightmelody.pro
 
 import kotlin.math.pow
+import java.util.Locale
 import androidx.media3.common.Metadata
 import androidx.media3.common.util.UnstableApi
 import androidx.media3.extractor.metadata.id3.TextInformationFrame
@@ -24,11 +25,11 @@ object ReplayGain {
         val values = mutableMapOf<String, String>()
         for (metadata in metadataSources) for (index in 0 until metadata.length()) {
             when (val entry = metadata[index]) {
-                is VorbisComment -> values[entry.key.uppercase()] = entry.value
+                is VorbisComment -> values[entry.key.uppercase(Locale.ROOT)] = entry.value
                 is TextInformationFrame -> {
                     val description = entry.description
                     if (entry.id == "TXXX" && !description.isNullOrBlank()) {
-                        values[description.uppercase()] = entry.values.firstOrNull().orEmpty()
+                        values[description.uppercase(Locale.ROOT)] = entry.values.firstOrNull().orEmpty()
                     }
                 }
 
@@ -67,7 +68,7 @@ object ReplayGain {
             ReplayGainMode.OFF -> 0f
             ReplayGainMode.TRACK -> tags.trackGainDb ?: tags.albumGainDb ?: 0f
             ReplayGainMode.ALBUM -> tags.albumGainDb ?: tags.trackGainDb ?: 0f
-        } + preampDb.coerceIn(-12f, 12f)
+        } + (preampDb.takeIf { it.isFinite() } ?: 0f).coerceIn(-12f, 12f)
 
         val peak = when (mode) {
             ReplayGainMode.OFF -> null
@@ -77,9 +78,12 @@ object ReplayGain {
         val safeGain = if (preventClipping && peak != null && peak > 0f) {
             minOf(gain, -20f * kotlin.math.log10(peak))
         } else gain
-        return safeGain.coerceIn(-60f, 18f)
+        return (safeGain.takeIf { it.isFinite() } ?: 0f).coerceIn(-60f, 18f)
     }
 
-    fun attenuationVolume(gainDb: Float): Float =
-        if (gainDb >= 0f) 1f else 10.0.pow(gainDb.coerceAtLeast(-60f) / 20.0).toFloat()
+    fun attenuationVolume(gainDb: Float): Float {
+        val finiteGain = gainDb.takeIf { it.isFinite() } ?: 0f
+        return if (finiteGain >= 0f) 1f
+        else 10.0.pow(finiteGain.coerceAtLeast(-60f) / 20.0).toFloat()
+    }
 }
