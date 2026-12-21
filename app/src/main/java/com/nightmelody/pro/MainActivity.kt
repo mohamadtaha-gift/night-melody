@@ -81,6 +81,12 @@ private fun NightMelodyScreen() {
     var selectedThemeId by remember {
         mutableStateOf(themePreferences.getString("theme_id", "violet") ?: "violet")
     }
+    var selectedWallpaperId by remember {
+        mutableStateOf(themePreferences.getString("wallpaper_id", "aurora") ?: "aurora")
+    }
+    val selectedWallpaper = remember(selectedWallpaperId) {
+        ThemeWallpapers.firstOrNull { it.id == selectedWallpaperId } ?: ThemeWallpapers.first()
+    }
     val selectedPalette = remember(selectedThemeId) {
         NightPalettes.firstOrNull { it.id == selectedThemeId } ?: NightPalettes.first()
     }
@@ -370,7 +376,10 @@ private fun NightMelodyScreen() {
         )
     ) {
         Scaffold(
-            containerColor = Night,
+            modifier = Modifier.background(
+                Brush.verticalGradient(listOf(selectedWallpaper.top, selectedWallpaper.bottom))
+            ),
+            containerColor = Color.Transparent,
             topBar = {
                 if (!showNowPlaying) {
                 BoxWithConstraints(Modifier.fillMaxWidth()) {
@@ -378,7 +387,7 @@ private fun NightMelodyScreen() {
                 Column(
                     Modifier.fillMaxWidth()
                         .background(
-                            Brush.verticalGradient(listOf(Violet.copy(alpha = 0.30f), Night, Night)),
+                            Brush.verticalGradient(listOf(selectedWallpaper.glow.copy(alpha = 0.42f), selectedWallpaper.top, selectedWallpaper.bottom)),
                             RoundedCornerShape(bottomStart = 26.dp, bottomEnd = 26.dp)
                         )
                         .border(1.dp, Violet.copy(alpha = 0.34f), RoundedCornerShape(bottomStart = 26.dp, bottomEnd = 26.dp))
@@ -652,6 +661,11 @@ private fun NightMelodyScreen() {
                         PaletteSelector(selectedId = selectedThemeId) { themeId ->
                             selectedThemeId = themeId
                             themePreferences.edit().putString("theme_id", themeId).apply()
+                        }
+                        Spacer(Modifier.height(16.dp))
+                        WallpaperSelector(selectedId = selectedWallpaperId) { wallpaperId ->
+                            selectedWallpaperId = wallpaperId
+                            themePreferences.edit().putString("wallpaper_id", wallpaperId).apply()
                         }
                         Spacer(Modifier.height(16.dp))
                         AudioTuningScreen(Modifier.weight(1f))
