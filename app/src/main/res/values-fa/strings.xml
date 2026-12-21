@@ -162,4 +162,12 @@
     <string name="rename_playlist">تغییر نام فهرست پخش</string>
     <string name="save">ذخیره</string>
     <string name="choose_album_artwork">انتخاب جلد آلبوم</string>
+    <string name="library_backup_title">پشتیبان‌گیری از کتابخانه</string>
+    <string name="library_backup_description">علاقه‌مندی‌ها، فهرست‌های پخش، تصویرها و سابقه شنیدن را ذخیره یا بازیابی کنید.</string>
+    <string name="export_backup">گرفتن نسخه پشتیبان</string>
+    <string name="import_backup">بازیابی نسخه پشتیبان</string>
+    <string name="backup_export_success">نسخه پشتیبان با موفقیت ذخیره شد.</string>
+    <string name="backup_import_success">نسخه پشتیبان با موفقیت بازیابی شد.</string>
+    <string name="backup_operation_failed">عملیات پشتیبان‌گیری ناموفق بود. فایل انتخابی را بررسی کنید.</string>
+    <string name="backup_invalid_or_failed">این نسخه پشتیبان معتبر نیست یا بازیابی آن انجام نشد.</string>
 </resources>
