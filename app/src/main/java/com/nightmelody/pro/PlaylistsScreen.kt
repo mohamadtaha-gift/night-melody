@@ -62,7 +62,10 @@ fun PlaylistsScreen(
         }
         artworkTarget = null
     }
-    LaunchedEffect(selected) { onDetailChanged(selected != null) }
+    LaunchedEffect(selected) {
+        if (selected != null) playlistDetailListState.scrollToItem(0)
+        onDetailChanged(selected != null)
+    }
     BackHandler(enabled = selected != null) { selected = null }
 
     val favoriteIds = collections.favorites()
