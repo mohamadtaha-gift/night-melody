@@ -74,6 +74,7 @@ private fun NightMelodyScreen() {
     var totalDuration by remember { mutableFloatStateOf(1f) }
     var shuffleEnabled by remember { mutableStateOf(false) }
     var repeatMode by remember { mutableIntStateOf(Player.REPEAT_MODE_OFF) }
+    var currentTrackId by remember { mutableLongStateOf(-1L) }
 
     val permission = if (Build.VERSION.SDK_INT >= 33) Manifest.permission.READ_MEDIA_AUDIO
         else Manifest.permission.READ_EXTERNAL_STORAGE
@@ -114,6 +115,9 @@ private fun NightMelodyScreen() {
     DisposableEffect(controller) {
         val listener = object : Player.Listener {
             override fun onIsPlayingChanged(playing: Boolean) { isPlaying = playing }
+            override fun onMediaItemTransition(mediaItem: MediaItem?, reason: Int) {
+                currentTrackId = mediaItem?.mediaId?.toLongOrNull() ?: -1L
+            }
             override fun onMediaMetadataChanged(mediaMetadata: MediaMetadata) {
                 currentTitle = mediaMetadata.title?.toString() ?: "در حال پخش"
             }
@@ -221,7 +225,7 @@ private fun NightMelodyScreen() {
                     }
                     Spacer(Modifier.height(8.dp))
                     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceAround) {
-                        listOf("خانه", "آهنگ‌ها", "پلی‌لیست", "مرورگر", "تنظیمات").forEach { tab ->
+                        listOf("خانه", "آهنگ‌ها", "پلی‌لیست", "متن", "مرورگر", "تنظیمات").forEach { tab ->
                             Text(
                                 tab, color = if (selectedTab == tab) Gold else Color.LightGray,
                                 fontSize = 11.sp, fontWeight = if (selectedTab == tab) FontWeight.Bold else FontWeight.Normal,
@@ -246,7 +250,9 @@ private fun NightMelodyScreen() {
                 )
                 Text("${tracks.size} آهنگ در دستگاه", color = Gold, fontSize = 12.sp)
                 Spacer(Modifier.height(14.dp))
-                if (selectedTab == "مرورگر") {
+                if (selectedTab == "متن") {
+                    LyricsScreen(trackId = currentTrackId, positionMs = currentPosition.toLong(), modifier = Modifier.weight(1f))
+                } else if (selectedTab == "مرورگر") {
                     BrowserScreen(Modifier.weight(1f))
                 } else if (selectedTab == "پلی‌لیست") {
                     PlaylistsScreen(tracks = tracks, collections = collections) { selectedTrack ->
