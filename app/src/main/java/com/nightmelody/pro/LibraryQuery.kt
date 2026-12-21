@@ -32,12 +32,12 @@ internal fun filterAndSortTracks(
     playCounts: Map<Long, Int>,
     recentOrder: Map<Long, Int>
 ): List<MusicTrack> {
-    val normalizedQuery = query.trim()
+    val normalizedQuery = MusicTextNormalizer.normalize(query)
     val matchingTracks = source.filter { track ->
         val matchesQuery = normalizedQuery.isEmpty() ||
-            track.title.contains(normalizedQuery, ignoreCase = true) ||
-            track.artist.contains(normalizedQuery, ignoreCase = true) ||
-            track.album.contains(normalizedQuery, ignoreCase = true)
+            MusicTextNormalizer.normalize(track.title).contains(normalizedQuery) ||
+            MusicTextNormalizer.normalize(track.artist).contains(normalizedQuery) ||
+            MusicTextNormalizer.normalize(track.album).contains(normalizedQuery)
         matchesQuery && (!favoritesOnly || track.id in favoriteIds)
     }
 
