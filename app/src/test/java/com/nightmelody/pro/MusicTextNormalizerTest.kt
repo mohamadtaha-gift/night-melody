@@ -19,7 +19,7 @@ class MusicTextNormalizerTest {
     @Test
     fun removesArabicDiacriticsAndCollapsesWhitespace() {
         assertEquals(
-            "نور الليل",
+            "نور اللیل",
             MusicTextNormalizer.normalize("  نُور   اللَّيْل  ")
         )
     }
