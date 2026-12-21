@@ -12,6 +12,14 @@ import androidx.compose.ui.unit.sp
 
 private val bandNameRes = listOf(R.string.band_sub_bass, R.string.band_bass, R.string.band_mid, R.string.band_clarity, R.string.band_air)
 
+private fun presetNameRes(preset: String): Int = when (preset) {
+    "Bass" -> R.string.preset_bass
+    "Vocal" -> R.string.preset_vocal
+    "Classical" -> R.string.preset_classical
+    "Jazz" -> R.string.preset_jazz
+    else -> R.string.preset_flat
+}
+
 private val equalizerPresetCurves = mapOf(
     "Flat" to listOf(0, 0, 0, 0, 0),
     "Bass" to listOf(6, 4, 1, -1, -2),
@@ -69,10 +77,10 @@ fun AudioTuningScreen(modifier: Modifier = Modifier) {
         Spacer(Modifier.height(16.dp))
         Text(stringResource(R.string.equalizer_profile), color = Color(0xFFE6C47A))
         Box {
-            OutlinedButton(onClick = { menu = true }) { Text(preset) }
+            OutlinedButton(onClick = { menu = true }) { Text(stringResource(presetNameRes(preset))) }
             DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
                 listOf("Flat", "Bass", "Vocal", "Classical", "Jazz").forEach { option ->
-                    DropdownMenuItem(text = { Text(option) }, onClick = {
+                    DropdownMenuItem(text = { Text(stringResource(presetNameRes(option))) }, onClick = {
                         preset = option
                         customBands = false
                         val curve = equalizerPresetCurves.getValue(option)
