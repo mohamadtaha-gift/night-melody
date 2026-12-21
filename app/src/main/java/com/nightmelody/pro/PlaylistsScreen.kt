@@ -127,7 +127,7 @@ fun PlaylistsScreen(
                     Spacer(Modifier.width(9.dp))
                 }
                 Text(if (isFavoritesPlaylist(selected)) stringResource(R.string.favorites) else selected.orEmpty(), color = Color.White, fontSize = 19.sp, modifier = Modifier.weight(1f), maxLines = 1)
-                if (selected != "♥ علاقه‌مندی‌ها") {
+                if (!isFavoritesPlaylist(selected)) {
                     IconButton(onClick = { showAddTracks = true }) { Icon(Icons.Default.Add, stringResource(R.string.add_track), tint = Color(0xFFE6C47A)) }
                 }
             }
@@ -144,7 +144,7 @@ fun PlaylistsScreen(
                             Text(track.title, color = Color.White, maxLines = 1)
                             Text(track.artist, color = Color.Gray, fontSize = 11.sp, maxLines = 1)
                         }
-                        if (selected != "♥ علاقه‌مندی‌ها") {
+                        if (!isFavoritesPlaylist(selected)) {
                             IconButton(onClick = {
                                 collections.removeFromPlaylist(selected.orEmpty(), track.id)
                                 refresh++
