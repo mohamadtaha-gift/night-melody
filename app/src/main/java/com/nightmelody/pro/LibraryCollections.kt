@@ -139,7 +139,7 @@ class LibraryCollections(context: Context) {
 
     fun exportJson(): String {
         val root = JSONObject()
-        root.put("version", 2)
+        root.put("version", 3)
         root.put("favorites", JSONArray(favorites().toList()))
         val lists = JSONObject()
         val covers = JSONObject()
@@ -156,13 +156,16 @@ class LibraryCollections(context: Context) {
         root.put("album_artwork", albumCovers)
         root.put("play_counts", JSONObject(prefs.getString("play_counts", "{}") ?: "{}"))
         root.put("recent_history", JSONArray(recentlyPlayed()))
+        root.put("last_played_track", lastPlayedTrack())
+        root.put("last_played_at", prefs.getLong("last_played_at", 0L).coerceAtLeast(0L))
         return root.toString(2)
     }
 
     fun importJson(content: String): Boolean = runCatching {
         if (content.length > 2 * 1024 * 1024) return false
         val root = JSONObject(content)
-        if (root.optInt("version", -1) !in 1..2) return false
+        val backupVersion = root.optInt("version", -1)
+        if (backupVersion !in 1..3) return false
         val favoritesJson = root.optJSONArray("favorites") ?: return false
         val lists = root.optJSONObject("playlists") ?: return false
         val covers = root.optJSONObject("playlist_artwork") ?: JSONObject()
@@ -211,10 +214,17 @@ class LibraryCollections(context: Context) {
             val id = rawHistory.optLong(index, -1L)
             if (id > 0L) historyIds.add(id)
         }
+        val restoredLastPlayed = root.optLong("last_played_track", historyIds.firstOrNull() ?: -1L)
+            .takeIf { it > 0L && it in historyIds }
+            ?: historyIds.firstOrNull()
+            ?: -1L
+        val restoredLastPlayedAt = root.optLong("last_played_at", 0L).coerceAtLeast(0L)
         editor.putStringSet("favorites", favorites.take(100_000).map(Long::toString).toSet())
             .putStringSet("playlist_names", names)
             .putString("play_counts", playCounts.toString())
             .putString("recent_history", JSONArray(historyIds).toString())
+            .putLong("last_played_track", restoredLastPlayed)
+            .putLong("last_played_at", restoredLastPlayedAt)
             .apply()
         true
     }.getOrDefault(false)
