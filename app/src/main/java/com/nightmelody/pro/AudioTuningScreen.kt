@@ -253,10 +253,10 @@ private fun LiveAudioSpectrum(modifier: Modifier = Modifier) {
             PackageManager.PERMISSION_GRANTED
     }
     var levels by remember { mutableStateOf(List(32) { 0f }) }
+    var available by remember { mutableStateOf(false) }
     val permissionLauncher = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
         if (!granted) available = false
     }
-    var available by remember { mutableStateOf(false) }
 
     DisposableEffect(audioSessionId, hasPermission) {
         var visualizer: Visualizer? = null
