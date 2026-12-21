@@ -150,6 +150,7 @@ private fun NightMelodyScreen() {
     var newQueueName by remember { mutableStateOf("") }
     var savedQueueStatus by remember { mutableStateOf<String?>(null) }
     var favorites by remember { mutableStateOf(collections.favorites()) }
+    var historyRevision by remember { mutableIntStateOf(0) }
     var currentPosition by remember { mutableFloatStateOf(0f) }
     var totalDuration by remember { mutableFloatStateOf(1f) }
     var shuffleEnabled by remember { mutableStateOf(false) }
@@ -439,7 +440,7 @@ private fun NightMelodyScreen() {
         onDispose { sleepTimer.cancel() }
     }
 
-    val librarySource = remember(tracks, selectedTab, currentTrackId, collections) {
+    val librarySource = remember(tracks, selectedTab, currentTrackId, collections, historyRevision) {
         if (selectedTab == AppDestination.HISTORY) {
             val byId = tracks.associateBy { it.id }
             collections.recentlyPlayed().mapNotNull { byId[it] }
@@ -1029,6 +1030,30 @@ private fun NightMelodyScreen() {
                         contentPadding = PaddingValues(bottom = 18.dp),
                         verticalArrangement = Arrangement.spacedBy(8.dp)
                     ) {
+                        if (selectedTab == AppDestination.HISTORY) {
+                            item(key = "history_controls") {
+                                Row(
+                                    Modifier.fillMaxWidth().padding(horizontal = 4.dp, vertical = 2.dp),
+                                    verticalAlignment = Alignment.CenterVertically
+                                ) {
+                                    Text(
+                                        stringResource(R.string.history_tracks_count, filtered.size),
+                                        color = Color(0xFFB9AFC8),
+                                        fontSize = 12.sp,
+                                        modifier = Modifier.weight(1f)
+                                    )
+                                    TextButton(
+                                        onClick = {
+                                            collections.clearHistory()
+                                            historyRevision++
+                                        },
+                                        enabled = filtered.isNotEmpty()
+                                    ) {
+                                        Text(stringResource(R.string.clear_history))
+                                    }
+                                }
+                            }
+                        }
                         if (selectedTab == AppDestination.HOME) {
                             item(key = "artist_discovery_header") {
                                 Card(
