@@ -197,4 +197,12 @@
     <string name="queue_restored">Saved queue loaded and playback started.</string>
     <string name="queue_restore_failed">Could not load this saved queue.</string>
     <string name="audio_visualizer">Audio visualizer</string>
+
+    <string name="replaygain_title">ReplayGain</string>
+    <string name="replaygain_description">Adjust playback loudness using embedded ReplayGain metadata when available.</string>
+    <string name="replaygain_off">Off</string>
+    <string name="replaygain_track">Track</string>
+    <string name="replaygain_album">Album</string>
+    <string name="replaygain_preamp">Preamp</string>
+    <string name="replaygain_prevent_clipping">Prevent clipping</string>
 </resources>
