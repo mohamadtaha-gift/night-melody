@@ -48,7 +48,7 @@ class AudioEffectsController {
     fun setBandLevel(index: Int, levelMb: Int) {
         runCatching {
             val eq = equalizer ?: return
-            if (index in 0 until eq.numberOfBands) {
+            if (index in 0 until eq.numberOfBands.toInt()) {
                 val range = eq.bandLevelRange
                 eq.setBandLevel(index.toShort(), levelMb.coerceIn(range[0].toInt(), range[1].toInt()).toShort())
             }
