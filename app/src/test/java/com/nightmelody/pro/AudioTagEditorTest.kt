@@ -3,6 +3,7 @@ package com.nightmelody.pro
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import java.util.Locale
 
 class AudioTagEditorTest {
     @Test
@@ -23,4 +24,16 @@ class AudioTagEditorTest {
     fun doesNotTreatDotsInParentFoldersAsFileExtensions() {
         assertFalse(AudioTagEditor.isSupportedName("folder.mp3/track"))
     }
+    @Test
+    fun recognizesUppercaseExtensionsIndependentlyOfDeviceLocale() {
+        val originalLocale = Locale.getDefault()
+        try {
+            Locale.setDefault(Locale.forLanguageTag("tr-TR"))
+            assertTrue(AudioTagEditor.isSupportedName("recording.AIFF"))
+            assertTrue(AudioTagEditor.isSupportedName("recording.AIF"))
+        } finally {
+            Locale.setDefault(originalLocale)
+        }
+    }
+
 }
