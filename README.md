@@ -1,22 +1,33 @@
-# NIGHT MELODY PRO
+# Night Melody Pro
 
-A native Android music-player rebuild using Kotlin, Jetpack Compose and AndroidX Media3.
+Native Android music player built with Kotlin, Jetpack Compose and AndroidX Media3.
 
-## Current foundation
-- Native Compose interface with Persian/RTL-friendly labels and a dark violet / gold visual system.
-- Local music library discovery through MediaStore with runtime permission handling.
-- Media3 ExoPlayer playback hosted by MediaSessionService for system media controls and background playback integration.
-- Search across title, artist and album.
-- A persistent mini-player surface while the app is open.
+## Project baseline
 
-## Build
-Requires JDK 17, Android SDK 35 and Gradle 8.11.1.
+- Minimum Android version: Android 8.0 (API 26)
+- Target / compile SDK: 35
+- JDK: 17
+- Gradle: 8.11.1
+- Kotlin compile and JVM regression checks run in GitHub Actions.
+- APK generation is deliberately separated into a manual workflow.
 
-```bash
-gradle --no-daemon assembleDebug
-```
+## Build a test APK
 
-APK: `app/build/outputs/apk/debug/app-debug.apk`
+The manual workflow is .github/workflows/build-debug-apk.yml.
 
-## Roadmap
-Artwork extraction, persistent playlists and favorites, equalizer/audio effects, synchronized lyrics, visualizer, browser module, settings persistence, automated tests and device validation are subsequent implementation milestones. The app does not claim parity with commercial streaming catalogs; online services require their own licensing and APIs.
+1. Open the repository's Actions tab.
+2. Select Build Night Melody Debug APK.
+3. Run it only after development and final checks are complete.
+4. Download the Night-Melody-debug-APK artifact from the successful run.
+
+The artifact is a debug APK for installation and testing. It is not a production-signed release. Public distribution requires a separately configured release signing key stored securely as a GitHub Actions secret; never commit private signing keys or passwords.
+
+## Pre-delivery checks
+
+- Kotlin compilation and JVM regression tests pass.
+- APK artifact exists and its SHA-256 is recorded.
+- Install and launch on a real Android device.
+- Verify media permission behavior, background playback, media notification/controls, queue restore, audio focus, and rotation.
+- Check responsive layouts and Persian, Arabic, and English strings.
+
+A successful CI build does not prove behavior on every device. Device validation must be performed on actual hardware. Third-party music downloading must use an official, authorized API or download interface; this project must not bypass provider restrictions.
