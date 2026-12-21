@@ -15,3 +15,13 @@ internal fun visualizerFftToBars(fft: ByteArray, barCount: Int = 32): List<Float
         (hypot(real.toDouble(), imaginary.toDouble()) / 12.0).toFloat().coerceIn(0f, 1f)
     }
 }
+
+/** Selects a legal power-of-two capture size within Android Visualizer's reported range. */
+internal fun visualizerCaptureSize(range: IntArray, preferred: Int = 512): Int? {
+    if (range.size < 2 || range[0] <= 0 || range[1] < range[0]) return null
+    val minPower = Integer.highestOneBit(range[0] - 1).let { it shl 1 }
+    val maxPower = Integer.highestOneBit(range[1])
+    if (minPower <= 0 || maxPower < minPower) return null
+    val target = preferred.coerceIn(minPower, maxPower)
+    return Integer.highestOneBit(target).coerceAtLeast(minPower)
+}
