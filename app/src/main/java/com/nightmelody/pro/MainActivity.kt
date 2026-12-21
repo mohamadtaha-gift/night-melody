@@ -136,6 +136,7 @@ private fun NightMelodyScreen() {
     var showSleepTimer by remember { mutableStateOf(false) }
     var showQueueDialog by remember { mutableStateOf(false) }
     var backupStatus by remember { mutableStateOf<String?>(null) }
+    var showBackupImportConfirmation by remember { mutableStateOf(false) }
     var sleepMinutes by remember { mutableIntStateOf(30) }
     val sleepTimer = remember { SleepTimer { controller?.pause() } }
 
@@ -823,7 +824,7 @@ private fun NightMelodyScreen() {
                             artworkPickerLauncher.launch(arrayOf("image/*"))
                         },
                         onExportBackup = { backupExportLauncher.launch("night-melody-library-backup.json") },
-                        onImportBackup = { backupImportLauncher.launch(arrayOf("application/json", "text/*")) },
+                        onImportBackup = { showBackupImportConfirmation = true },
                         backupStatus = backupStatus
                     )
                 } else if (selectedTab == AppDestination.LYRICS) {
@@ -911,6 +912,24 @@ private fun NightMelodyScreen() {
                 },
                 confirmButton = { TextButton(onClick = { showQueueDialog = false }) { Text(stringResource(R.string.close)) } },
                 dismissButton = { TextButton(onClick = { controller?.clearMediaItems(); showQueueDialog = false }) { Text(stringResource(R.string.clear_queue)) } }
+            )
+        }
+        if (showBackupImportConfirmation) {
+            AlertDialog(
+                onDismissRequest = { showBackupImportConfirmation = false },
+                title = { Text(stringResource(R.string.import_backup)) },
+                text = { Text(stringResource(R.string.backup_import_confirmation)) },
+                confirmButton = {
+                    TextButton(onClick = {
+                        showBackupImportConfirmation = false
+                        backupImportLauncher.launch(arrayOf("application/json", "text/*"))
+                    }) { Text(stringResource(R.string.continue_action)) }
+                },
+                dismissButton = {
+                    TextButton(onClick = { showBackupImportConfirmation = false }) {
+                        Text(stringResource(R.string.cancel))
+                    }
+                }
             )
         }
         if (showSleepTimer) {
