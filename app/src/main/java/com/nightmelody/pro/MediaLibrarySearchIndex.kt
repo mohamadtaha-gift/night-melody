@@ -17,14 +17,14 @@ internal class MediaLibrarySearchIndex(tracks: List<MusicTrack>) {
     private val entries = tracks.map { track ->
         Entry(
             track = track,
-            title = track.title.lowercase(Locale.ROOT),
-            artist = track.artist.lowercase(Locale.ROOT),
-            album = track.album.lowercase(Locale.ROOT)
+            title = MusicTextNormalizer.normalize(track.title),
+            artist = MusicTextNormalizer.normalize(track.artist),
+            album = MusicTextNormalizer.normalize(track.album)
         )
     }
 
     fun search(query: String): List<MusicTrack> {
-        val normalized = query.trim().lowercase(Locale.ROOT)
+        val normalized = MusicTextNormalizer.normalize(query)
         if (normalized.isEmpty()) return emptyList()
         return entries.asSequence()
             .filter { entry ->
