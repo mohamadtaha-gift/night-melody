@@ -142,7 +142,7 @@
     <string name="musicdel_site">MusicDel</string>
     <string name="kashoob_site">Kashoob · Religious audio</string>
     <string name="favorite_artist_updates">New releases from your favorite artists</string>
-    <string name="favorite_artist_updates_note">Check recent releases in the official Apple music catalog. Results link to licensed store listings.</string>
+    <string name="favorite_artist_updates_note">Check the Apple catalog, then search MusicDel and Kashoob for the selected artist. Download choices remain controlled by each source.</string>
     <string name="artist_search_failed">Could not check the music catalog. Check your connection and try again.</string>
     <string name="artist_searching">Checking releases for %1$s…</string>
     <string name="artist_releases_for">Recent catalog results · %1$s</string>
