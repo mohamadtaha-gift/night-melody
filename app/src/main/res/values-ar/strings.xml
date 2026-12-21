@@ -157,4 +157,12 @@
     <string name="search_apple_catalog">كتالوج Apple</string>
     <string name="download_source_notice">يعرض كل مصدر خيارات التنزيل الخاصة به. لن ينزّل Night Melody تلقائياً من هذه المواقع قبل التحقق من وجود واجهة تنزيل موثوقة ومصرّح بها.</string>
     <string name="choose_wallpaper_photo">اختر صورة من جهازك</string>
+    <string name="library_backup_title">نسخة احتياطية للمكتبة</string>
+    <string name="library_backup_description">تصدير أو استعادة المفضلة وقوائم التشغيل ومراجع الصور وسجل الاستماع.</string>
+    <string name="export_backup">تصدير النسخة</string>
+    <string name="import_backup">استعادة النسخة</string>
+    <string name="backup_export_success">تم تصدير النسخة الاحتياطية بنجاح.</string>
+    <string name="backup_import_success">تمت استعادة النسخة الاحتياطية بنجاح.</string>
+    <string name="backup_operation_failed">تعذرت عملية النسخ الاحتياطي. تحقق من المستند المحدد.</string>
+    <string name="backup_invalid_or_failed">النسخة الاحتياطية غير صالحة أو تعذرت استعادتها.</string>
 </resources>
