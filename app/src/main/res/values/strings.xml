@@ -122,4 +122,5 @@
     <string name="play_pause">Play or pause</string>
     <string name="next_track">Next track</string>
     <string name="repeat">Repeat</string>
+    <string name="library_eyebrow">YOUR COLLECTION  /  NIGHT SESSION</string>
 </resources>
