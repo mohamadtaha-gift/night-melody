@@ -11,6 +11,7 @@ import androidx.media3.common.C
 import androidx.media3.common.MediaItem
 import androidx.media3.common.MediaMetadata
 import androidx.media3.common.Player
+import androidx.media3.common.Tracks
 import androidx.media3.common.util.UnstableApi
 import androidx.media3.exoplayer.ExoPlayer
 import androidx.media3.session.MediaLibraryService
@@ -270,6 +271,19 @@ class PlaybackService : MediaLibraryService() {
                 }
                 override fun onMetadata(metadata: androidx.media3.common.Metadata) {
                     currentReplayGainTags = ReplayGain.readTags(metadata)
+                    player?.let { applyReplayGain(it, currentReplayGainTags) }
+                }
+                override fun onTracksChanged(tracks: Tracks) {
+                    // Static file tags live on the selected track Formats; onMetadata alone
+                    // only covers metadata emitted during playback on some extractors.
+                    val formatMetadata = tracks.groups.asSequence()
+                        .filter { it.isSelected }
+                        .flatMap { group ->
+                            (0 until group.length).asSequence()
+                                .mapNotNull { index -> group.getTrackFormat(index).metadata }
+                        }
+                        .toList()
+                    currentReplayGainTags = ReplayGain.readTags(formatMetadata)
                     player?.let { applyReplayGain(it, currentReplayGainTags) }
                 }
                 override fun onTimelineChanged(timeline: androidx.media3.common.Timeline, reason: Int) = persist()
