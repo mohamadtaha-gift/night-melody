@@ -143,4 +143,11 @@
     <string name="kashoob_site">كاشوب · محتوى ديني</string>
     <string name="favorite_artist_updates">أحدث إصدارات فنانيك المفضلين</string>
     <string name="favorite_artist_updates_note">اختر فناناً للبحث عن إصداراته الحديثة في MusicDel. تُعرض النتائج عبر الإنترنت وتعتمد على الموقع.</string>
+    <string name="appearance_theme">سمة التطبيق</string>
+    <string name="appearance_theme_description">اختر لوحة الألوان الليلية. سيتم حفظ اختيارك على هذا الجهاز.</string>
+    <string name="theme_violet">بنفسجي وذهبي</string>
+    <string name="theme_ocean">محيطي</string>
+    <string name="theme_ruby">ياقوتي</string>
+    <string name="theme_blue">أزرق منتصف الليل</string>
+    <string name="theme_amber">كهرماني</string>
 </resources>
