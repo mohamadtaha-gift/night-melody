@@ -1,5 +1,11 @@
 package com.nightmelody.pro
 
+import android.Manifest
+import android.content.pm.PackageManager
+import android.media.audiofx.Visualizer
+import android.os.Handler
+import android.os.Looper
+import androidx.core.content.ContextCompat
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -230,6 +236,148 @@ private fun EqualizerCurvePreview(values: List<Float>, modifier: Modifier = Modi
                 drawCircle(Color.White.copy(alpha = 0.95f), 1.8.dp.toPx(), point)
             }
         }
+    }
+}
+
+@Composable
+private fun LiveAudioSpectrum(modifier: Modifier = Modifier) {
+    val context = LocalContext.current
+    val audioSessionId = remember {
+        context.getSharedPreferences("night_melody_playback", android.content.Context.MODE_PRIVATE)
+            .getInt("audio_session_id", 0)
+    }
+    val hasPermission = remember {
+        ContextCompat.checkSelfPermission(context, Manifest.permission.RECORD_AUDIO) ==
+            PackageManager.PERMISSION_GRANTED
+    }
+    var levels by remember { mutableStateOf(List(32) { 0f }) }
+    var available by remember { mutableStateOf(false) }
+
+    DisposableEffect(audioSessionId, hasPermission) {
+        var visualizer: Visualizer? = null
+        val mainHandler = Handler(Looper.getMainLooper())
+        if (audioSessionId > 0 && hasPermission) {
+            runCatching {
+                Visualizer(audioSessionId).also { instance ->
+                    val captureSize = visualizerCaptureSize(Visualizer.getCaptureSizeRange())
+                        ?: error("No supported visualizer capture size")
+                    instance.captureSize = captureSize
+                    instance.setDataCaptureListener(
+                        object : Visualizer.OnDataCaptureListener {
+                            override fun onWaveFormDataCapture(
+                                visualizer: Visualizer,
+                                waveform: ByteArray,
+                                samplingRate: Int
+                            ) = Unit
+
+                            override fun onFftDataCapture(
+                                visualizer: Visualizer,
+                                fft: ByteArray,
+                                samplingRate: Int
+                            ) {
+                                val next = visualizerFftToBars(fft)
+                                mainHandler.post {
+                                    levels = levels.indices.map { index ->
+                                        (levels[index] * 0.68f + next[index] * 0.32f)
+                                            .coerceIn(0f, 1f)
+                                    }
+                                }
+                            }
+                        },
+                        10_000,
+                        false,
+                        true
+                    )
+                    instance.enabled = true
+                    visualizer = instance
+                    available = true
+                }
+            }.onFailure {
+                available = false
+            }
+        } else {
+            available = false
+        }
+        onDispose {
+            mainHandler.removeCallbacksAndMessages(null)
+            runCatching { visualizer?.enabled = false }
+            runCatching { visualizer?.release() }
+            visualizer = null
+        }
+    }
+
+    Column(
+        modifier.fillMaxWidth()
+            .clip(RoundedCornerShape(20.dp))
+            .background(
+                Brush.linearGradient(
+                    listOf(
+                        MaterialTheme.colorScheme.primary.copy(alpha = 0.17f),
+                        MaterialTheme.colorScheme.surface.copy(alpha = 0.96f),
+                        MaterialTheme.colorScheme.secondary.copy(alpha = 0.12f)
+                    )
+                )
+            )
+            .border(1.dp, MaterialTheme.colorScheme.secondary.copy(alpha = 0.22f), RoundedCornerShape(20.dp))
+            .padding(horizontal = 14.dp, vertical = 12.dp),
+        verticalArrangement = Arrangement.spacedBy(8.dp)
+    ) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Text(
+                stringResource(R.string.live_spectrum_title),
+                color = MaterialTheme.colorScheme.onSurface,
+                style = MaterialTheme.typography.titleSmall
+            )
+            Spacer(Modifier.weight(1f))
+            Text(
+                if (available) stringResource(R.string.live_spectrum_active)
+                else stringResource(R.string.live_spectrum_waiting),
+                color = if (available) MaterialTheme.colorScheme.secondary
+                else MaterialTheme.colorScheme.onSurfaceVariant,
+                style = MaterialTheme.typography.labelSmall
+            )
+        }
+        Canvas(Modifier.fillMaxWidth().height(76.dp)) {
+            val gap = 3.dp.toPx()
+            val count = levels.size
+            val barWidth = ((size.width - gap * (count - 1)) / count).coerceAtLeast(1f)
+            levels.forEachIndexed { index, level ->
+                val height = (size.height * (0.08f + level * 0.88f)).coerceAtLeast(3.dp.toPx())
+                val x = index * (barWidth + gap)
+                val y = size.height - height
+                drawRoundRect(
+                    brush = Brush.verticalGradient(
+                        colors = listOf(
+                            MaterialTheme.colorScheme.secondary,
+                            MaterialTheme.colorScheme.primary,
+                            MaterialTheme.colorScheme.primary.copy(alpha = 0.30f)
+                        ),
+                        startY = y,
+                        endY = size.height
+                    ),
+                    topLeft = Offset(x, y),
+                    size = Size(barWidth, height),
+                    cornerRadius = CornerRadius(barWidth / 2f)
+                )
+                if (level > 0.12f) {
+                    drawRoundRect(
+                        color = Color.White.copy(alpha = 0.68f),
+                        topLeft = Offset(x, y),
+                        size = Size(barWidth, 2.dp.toPx()),
+                        cornerRadius = CornerRadius(2.dp.toPx())
+                    )
+                }
+            }
+        }
+        Text(
+            stringResource(
+                if (!hasPermission) R.string.live_spectrum_permission
+                else if (audioSessionId <= 0) R.string.live_spectrum_start_playback
+                else R.string.live_spectrum_note
+            ),
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            style = MaterialTheme.typography.bodySmall
+        )
     }
 }
 
