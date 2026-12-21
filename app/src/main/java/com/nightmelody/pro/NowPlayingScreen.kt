@@ -87,6 +87,7 @@ fun NowPlayingScreen(
         }
     }
     var speedMenuExpanded by remember { mutableStateOf(false) }
+    var equalizerSheetOpen by remember { mutableStateOf(false) }
     var seekPosition by remember { mutableFloatStateOf(positionMs.toFloat()) }
     var isSeeking by remember { mutableStateOf(false) }
     LaunchedEffect(positionMs, isSeeking) {
@@ -170,7 +171,10 @@ fun NowPlayingScreen(
             Text(formatTime(durationMs), color = androidx.compose.ui.graphics.Color.Gray, fontSize = 11.sp)
         }
         Spacer(Modifier.height(8.dp))
-        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+            OutlinedButton(onClick = { equalizerSheetOpen = true }, colors = ButtonDefaults.outlinedButtonColors(contentColor = androidx.compose.ui.graphics.Color(0xFFE6C47A)), border = androidx.compose.foundation.BorderStroke(1.dp, androidx.compose.ui.graphics.Color(0xFF70538E))) {
+                Text(stringResource(R.string.equalizer_profile), fontWeight = FontWeight.SemiBold)
+            }
             Box {
                 TextButton(onClick = { speedMenuExpanded = true }) {
                     Text(stringResource(R.string.playback_speed, speed.toString()), color = androidx.compose.ui.graphics.Color(0xFFE6C47A), fontWeight = FontWeight.SemiBold)
@@ -198,6 +202,11 @@ fun NowPlayingScreen(
             }
         }
         Spacer(Modifier.height(34.dp))
+        }
+    }
+    if (equalizerSheetOpen) {
+        ModalBottomSheet(onDismissRequest = { equalizerSheetOpen = false }, containerColor = androidx.compose.ui.graphics.Color(0xFF171126), contentColor = androidx.compose.ui.graphics.Color.White, dragHandle = { BottomSheetDefaults.DragHandle(color = androidx.compose.ui.graphics.Color(0xFFE6C47A)) }) {
+            AudioTuningScreen(Modifier.fillMaxWidth().padding(horizontal = 20.dp))
         }
     }
 }
