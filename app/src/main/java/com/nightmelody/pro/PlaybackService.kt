@@ -25,7 +25,12 @@ class PlaybackService : MediaSessionService() {
             setWakeMode(C.WAKE_MODE_LOCAL)
             addListener(object : Player.Listener {
                 override fun onMediaItemTransition(mediaItem: MediaItem?, reason: Int) = persist()
-                override fun onPlaybackStateChanged(playbackState: Int) = persist()
+                override fun onPlaybackStateChanged(playbackState: Int) {
+                    if (playbackState == Player.STATE_READY) {
+                        runCatching { effects.attach(audioSessionId) }
+                    }
+                    persist()
+                }
                 override fun onIsPlayingChanged(isPlaying: Boolean) = persist()
                 override fun onPositionDiscontinuity(
                     oldPosition: Player.PositionInfo,
