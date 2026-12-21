@@ -19,15 +19,20 @@ data class QueueSnapshot(
     val repeatMode: Int
 )
 
-/** Persists the playback queue and resume point locally; it never copies audio files. */
+/** Persists a bounded playback queue and resume point locally; it never copies audio files. */
 class PlayerQueueStore(context: Context) {
     private val appContext = context.applicationContext
     private val resolver = appContext.contentResolver
     private val prefs = appContext.getSharedPreferences("night_melody_queue", Context.MODE_PRIVATE)
 
     fun save(player: ExoPlayer) {
+        val window = QueueRestorePolicy.window(
+            itemCount = player.mediaItemCount,
+            currentIndex = player.currentMediaItemIndex,
+            maxItems = MAX_QUEUE_ITEMS
+        ) ?: return
         val items = JSONArray()
-        for (index in 0 until player.mediaItemCount) {
+        for (index in window.startIndex until window.endExclusive) {
             val item = player.getMediaItemAt(index)
             val metadata = item.mediaMetadata
             items.put(JSONObject().apply {
@@ -41,7 +46,9 @@ class PlayerQueueStore(context: Context) {
         }
         prefs.edit()
             .putString("items", items.toString())
-            .putInt("index", player.currentMediaItemIndex)
+            .putInt("index", window.currentIndexInWindow)
+            .putInt("window_start", window.startIndex)
+            .putInt("window_size", items.length())
             .putLong("position", player.currentPosition.coerceAtLeast(0L))
             .putBoolean("shuffle", player.shuffleModeEnabled)
             .putInt("repeat", player.repeatMode)
@@ -50,8 +57,13 @@ class PlayerQueueStore(context: Context) {
 
     /** Save the lightweight playback cursor without rebuilding the full queue JSON. */
     fun saveProgress(player: ExoPlayer) {
+        val relativeIndex = player.currentMediaItemIndex - prefs.getInt("window_start", 0)
+        val windowSize = prefs.getInt("window_size", 0)
+        // Do not corrupt the saved cursor if playback has moved outside the persisted
+        // window; the next full timeline save will recenter the window around that track.
+        if (relativeIndex !in 0 until windowSize) return
         prefs.edit()
-            .putInt("index", player.currentMediaItemIndex)
+            .putInt("index", relativeIndex)
             .putLong("position", player.currentPosition.coerceAtLeast(0L))
             .putBoolean("shuffle", player.shuffleModeEnabled)
             .putInt("repeat", player.repeatMode)
@@ -60,6 +72,7 @@ class PlayerQueueStore(context: Context) {
 
     fun load(): QueueSnapshot? = runCatching {
         val json = JSONArray(prefs.getString("items", "[]") ?: "[]")
+        if (json.length() !in 1..MAX_QUEUE_ITEMS) return null
         val entries = (0 until json.length()).mapNotNull { index ->
             val row = json.optJSONObject(index) ?: return@mapNotNull null
             val uri = row.optString("uri").takeIf(::isRestorableAudioUri)
@@ -129,5 +142,9 @@ class PlayerQueueStore(context: Context) {
         return runCatching {
             Uri.parse(value).scheme?.lowercase() in setOf("content", "file", "android.resource")
         }.getOrDefault(false)
+    }
+
+    private companion object {
+        const val MAX_QUEUE_ITEMS = 10_000
     }
 }
