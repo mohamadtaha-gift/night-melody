@@ -227,4 +227,12 @@
     <string name="follow_artist">Follow artist</string><string name="unfollow_artist">Unfollow artist</string>
     <string name="find_missing_tracks">Find missing tracks</string><string name="missing_artist_tracks_title">Missing tracks by this artist</string><string name="artist_catalog_loading">Checking the music catalog…</string><string name="artist_catalog_error">Could not check the music catalog. Try again later.</string><string name="no_missing_artist_tracks">No missing tracks were found in the available catalog.</string>
     <string name="artist_discovery_title">Automatic artist updates</string><string name="artist_discovery_description">Check followed artists daily and notify when catalog tracks are missing from your library.</string><string name="artist_discovery_channel">Artist updates</string><string name="artist_discovery_notification_title">New tracks found</string><string name="artist_discovery_notification_body">Found %1$d missing tracks from %2$d followed artists.</string>
+
+    <string name="discovered_tracks_title">Found for your followed artists</string>
+    <string name="discovered_tracks_auto_enabled">Automatic artist checks are enabled.</string>
+    <string name="discovered_tracks_auto_disabled">Enable automatic artist checks in Settings to keep this list updated.</string>
+    <string name="discovered_tracks_empty">No saved discoveries yet. Follow artists and run a catalog check to get started.</string>
+    <string name="discovered_tracks_count">%1$d catalog matches not found in your library</string>
+    <string name="discovery_refresh">Refresh</string>
+    <string name="open_music_catalog">Open music catalog</string>
 </resources>
