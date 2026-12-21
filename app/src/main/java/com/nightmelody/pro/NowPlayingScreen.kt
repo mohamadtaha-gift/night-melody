@@ -187,14 +187,14 @@ fun NowPlayingScreen(
         }
         Spacer(Modifier.height(4.dp))
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly, verticalAlignment = Alignment.CenterVertically) {
-            IconButton(onClick = onShuffle) { Icon(Icons.Default.Shuffle, "Shuffle", tint = if (shuffle) androidx.compose.ui.graphics.Color(0xFFE6C47A) else androidx.compose.ui.graphics.Color.Gray) }
-            IconButton(onClick = onPrevious) { Icon(Icons.Default.SkipPrevious, "Previous", tint = androidx.compose.ui.graphics.Color.White, modifier = Modifier.size(34.dp)) }
+            IconButton(onClick = onShuffle) { Icon(Icons.Default.Shuffle, stringResource(R.string.shuffle), tint = if (shuffle) androidx.compose.ui.graphics.Color(0xFFE6C47A) else androidx.compose.ui.graphics.Color.Gray) }
+            IconButton(onClick = onPrevious) { Icon(Icons.Default.SkipPrevious, stringResource(R.string.previous_track), tint = androidx.compose.ui.graphics.Color.White, modifier = Modifier.size(34.dp)) }
             IconButton(onClick = onPlayPause) {
-                Icon(if (isPlaying) Icons.Default.PauseCircleFilled else Icons.Default.PlayCircleFilled, "Play/Pause", tint = androidx.compose.ui.graphics.Color(0xFFE6C47A), modifier = Modifier.size(68.dp))
+                Icon(if (isPlaying) Icons.Default.PauseCircleFilled else Icons.Default.PlayCircleFilled, stringResource(R.string.play_pause), tint = androidx.compose.ui.graphics.Color(0xFFE6C47A), modifier = Modifier.size(68.dp))
             }
-            IconButton(onClick = onNext) { Icon(Icons.Default.SkipNext, "Next", tint = androidx.compose.ui.graphics.Color.White, modifier = Modifier.size(34.dp)) }
+            IconButton(onClick = onNext) { Icon(Icons.Default.SkipNext, stringResource(R.string.next_track), tint = androidx.compose.ui.graphics.Color.White, modifier = Modifier.size(34.dp)) }
             IconButton(onClick = onRepeat) {
-                Icon(if (repeatMode == Player.REPEAT_MODE_ONE) Icons.Default.RepeatOne else Icons.Default.Repeat, "Repeat", tint = if (repeatMode == 0) androidx.compose.ui.graphics.Color.Gray else androidx.compose.ui.graphics.Color(0xFFE6C47A))
+                Icon(if (repeatMode == Player.REPEAT_MODE_ONE) Icons.Default.RepeatOne else Icons.Default.Repeat, stringResource(R.string.repeat), tint = if (repeatMode == 0) androidx.compose.ui.graphics.Color.Gray else androidx.compose.ui.graphics.Color(0xFFE6C47A))
             }
         }
         Spacer(Modifier.height(34.dp))
