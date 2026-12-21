@@ -1,20 +1,26 @@
 name: NIGHT MELODY PRO - Android APK
 
 on:
-  # APK builds are manual only. Source commits must never create an APK
-  # unless the owner explicitly starts a build.
+  # Manual only: no APK is produced by source commits or compile checks.
   workflow_dispatch:
 
 permissions:
   contents: read
 
+concurrency:
+  group: night-melody-debug-apk
+  cancel-in-progress: false
+
 jobs:
   build:
-    name: Build native Android APK
+    name: Build native Android debug APK
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
 
       - name: Set up JDK 17
         uses: actions/setup-java@v4
@@ -22,23 +28,38 @@ jobs:
           distribution: temurin
           java-version: "17"
 
-      - name: Set up Android SDK
-        uses: android-actions/setup-android@v3
-        with:
-          packages: platform-tools
+      - name: Accept Android SDK licenses
+        env:
+          ANDROID_SDK_ROOT: /usr/local/lib/android/sdk
+        run: |
+          SDKMANAGER="$ANDROID_SDK_ROOT/cmdline-tools/latest/bin/sdkmanager"
+          set +o pipefail
+          yes | "$SDKMANAGER" --licenses
+          set -o pipefail
 
-      - name: Install Android platform
-        run: sdkmanager "platform-tools" "platforms;android-35" "build-tools;35.0.0"
+      - name: Install Android SDK 35
+        env:
+          ANDROID_SDK_ROOT: /usr/local/lib/android/sdk
+        run: |
+          "$ANDROID_SDK_ROOT/cmdline-tools/latest/bin/sdkmanager" "platform-tools" "platforms;android-35" "build-tools;35.0.0"
 
-      - name: Set up Gradle
+      - name: Set up Gradle 8.11.1
         uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: "8.11.1"
 
       - name: Build debug APK
-        run: gradle --no-daemon assembleDebug
+        run: gradle :app:assembleDebug --no-daemon
 
-      - name: Upload APK
+      - name: Verify APK and calculate checksum
+        shell: bash
+        run: |
+          APK="app/build/outputs/apk/debug/app-debug.apk"
+          test -s "$APK"
+          sha256sum "$APK"
+          ls -lh "$APK"
+
+      - name: Upload installable debug APK
         uses: actions/upload-artifact@v4
         with:
           name: NIGHT-MELODY-PRO-debug-apk
