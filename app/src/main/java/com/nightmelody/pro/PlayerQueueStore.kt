@@ -48,6 +48,16 @@ class PlayerQueueStore(context: Context) {
             .apply()
     }
 
+    /** Save the lightweight playback cursor without rebuilding the full queue JSON. */
+    fun saveProgress(player: ExoPlayer) {
+        prefs.edit()
+            .putInt("index", player.currentMediaItemIndex)
+            .putLong("position", player.currentPosition.coerceAtLeast(0L))
+            .putBoolean("shuffle", player.shuffleModeEnabled)
+            .putInt("repeat", player.repeatMode)
+            .apply()
+    }
+
     fun load(): QueueSnapshot? = runCatching {
         val json = JSONArray(prefs.getString("items", "[]") ?: "[]")
         val entries = (0 until json.length()).mapNotNull { index ->
