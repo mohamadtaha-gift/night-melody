@@ -20,8 +20,6 @@
     <string name="heading_folders">مجلدات الموسيقى</string>
     <string name="unknown_album">ألبوم غير معروف</string>
     <string name="unknown_folder">مجلد غير معروف</string>
-    <string name="group_track_count">%1$d مقطع</string>
-    <string name="group_collection_count">%1$d مجموعة</string>
     <string name="nav_history">استُمِع إليها مؤخراً</string>
     <string name="nav_playlists">قوائم التشغيل</string>
     <string name="nav_lyrics">كلمات الأغاني</string>
@@ -76,7 +74,6 @@
     <string name="lyrics_import_success">تم استيراد الكلمات بنجاح.</string>
     <string name="synchronized_lyrics">كلمات متزامنة</string>
     <string name="import_lrc_for_track">استورد ملف LRC لهذا المقطع</string>
-    <string name="lyric_line_count">%1$d سطر من الكلمات</string>
     <string name="import_lrc">استيراد LRC</string>
     <string name="lyrics_no_fake">لا نعرض كلمات وهمية؛ استورد ملف LRC حقيقياً.</string>
     <string name="ready_to_play">جاهز للتشغيل</string>
@@ -219,9 +216,13 @@
     <string name="wallpaper_golden_hour">الساعة الذهبية</string>
     <string name="appearance_section">المظهر</string>
     <string name="audio_section">ضبط الصوت</string>
-    <string name="playlist_track_count">%1$d مقطع</string>
     <string name="playlist_artwork">اختيار غلاف قائمة التشغيل</string>
     <string name="rename_playlist">إعادة تسمية قائمة التشغيل</string>
     <string name="choose_album_artwork">اختيار غلاف الألبوم</string>
 
+
+    <plurals name="group_track_count"><item quantity="zero">لا توجد مقاطع</item><item quantity="one">مقطع واحد</item><item quantity="two">مقطعان</item><item quantity="few">%1$d مقاطع</item><item quantity="many">%1$d مقطعًا</item><item quantity="other">%1$d مقطع</item></plurals>
+    <plurals name="group_collection_count"><item quantity="zero">لا توجد مجموعات</item><item quantity="one">مجموعة واحدة</item><item quantity="two">مجموعتان</item><item quantity="few">%1$d مجموعات</item><item quantity="many">%1$d مجموعة</item><item quantity="other">%1$d مجموعة</item></plurals>
+    <plurals name="lyric_line_count"><item quantity="zero">لا توجد أسطر كلمات</item><item quantity="one">سطر كلمات واحد</item><item quantity="two">سطران من الكلمات</item><item quantity="few">%1$d أسطر كلمات</item><item quantity="many">%1$d سطرًا من الكلمات</item><item quantity="other">%1$d سطر كلمات</item></plurals>
+    <plurals name="playlist_track_count"><item quantity="zero">لا توجد مقاطع</item><item quantity="one">مقطع واحد</item><item quantity="two">مقطعان</item><item quantity="few">%1$d مقاطع</item><item quantity="many">%1$d مقطعًا</item><item quantity="other">%1$d مقطع</item></plurals>
 </resources>
