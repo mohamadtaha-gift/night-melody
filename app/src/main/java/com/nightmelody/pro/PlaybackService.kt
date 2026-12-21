@@ -200,8 +200,8 @@ class PlaybackService : MediaLibraryService() {
         override fun onAddMediaItems(
             mediaSession: MediaSession,
             controller: MediaSession.ControllerInfo,
-            mediaItems: MutableList<MediaItem>
-        ): ListenableFuture<MutableList<MediaItem>> = submit {
+            mediaItems: List<MediaItem>
+        ): ListenableFuture<List<MediaItem>> = submit {
             val tracks = loadTracksCached()
             mediaItems.flatMap { requested ->
                 val selected = tracks.firstOrNull { it.id.toString() == requested.mediaId }
@@ -212,7 +212,7 @@ class PlaybackService : MediaLibraryService() {
                     val following = albumQueue.filter { it.id != selected.id }
                     listOf(selected.toMediaItem()) + following.map { it.toMediaItem() }
                 }
-            }.toMutableList()
+            }.toList()
         }
     }
 
