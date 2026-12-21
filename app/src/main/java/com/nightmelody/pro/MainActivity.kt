@@ -61,6 +61,8 @@ private fun NightMelodyScreen() {
     var isPlaying by remember { mutableStateOf(false) }
     var query by remember { mutableStateOf("") }
     var selectedTab by remember { mutableStateOf("آهنگ‌ها") }
+    val collections = remember { LibraryCollections(context) }
+    var favorites by remember { mutableStateOf(collections.favorites()) }
 
     val permission = if (Build.VERSION.SDK_INT >= 33) Manifest.permission.READ_MEDIA_AUDIO
         else Manifest.permission.READ_EXTERNAL_STORAGE
@@ -191,7 +193,9 @@ private fun NightMelodyScreen() {
                 )
                 Text("${tracks.size} آهنگ در دستگاه", color = Gold, fontSize = 12.sp)
                 Spacer(Modifier.height(14.dp))
-                if (tracks.isEmpty()) {
+                if (selectedTab == "مرورگر") {
+                    BrowserScreen(Modifier.weight(1f))
+                } else if (tracks.isEmpty()) {
                     Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
                         Column(horizontalAlignment = Alignment.CenterHorizontally) {
                             Icon(Icons.Default.LibraryMusic, null, tint = Violet, modifier = Modifier.size(58.dp))
@@ -219,6 +223,7 @@ private fun NightMelodyScreen() {
                                                         .setAlbumTitle(track.album).build()
                                                 ).build()
                                             player.setMediaItem(item); player.prepare(); player.play()
+                                            collections.recordPlay(track.id)
                                             currentTitle = track.title
                                         }
                                     }.padding(12.dp),
@@ -231,6 +236,17 @@ private fun NightMelodyScreen() {
                                 Column(Modifier.weight(1f)) {
                                     Text(track.title, color = Color.White, maxLines = 1, overflow = TextOverflow.Ellipsis, fontWeight = FontWeight.SemiBold)
                                     Text("${track.artist} • ${track.album}", color = Color.Gray, maxLines = 1, overflow = TextOverflow.Ellipsis, fontSize = 11.sp)
+                                }
+                                IconButton(onClick = {
+                                    val next = track.id !in favorites
+                                    collections.setFavorite(track.id, next)
+                                    favorites = collections.favorites()
+                                }) {
+                                    Icon(
+                                        if (track.id in favorites) Icons.Default.Favorite else Icons.Default.FavoriteBorder,
+                                        "علاقه‌مندی",
+                                        tint = if (track.id in favorites) Gold else Color.Gray
+                                    )
                                 }
                                 Icon(Icons.Default.PlayArrow, null, tint = Gold)
                             }
