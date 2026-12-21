@@ -40,6 +40,7 @@ import com.google.common.util.concurrent.ListenableFuture
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 
 private val Night = Color(0xFF090611)
 private val Panel = Color(0xFF171126)
@@ -62,6 +63,7 @@ class MainActivity : ComponentActivity() {
 @Composable
 private fun NightMelodyScreen() {
     val context = LocalContext.current
+    val scope = rememberCoroutineScope()
     var tracks by remember { mutableStateOf<List<MusicTrack>>(emptyList()) }
     var controller by remember { mutableStateOf<MediaController?>(null) }
     var currentTitle by remember { mutableStateOf("آمادهٔ پخش") }
@@ -88,7 +90,7 @@ private fun NightMelodyScreen() {
 
     val permissionLauncher = rememberLauncherForActivityResult(
         ActivityResultContracts.RequestPermission()
-    ) { granted -> if (granted) { /* scan is triggered by the next refresh tap */ } }
+    ) { granted -> if (granted) scope.launch { scan() } }
 
     LaunchedEffect(Unit) {
         if (ContextCompat.checkSelfPermission(context, permission) == PackageManager.PERMISSION_GRANTED) {
@@ -150,7 +152,7 @@ private fun NightMelodyScreen() {
                         }
                         IconButton(onClick = {
                             if (ContextCompat.checkSelfPermission(context, permission) == PackageManager.PERMISSION_GRANTED) {
-                                tracks = MusicRepository(context).loadTracks()
+                                scope.launch { scan() }
                             } else permissionLauncher.launch(permission)
                         }) { Icon(Icons.Default.Refresh, "Refresh", tint = Gold) }
                         IconButton(onClick = { selectedTab = "تنظیمات" }) {
@@ -297,7 +299,7 @@ private fun NightMelodyScreen() {
                             Spacer(Modifier.height(12.dp))
                             Button(onClick = {
                                 if (ContextCompat.checkSelfPermission(context, permission) == PackageManager.PERMISSION_GRANTED) {
-                                    tracks = MusicRepository(context).loadTracks()
+                                    scope.launch { scan() }
                                 } else permissionLauncher.launch(permission)
                             }) { Text("اسکن کتابخانه") }
                         }
