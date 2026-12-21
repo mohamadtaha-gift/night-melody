@@ -42,14 +42,13 @@ fun PlaylistsScreen(
     var renameTarget by remember { mutableStateOf<String?>(null) }
     var renameValue by remember { mutableStateOf("") }
     var artworkTarget by remember { mutableStateOf<String?>(null) }
-    var refreshArtwork by remember { mutableIntStateOf(0) }
     val context = androidx.compose.ui.platform.LocalContext.current
     val artworkPicker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri: Uri? ->
         val target = artworkTarget
         if (uri != null && target != null) {
             runCatching { context.contentResolver.takePersistableUriPermission(uri, android.content.Intent.FLAG_GRANT_READ_URI_PERMISSION) }
             collections.setPlaylistArtwork(target, uri)
-            refreshArtwork++
+            refresh++
         }
         artworkTarget = null
     }
