@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">NIGHT MELODY PRO</string>
+    <string name="app_tagline">The night, your signature sound</string>
+    <string name="sleep_timer">Sleep timer</string>
+    <string name="sleep_timer_description">Automatically stop playback after a selected time</string>
+    <string name="set_sleep_timer">Set timer</string>
+    <string name="language_title">App language</string>
+    <string name="language_english">English</string>
+    <string name="language_persian">فارسی</string>
+    <string name="language_arabic">العربية</string>
+</resources>
