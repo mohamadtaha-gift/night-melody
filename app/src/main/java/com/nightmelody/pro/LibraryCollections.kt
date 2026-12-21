@@ -1,0 +1,106 @@
+package com.nightmelody.pro
+
+import android.content.Context
+import org.json.JSONArray
+import org.json.JSONObject
+
+/**
+ * Lightweight local persistence for user collections. All data stays on-device.
+ * Track IDs are MediaStore IDs; missing files are filtered when a playlist is loaded.
+ */
+class LibraryCollections(context: Context) {
+    private val prefs = context.getSharedPreferences("night_melody_library", Context.MODE_PRIVATE)
+
+    fun favorites(): Set<Long> = prefs.getStringSet("favorites", emptySet())
+        .orEmpty().mapNotNull { it.toLongOrNull() }.toSet()
+
+    fun setFavorite(trackId: Long, favorite: Boolean) {
+        val next = favorites().toMutableSet()
+        if (favorite) next.add(trackId) else next.remove(trackId)
+        prefs.edit().putStringSet("favorites", next.map(Long::toString).toSet()).apply()
+    }
+
+    fun playlists(): List<String> = prefs.getStringSet("playlist_names", emptySet())
+        .orEmpty().toList().sorted()
+
+    fun createPlaylist(name: String): Boolean {
+        val clean = name.trim().take(48)
+        if (clean.isBlank() || clean in playlists()) return false
+        val names = playlists().toMutableSet().apply { add(clean) }
+        prefs.edit().putStringSet("playlist_names", names).putString("playlist_$clean", "[]").apply()
+        return true
+    }
+
+    fun deletePlaylist(name: String) {
+        val names = playlists().toMutableSet().apply { remove(name) }
+        prefs.edit().putStringSet("playlist_names", names).remove("playlist_$name").apply()
+    }
+
+    fun playlistTrackIds(name: String): List<Long> {
+        val raw = prefs.getString("playlist_$name", "[]") ?: "[]"
+        return runCatching {
+            val json = JSONArray(raw)
+            (0 until json.length()).mapNotNull { json.optLong(it).takeIf { id -> id > 0L } }
+        }.getOrDefault(emptyList())
+    }
+
+    fun addToPlaylist(name: String, trackId: Long) {
+        if (name !in playlists() || trackId <= 0L) return
+        val ids = playlistTrackIds(name).toMutableList()
+        if (trackId !in ids) ids.add(trackId)
+        prefs.edit().putString("playlist_$name", JSONArray(ids).toString()).apply()
+    }
+
+    fun removeFromPlaylist(name: String, trackId: Long) {
+        val ids = playlistTrackIds(name).filterNot { it == trackId }
+        prefs.edit().putString("playlist_$name", JSONArray(ids).toString()).apply()
+    }
+
+    fun recordPlay(trackId: Long) {
+        val plays = prefs.getString("play_counts", "{}") ?: "{}"
+        val json = runCatching { JSONObject(plays) }.getOrElse { JSONObject() }
+        json.put(trackId.toString(), json.optInt(trackId.toString(), 0) + 1)
+        prefs.edit().putString("play_counts", json.toString())
+            .putLong("last_played_track", trackId)
+            .putLong("last_played_at", System.currentTimeMillis()).apply()
+    }
+
+    fun playCount(trackId: Long): Int {
+        val json = runCatching { JSONObject(prefs.getString("play_counts", "{}") ?: "{}") }
+            .getOrElse { JSONObject() }
+        return json.optInt(trackId.toString(), 0)
+    }
+
+    fun lastPlayedTrack(): Long = prefs.getLong("last_played_track", -1L)
+
+    fun exportJson(): String {
+        val root = JSONObject()
+        root.put("version", 1)
+        root.put("favorites", JSONArray(favorites().toList()))
+        val lists = JSONObject()
+        playlists().forEach { lists.put(it, JSONArray(playlistTrackIds(it))) }
+        root.put("playlists", lists)
+        root.put("play_counts", JSONObject(prefs.getString("play_counts", "{}") ?: "{}"))
+        return root.toString(2)
+    }
+
+    fun importJson(content: String): Boolean = runCatching {
+        val root = JSONObject(content)
+        val favoritesJson = root.optJSONArray("favorites") ?: JSONArray()
+        val favorites = (0 until favoritesJson.length()).mapNotNull { favoritesJson.optLong(it).takeIf { id -> id > 0 } }
+        val lists = root.optJSONObject("playlists") ?: JSONObject()
+        val names = mutableSetOf<String>()
+        val editor = prefs.edit()
+        for (i in 0 until lists.length()) {
+            val name = lists.names()?.optString(i)?.trim().orEmpty()
+            if (name.isBlank()) continue
+            names.add(name)
+            editor.putString("playlist_$name", lists.optJSONArray(name)?.toString() ?: "[]")
+        }
+        editor.putStringSet("favorites", favorites.map(Long::toString).toSet())
+            .putStringSet("playlist_names", names)
+            .putString("play_counts", root.optJSONObject("play_counts")?.toString() ?: "{}")
+            .apply()
+        true
+    }.getOrDefault(false)
+}
