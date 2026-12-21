@@ -57,15 +57,6 @@ private val Panel = Color(0xFF171126)
 private val Violet = Color(0xFF9A67FF)
 private val Gold = Color(0xFFE6C47A)
 
-private fun sortModeStringRes(mode: String): Int = when (mode) {
-    "هنرمند" -> R.string.sort_artist
-    "آلبوم" -> R.string.sort_album
-    "محبوب‌ترین" -> R.string.sort_popular
-    "تازه‌پخش‌شده" -> R.string.sort_recent
-    "مدت‌زمان" -> R.string.sort_duration
-    else -> R.string.sort_title
-}
-
 internal fun formatTime(ms: Long): String {
     val seconds = ms.coerceAtLeast(0L) / 1000L
     return String.format(java.util.Locale.ROOT, "%d:%02d", seconds / 60L, seconds % 60L)
@@ -106,7 +97,7 @@ private fun NightMelodyScreen() {
     var playbackError by remember { mutableStateOf<String?>(null) }
     var query by remember { mutableStateOf("") }
     var favoritesOnly by remember { mutableStateOf(false) }
-    var sortMode by remember { mutableStateOf("عنوان") }
+    var sortMode by remember { mutableStateOf(LibrarySortMode.TITLE) }
     var sortMenuExpanded by remember { mutableStateOf(false) }
     var selectedTab by remember { mutableStateOf(AppDestination.TRACKS) }
     val collections = remember { LibraryCollections(context) }
@@ -288,24 +279,19 @@ private fun NightMelodyScreen() {
         }
     }
     val filtered = remember(librarySource, query, favoritesOnly, favorites, sortMode, collections) {
-        librarySource.filter { track ->
-            (track.title.contains(query, true) || track.artist.contains(query, true) || track.album.contains(query, true)) &&
-                (!favoritesOnly || track.id in favorites)
-        }.let { list ->
-            when (sortMode) {
-                "هنرمند" -> list.sortedBy { it.artist.lowercase() }
-                "آلبوم" -> list.sortedWith(compareBy<MusicTrack> { it.album.lowercase() }.thenBy { it.title.lowercase() })
-                "محبوب‌ترین" -> list.sortedByDescending { collections.playCount(it.id) }
-                "تازه‌پخش‌شده" -> {
-                    val recentOrder = collections.recentlyPlayed()
-                        .withIndex()
-                        .associate { entry -> entry.value to entry.index }
-                    list.sortedBy { recentOrder[it.id] ?: Int.MAX_VALUE }
-                }
-                "مدت‌زمان" -> list.sortedByDescending { it.durationMs }
-                else -> list.sortedBy { it.title.lowercase() }
-            }
-        }
+        val playCounts = librarySource.associate { track -> track.id to collections.playCount(track.id) }
+        val recentOrder = collections.recentlyPlayed()
+            .withIndex()
+            .associate { entry -> entry.value to entry.index }
+        filterAndSortTracks(
+            source = librarySource,
+            query = query,
+            favoritesOnly = favoritesOnly,
+            favoriteIds = favorites,
+            sortMode = sortMode,
+            playCounts = playCounts,
+            recentOrder = recentOrder
+        )
     }
 
     fun startPlayback(selectedTrack: MusicTrack, queueTracks: List<MusicTrack>) {
@@ -584,12 +570,15 @@ private fun NightMelodyScreen() {
                             TextButton(onClick = { sortMenuExpanded = true }) {
                                 Icon(Icons.Default.Sort, null, tint = Gold)
                                 Spacer(Modifier.width(4.dp))
-                                Text(stringResource(sortModeStringRes(sortMode)), color = Gold)
+                                Text(stringResource(sortMode.labelRes), color = Gold)
                                 Icon(Icons.Default.ArrowDropDown, null, tint = Gold)
                             }
                             DropdownMenu(expanded = sortMenuExpanded, onDismissRequest = { sortMenuExpanded = false }) {
-                                listOf("عنوان", "هنرمند", "آلبوم", "محبوب‌ترین", "تازه‌پخش‌شده", "مدت‌زمان").forEach { mode ->
-                                    DropdownMenuItem(text = { Text(stringResource(sortModeStringRes(mode))) }, onClick = { sortMode = mode; sortMenuExpanded = false })
+                                LibrarySortMode.entries.forEach { mode ->
+                                    DropdownMenuItem(
+                                        text = { Text(stringResource(mode.labelRes)) },
+                                        onClick = { sortMode = mode; sortMenuExpanded = false }
+                                    )
                                 }
                             }
                         }
