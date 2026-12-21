@@ -30,6 +30,8 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
+private const val FAVORITES_PLAYLIST_KEY = "__night_melody_favorites__"
+
 @Composable
 fun PlaylistsScreen(
     tracks: List<MusicTrack>,
@@ -65,7 +67,7 @@ fun PlaylistsScreen(
     val visibleTracks = remember(tracks, selected, favoriteIds, refresh) {
         when (selected) {
             null -> emptyList()
-            "♥ علاقه‌مندی‌ها" -> tracks.filter { it.id in favoriteIds }
+            FAVORITES_PLAYLIST_KEY -> tracks.filter { it.id in favoriteIds }
             else -> tracks.filter { it.id in collections.playlistTrackIds(selected.orEmpty()) }
         }
     }
@@ -80,7 +82,7 @@ fun PlaylistsScreen(
                 item {
                     Row(
                         Modifier.fillMaxWidth().background(Color(0xFF24172F), RoundedCornerShape(14.dp))
-                            .clickable { selected = "♥ علاقه‌مندی‌ها" }.padding(16.dp),
+                            .clickable { selected = FAVORITES_PLAYLIST_KEY }.padding(16.dp),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         Icon(Icons.Default.Favorite, null, tint = Color(0xFFE6C47A))
@@ -118,11 +120,11 @@ fun PlaylistsScreen(
         } else {
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                 IconButton(onClick = { selected = null }) { Icon(Icons.Default.ArrowBack, stringResource(R.string.back), tint = Color.White) }
-                if (selected != "♥ علاقه‌مندی‌ها") {
+                if (selected != FAVORITES_PLAYLIST_KEY) {
                     TrackArtwork(collections.playlistArtwork(selected.orEmpty()), Modifier.size(44.dp), RoundedCornerShape(10.dp))
                     Spacer(Modifier.width(9.dp))
                 }
-                Text(selected.orEmpty(), color = Color.White, fontSize = 19.sp, modifier = Modifier.weight(1f), maxLines = 1)
+                Text(if (selected == FAVORITES_PLAYLIST_KEY) stringResource(R.string.favorites) else selected.orEmpty(), color = Color.White, fontSize = 19.sp, modifier = Modifier.weight(1f), maxLines = 1)
                 if (selected != "♥ علاقه‌مندی‌ها") {
                     IconButton(onClick = { showAddTracks = true }) { Icon(Icons.Default.Add, stringResource(R.string.add_track), tint = Color(0xFFE6C47A)) }
                 }
