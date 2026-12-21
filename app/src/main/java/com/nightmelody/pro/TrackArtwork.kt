@@ -18,6 +18,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
@@ -37,7 +39,7 @@ private object AlbumArtworkCache {
 }
 
 @Composable
-fun TrackArtwork(uri: Uri?, modifier: Modifier = Modifier) {
+fun TrackArtwork(uri: Uri?, modifier: Modifier = Modifier, shape: Shape = RoundedCornerShape(14.dp)) {
     val context = LocalContext.current
     val key = uri?.toString()
     val bitmap = produceState<Bitmap?>(initialValue = key?.let(AlbumArtworkCache::get), key1 = key) {
@@ -72,7 +74,7 @@ fun TrackArtwork(uri: Uri?, modifier: Modifier = Modifier) {
 
     Box(
         modifier = modifier
-            .clip(RoundedCornerShape(14.dp))
+            .clip(shape)
             .background(Brush.linearGradient(listOf(Color(0xFF9A67FF), Color(0xFFE6C47A)))),
         contentAlignment = Alignment.Center
     ) {
