@@ -91,7 +91,7 @@ class PlaybackService : MediaLibraryService() {
                 parentId == TRACKS_ID -> tracks.map { it.toMediaItem() }
                 parentId == ALBUMS_ID -> tracks
                     .distinctBy { it.album to it.artist }
-                    .sortedWith(compareBy<MusicTrack>(String.CASE_INSENSITIVE_ORDER) { it.album }.thenBy(String.CASE_INSENSITIVE_ORDER) { it.artist })
+                    .sortedWith(compareBy<MusicTrack, String>(String.CASE_INSENSITIVE_ORDER) { it.album }.thenBy(String.CASE_INSENSITIVE_ORDER) { it.artist })
                     .map { browsableItem(albumId(it.album, it.artist), it.album, it.artist) }
                 parentId == ARTISTS_ID -> tracks.map { it.artist }.distinct()
                     .sortedWith(String.CASE_INSENSITIVE_ORDER)
@@ -154,7 +154,7 @@ class PlaybackService : MediaLibraryService() {
                 else -> loadTracksCached().firstOrNull { it.id.toString() == mediaId }?.toMediaItem()
             }
             if (item == null) LibraryResult.ofError(LibraryResult.RESULT_ERROR_BAD_VALUE)
-            else LibraryResult.ofItem(item, params)
+            else LibraryResult.ofItem(item)
         }
 
         override fun onSearch(
