@@ -239,4 +239,6 @@
     <string name="discovered_tracks_count">%1$d آهنگ در کاتالوگ پیدا شد که در کتابخانه نیست</string>
     <string name="discovery_refresh">تازه‌سازی</string>
     <string name="open_music_catalog">باز کردن کاتالوگ موسیقی</string>
+    <string name="sort_most_tracks">بیشترین آهنگ</string>
+    <string name="sort_alphabetical">ترتیب الفبایی</string>
 </resources>
