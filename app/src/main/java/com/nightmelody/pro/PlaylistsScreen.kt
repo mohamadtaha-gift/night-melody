@@ -95,7 +95,7 @@ fun PlaylistsScreen(
                         Spacer(Modifier.width(12.dp))
                         Column(Modifier.weight(1f)) {
                             Text(playlist, color = Color.White, maxLines = 1)
-                            Text(stringResource(R.string.playlist_track_count, collections.playlistTrackIds(playlist).size), color = Color.Gray, fontSize = 11.sp)
+                            Text(androidx.compose.ui.res.pluralStringResource(R.plurals.playlist_track_count, collections.playlistTrackIds(playlist).size, collections.playlistTrackIds(playlist).size), color = Color.Gray, fontSize = 11.sp)
                         }
                         IconButton(onClick = { artworkTarget = playlist; artworkPicker.launch(arrayOf("image/*")) }) {
                             Icon(Icons.Default.Image, stringResource(R.string.playlist_artwork), tint = Color(0xFFE6C47A))
