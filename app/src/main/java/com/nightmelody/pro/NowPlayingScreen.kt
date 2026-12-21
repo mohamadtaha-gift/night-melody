@@ -22,6 +22,7 @@ import androidx.compose.material.icons.filled.Shuffle
 import androidx.compose.material.icons.filled.SkipNext
 import androidx.compose.material.icons.filled.SkipPrevious
 import androidx.compose.material3.*
+import androidx.media3.common.Player
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -138,7 +139,7 @@ fun NowPlayingScreen(
             }
             IconButton(onClick = onNext) { Icon(Icons.Default.SkipNext, "Next", tint = androidx.compose.ui.graphics.Color.White, modifier = Modifier.size(34.dp)) }
             IconButton(onClick = onRepeat) {
-                Icon(if (repeatMode == 2) Icons.Default.RepeatOne else Icons.Default.Repeat, "Repeat", tint = if (repeatMode == 0) androidx.compose.ui.graphics.Color.Gray else androidx.compose.ui.graphics.Color(0xFFE6C47A))
+                Icon(if (repeatMode == Player.REPEAT_MODE_ONE) Icons.Default.RepeatOne else Icons.Default.Repeat, "Repeat", tint = if (repeatMode == 0) androidx.compose.ui.graphics.Color.Gray else androidx.compose.ui.graphics.Color(0xFFE6C47A))
             }
         }
         Spacer(Modifier.height(34.dp))
