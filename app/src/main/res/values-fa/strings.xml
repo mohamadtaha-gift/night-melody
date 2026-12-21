@@ -241,4 +241,10 @@
     <string name="open_music_catalog">باز کردن کاتالوگ موسیقی</string>
     <string name="sort_most_tracks">بیشترین آهنگ</string>
     <string name="sort_alphabetical">ترتیب الفبایی</string>
+    <string name="live_spectrum_title">طیف‌نمای زنده</string>
+    <string name="live_spectrum_active">فعال</string>
+    <string name="live_spectrum_waiting">در انتظار</string>
+    <string name="live_spectrum_permission">برای نمایش طیف زنده، مجوز میکروفون را فعال کنید.</string>
+    <string name="live_spectrum_start_playback">برای فعال شدن طیف زنده، پخش موسیقی را شروع کنید.</string>
+    <string name="live_spectrum_note">طیف صدا به‌صورت زنده از خروجی صوتی دنبال می‌شود.</string>
 </resources>
