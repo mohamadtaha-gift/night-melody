@@ -17,6 +17,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
+import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -44,7 +45,9 @@ internal fun ResponsiveSettingsScreen(
     onPickWallpaperPhoto: () -> Unit = {},
     onExportBackup: () -> Unit = {},
     onImportBackup: () -> Unit = {},
-    backupStatus: String? = null
+    backupStatus: String? = null,
+    artistDiscoveryEnabled: Boolean = false,
+    onArtistDiscoveryEnabledChange: (Boolean) -> Unit = {}
 ) {
     var page by remember { mutableStateOf(SettingsPage.DIRECTORY) }
     BackHandler(enabled = page != SettingsPage.DIRECTORY) { page = SettingsPage.DIRECTORY }
@@ -63,6 +66,17 @@ internal fun ResponsiveSettingsScreen(
         ) {
             when (page) {
                 SettingsPage.DIRECTORY -> {
+                    SettingsPanel {
+                        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                                Text(stringResource(R.string.artist_discovery_title), color = MaterialTheme.colorScheme.onSurface,
+                                    style = MaterialTheme.typography.titleMedium)
+                                Text(stringResource(R.string.artist_discovery_description), color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    style = MaterialTheme.typography.bodySmall)
+                            }
+                            Switch(checked = artistDiscoveryEnabled, onCheckedChange = onArtistDiscoveryEnabledChange)
+                        }
+                    }
                     SettingsCategoryRow(
                         stringResource(R.string.sleep_timer),
                         stringResource(R.string.sleep_timer_description)
