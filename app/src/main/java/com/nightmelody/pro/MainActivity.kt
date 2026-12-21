@@ -197,12 +197,20 @@ private fun NightMelodyScreen() {
 
     DisposableEffect(controller) {
         val activeController = controller
-        if (activeController != null && activeController.isCommandAvailable(Player.COMMAND_SET_SPEED_AND_PITCH)) {
-            val savedSpeed = context.getSharedPreferences("night_melody_playback", MODE_PRIVATE)
-                .getFloat("speed", 1f).coerceIn(0.5f, 2f)
-            activeController.setPlaybackSpeed(savedSpeed)
+        val savedSpeed = context.getSharedPreferences("night_melody_playback", MODE_PRIVATE)
+            .getFloat("speed", 1f).coerceIn(0.5f, 2f)
+        fun applySavedSpeedIfAvailable() {
+            val player = activeController ?: return
+            if (player.isCommandAvailable(Player.COMMAND_SET_SPEED_AND_PITCH) &&
+                player.playbackParameters.speed != savedSpeed
+            ) {
+                player.setPlaybackSpeed(savedSpeed)
+            }
         }
         val listener = object : Player.Listener {
+            override fun onAvailableCommandsChanged(availableCommands: Player.Commands) {
+                applySavedSpeedIfAvailable()
+            }
             override fun onIsPlayingChanged(playing: Boolean) { isPlaying = playing }
             override fun onPlaybackParametersChanged(playbackParameters: androidx.media3.common.PlaybackParameters) {
                 playbackSpeed = playbackParameters.speed
@@ -227,8 +235,13 @@ private fun NightMelodyScreen() {
                 currentArtwork = mediaMetadata.artworkUri
             }
         }
-        controller?.addListener(listener)
-        onDispose { controller?.removeListener(listener) }
+        activeController?.addListener(listener)
+        applySavedSpeedIfAvailable()
+        onDispose { activeController?.removeListener(listener) }
+    }
+
+    DisposableEffect(sleepTimer) {
+        onDispose { sleepTimer.cancel() }
     }
 
     val librarySource = if (selectedTab == "تاریخچه") {
