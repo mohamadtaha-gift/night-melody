@@ -40,6 +40,7 @@ internal fun TrackRow(
     isFavorite: Boolean,
     onClick: () -> Unit,
     onFavoriteClick: () -> Unit,
+    onEditTagsClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     val colors = MaterialTheme.colorScheme
@@ -79,6 +80,9 @@ internal fun TrackRow(
                 overflow = TextOverflow.Ellipsis,
                 fontSize = 11.sp
             )
+        }
+        IconButton(onClick = onEditTagsClick) {
+            Icon(Icons.Default.Edit, contentDescription = stringResource(R.string.edit_audio_tags), tint = colors.onSurfaceVariant)
         }
         IconButton(onClick = onFavoriteClick) {
             Icon(
