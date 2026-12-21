@@ -311,7 +311,9 @@ private fun NightMelodyScreen() {
                 currentTitle = mediaMetadata.title?.toString() ?: context.getString(R.string.queue_now_playing)
                 currentArtist = mediaMetadata.artist?.toString() ?: context.getString(R.string.unknown_artist)
                 currentArtwork = context.getSharedPreferences("night_melody_artwork", android.content.Context.MODE_PRIVATE)
-                    .getString("track_${activeController?.currentMediaItem?.mediaId?.toLongOrNull() ?: -1L}", null)?.let(Uri::parse) ?: mediaMetadata.artworkUri
+                    .getString("track_${activeController?.currentMediaItem?.mediaId?.toLongOrNull() ?: -1L}", null)?.let(Uri::parse)
+                    ?: collections.albumArtwork(mediaMetadata.albumTitle?.toString().orEmpty(), mediaMetadata.artist?.toString().orEmpty())
+                    ?: mediaMetadata.artworkUri
             }
         }
         activeController?.let { connected ->
@@ -323,7 +325,9 @@ private fun NightMelodyScreen() {
                 currentTitle = metadata.title?.toString() ?: context.getString(R.string.queue_now_playing)
                 currentArtist = metadata.artist?.toString() ?: context.getString(R.string.unknown_artist)
                 currentArtwork = context.getSharedPreferences("night_melody_artwork", android.content.Context.MODE_PRIVATE)
-                    .getString("track_${currentTrackId}", null)?.let(Uri::parse) ?: metadata.artworkUri
+                    .getString("track_${currentTrackId}", null)?.let(Uri::parse)
+                        ?: collections.albumArtwork(metadata.albumTitle?.toString().orEmpty(), metadata.artist?.toString().orEmpty())
+                        ?: metadata.artworkUri
             }
         }
         activeController?.addListener(listener)
@@ -379,7 +383,9 @@ private fun NightMelodyScreen() {
             currentTitle = selectedTrack.title
             currentArtist = selectedTrack.artist
             currentArtwork = context.getSharedPreferences("night_melody_artwork", android.content.Context.MODE_PRIVATE)
-                .getString("track_${selectedTrack.id}", null)?.let(Uri::parse) ?: selectedTrack.albumArtUri
+                .getString("track_${selectedTrack.id}", null)?.let(Uri::parse)
+                ?: collections.albumArtwork(selectedTrack.album, selectedTrack.artist)
+                ?: selectedTrack.albumArtUri
             showNowPlaying = true
         } catch (failure: RuntimeException) {
             Log.e("NightMelodyPlayback", "Could not start selected track id=${selectedTrack.id}", failure)
