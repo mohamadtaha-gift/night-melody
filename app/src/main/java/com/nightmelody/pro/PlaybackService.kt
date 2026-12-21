@@ -7,6 +7,8 @@ import androidx.media3.common.Player
 import androidx.media3.exoplayer.ExoPlayer
 import androidx.media3.session.MediaSession
 import androidx.media3.session.MediaSessionService
+import android.util.Log
+import androidx.media3.common.PlaybackException
 import android.os.Handler
 import android.os.Looper
 
@@ -40,6 +42,9 @@ class PlaybackService : MediaSessionService() {
             setHandleAudioBecomingNoisy(true)
             setWakeMode(C.WAKE_MODE_LOCAL)
             addListener(object : Player.Listener {
+                override fun onPlayerError(error: PlaybackException) {
+                    Log.e("NightMelodyPlayback", "PlaybackService player error code=${error.errorCode}", error)
+                }
                 override fun onMediaItemTransition(mediaItem: MediaItem?, reason: Int) = saveProgress()
                 override fun onTimelineChanged(timeline: androidx.media3.common.Timeline, reason: Int) = persist()
                 override fun onShuffleModeEnabledChanged(shuffleModeEnabled: Boolean) = saveProgress()
