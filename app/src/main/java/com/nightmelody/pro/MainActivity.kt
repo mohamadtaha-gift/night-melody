@@ -13,6 +13,8 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -232,6 +234,36 @@ private fun NightMelodyScreen() {
                             )
                         )
                     }
+                    Spacer(Modifier.height(12.dp))
+                    Row(
+                        Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
+                        horizontalArrangement = Arrangement.spacedBy(7.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        listOf("خانه", "آهنگ‌ها", "تاریخچه", "پلی‌لیست", "متن", "مرورگر", "تنظیمات").forEach { tab ->
+                            val selected = selectedTab == tab
+                            TextButton(
+                                onClick = { selectedTab = tab; showNowPlaying = false },
+                                modifier = Modifier
+                                    .background(
+                                        if (selected) Color(0xFF3A2A50) else Color.White.copy(alpha = 0.035f),
+                                        RoundedCornerShape(13.dp)
+                                    )
+                                    .border(
+                                        1.dp,
+                                        if (selected) Gold.copy(alpha = 0.55f) else Color(0xFF49375F),
+                                        RoundedCornerShape(13.dp)
+                                    )
+                            ) {
+                                Text(
+                                    tab,
+                                    color = if (selected) Gold else Color(0xFFC5B9D4),
+                                    fontSize = 11.sp,
+                                    fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium
+                                )
+                            }
+                        }
+                    }
                 }
             },
             bottomBar = {
@@ -286,15 +318,6 @@ private fun NightMelodyScreen() {
                         }
                     }
                     Spacer(Modifier.height(8.dp))
-                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceAround) {
-                        listOf("خانه", "آهنگ‌ها", "تاریخچه", "پلی‌لیست", "متن", "مرورگر", "تنظیمات").forEach { tab ->
-                            Text(
-                                tab, color = if (selectedTab == tab) Gold else Color.LightGray,
-                                fontSize = 11.sp, fontWeight = if (selectedTab == tab) FontWeight.Bold else FontWeight.Normal,
-                                modifier = Modifier.clickable { selectedTab = tab }.padding(5.dp)
-                            )
-                        }
-                    }
                 }
             }
         ) { padding ->
