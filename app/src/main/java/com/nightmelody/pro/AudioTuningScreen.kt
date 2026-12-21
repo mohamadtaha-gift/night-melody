@@ -337,6 +337,8 @@ private fun LiveAudioSpectrum(modifier: Modifier = Modifier) {
                 style = MaterialTheme.typography.labelSmall
             )
         }
+        val spectrumPrimary = MaterialTheme.colorScheme.primary
+        val spectrumAccent = MaterialTheme.colorScheme.secondary
         Canvas(Modifier.fillMaxWidth().height(76.dp)) {
             val gap = 3.dp.toPx()
             val count = levels.size
@@ -348,9 +350,9 @@ private fun LiveAudioSpectrum(modifier: Modifier = Modifier) {
                 drawRoundRect(
                     brush = Brush.verticalGradient(
                         colors = listOf(
-                            MaterialTheme.colorScheme.secondary,
-                            MaterialTheme.colorScheme.primary,
-                            MaterialTheme.colorScheme.primary.copy(alpha = 0.30f)
+                            spectrumAccent,
+                            spectrumPrimary,
+                            spectrumPrimary.copy(alpha = 0.30f)
                         ),
                         startY = y,
                         endY = size.height
@@ -520,6 +522,7 @@ fun AudioTuningScreen(modifier: Modifier = Modifier) {
                 })
             }
             Spacer(Modifier.height(8.dp))
+            LiveAudioSpectrum(Modifier.padding(bottom = 4.dp))
             EqualizerCurvePreview(bands.toList())
             Spacer(Modifier.height(8.dp))
             Row(
