@@ -647,29 +647,19 @@ private fun NightMelodyScreen() {
                         }
                     )
                 } else if (selectedTab == AppDestination.SETTINGS) {
-                    Column(Modifier.fillMaxSize()) {
-                        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                            Column(Modifier.weight(1f)) {
-                                Text(stringResource(R.string.sleep_timer), color = Color.White, fontWeight = FontWeight.Bold)
-                                Text(stringResource(R.string.sleep_timer_description), color = Color.Gray, fontSize = 11.sp)
-                            }
-                            Button(onClick = { showSleepTimer = true }) { Text(stringResource(R.string.set_sleep_timer)) }
-                        }
-                        Spacer(Modifier.height(12.dp))
-                        LanguageSelector()
-                        Spacer(Modifier.height(16.dp))
-                        PaletteSelector(selectedId = selectedThemeId) { themeId ->
+                    ResponsiveSettingsScreen(
+                        selectedThemeId = selectedThemeId,
+                        onThemeSelected = { themeId ->
                             selectedThemeId = themeId
                             themePreferences.edit().putString("theme_id", themeId).apply()
-                        }
-                        Spacer(Modifier.height(16.dp))
-                        WallpaperSelector(selectedId = selectedWallpaperId) { wallpaperId ->
+                        },
+                        selectedWallpaperId = selectedWallpaperId,
+                        onWallpaperSelected = { wallpaperId ->
                             selectedWallpaperId = wallpaperId
                             themePreferences.edit().putString("wallpaper_id", wallpaperId).apply()
-                        }
-                        Spacer(Modifier.height(16.dp))
-                        AudioTuningScreen(Modifier.weight(1f))
-                    }
+                        },
+                        onSetSleepTimer = { showSleepTimer = true }
+                    )
                 } else if (selectedTab == AppDestination.LYRICS) {
                     LyricsScreen(trackId = currentTrackId, positionMs = currentPosition.toLong(), modifier = Modifier.weight(1f))
                 } else if (selectedTab == AppDestination.BROWSER) {
