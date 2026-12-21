@@ -1,20 +1,30 @@
 package com.nightmelody.pro
 
-import android.net.Uri
 import androidx.media3.common.AudioAttributes
 import androidx.media3.common.C
 import androidx.media3.common.MediaItem
-import androidx.media3.common.MediaMetadata
 import androidx.media3.common.Player
 import androidx.media3.exoplayer.ExoPlayer
 import androidx.media3.session.MediaSession
 import androidx.media3.session.MediaSessionService
+import android.os.Handler
+import android.os.Looper
 
 class PlaybackService : MediaSessionService() {
     private var mediaSession: MediaSession? = null
     private var player: ExoPlayer? = null
     private lateinit var queueStore: PlayerQueueStore
     private val effects = AudioEffectsController()
+    private val progressSaveHandler = Handler(Looper.getMainLooper())
+    private val progressSaveTask = object : Runnable {
+        override fun run() {
+            val exo = player ?: return
+            if (exo.isPlaying) {
+                persist()
+                progressSaveHandler.postDelayed(this, 5_000L)
+            }
+        }
+    }
     private lateinit var audioPrefs: android.content.SharedPreferences
     private val audioSettingsListener = android.content.SharedPreferences.OnSharedPreferenceChangeListener { _, _ ->
         runCatching { effects.applySavedSettings(this) }
@@ -39,7 +49,11 @@ class PlaybackService : MediaSessionService() {
                     }
                     persist()
                 }
-                override fun onIsPlayingChanged(isPlaying: Boolean) = persist()
+                override fun onIsPlayingChanged(isPlaying: Boolean) {
+                    persist()
+                    progressSaveHandler.removeCallbacks(progressSaveTask)
+                    if (isPlaying) progressSaveHandler.postDelayed(progressSaveTask, 5_000L)
+                }
                 override fun onPositionDiscontinuity(
                     oldPosition: Player.PositionInfo,
                     newPosition: Player.PositionInfo,
@@ -76,6 +90,7 @@ class PlaybackService : MediaSessionService() {
     }
 
     override fun onDestroy() {
+        progressSaveHandler.removeCallbacks(progressSaveTask)
         persist()
         audioPrefs.unregisterOnSharedPreferenceChangeListener(audioSettingsListener)
         effects.release()
