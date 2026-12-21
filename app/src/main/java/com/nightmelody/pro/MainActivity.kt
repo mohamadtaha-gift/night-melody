@@ -473,10 +473,7 @@ private fun NightMelodyScreen() {
                 if (!showNowPlaying) {
                 Column(Modifier.background(Panel).padding(horizontal = 14.dp, vertical = 10.dp)) {
                     Row(Modifier.fillMaxWidth().clickable { showNowPlaying = true }, verticalAlignment = Alignment.CenterVertically) {
-                        Box(
-                            Modifier.size(44.dp).background(Brush.linearGradient(listOf(Violet, Gold)), CircleShape),
-                            contentAlignment = Alignment.Center
-                        ) { Icon(Icons.Default.Album, null, tint = Night, modifier = Modifier.size(28.dp)) }
+                        TrackArtwork(currentArtwork, Modifier.size(44.dp), CircleShape)
                         Spacer(Modifier.width(12.dp))
                         Column(Modifier.weight(1f)) {
                             Text(currentTitle, color = Color.White, maxLines = 1, overflow = TextOverflow.Ellipsis, fontWeight = FontWeight.SemiBold)
@@ -674,9 +671,7 @@ private fun NightMelodyScreen() {
                                     .clickable { startPlayback(track, filtered) }.padding(12.dp),
                                 verticalAlignment = Alignment.CenterVertically
                             ) {
-                                Box(Modifier.size(48.dp).background(Brush.linearGradient(listOf(Color(0xFF39245C), Color(0xFF171126))), RoundedCornerShape(12.dp)), contentAlignment = Alignment.Center) {
-                                    Icon(Icons.Default.MusicNote, null, tint = Gold, modifier = Modifier.size(26.dp))
-                                }
+                                TrackArtwork(track.albumArtUri, Modifier.size(48.dp))
                                 Spacer(Modifier.width(12.dp))
                                 Column(Modifier.weight(1f)) {
                                     Text(track.title, color = Color.White, maxLines = 1, overflow = TextOverflow.Ellipsis, fontWeight = FontWeight.SemiBold)
@@ -719,7 +714,7 @@ private fun NightMelodyScreen() {
                                     }
                                     IconButton(onClick = { if (index > 0) player.moveMediaItem(index, index - 1) }, enabled = index > 0) { Icon(Icons.Default.KeyboardArrowUp, stringResource(R.string.move_up)) }
                                     IconButton(onClick = { if (index < player.mediaItemCount - 1) player.moveMediaItem(index, index + 1) }, enabled = index < player.mediaItemCount - 1) { Icon(Icons.Default.KeyboardArrowDown, stringResource(R.string.move_down)) }
-                                    IconButton(onClick = { player.removeMediaItem(index) }) { Icon(Icons.Default.Close, "حذف", tint = MaterialTheme.colorScheme.error) }
+                                    IconButton(onClick = { player.removeMediaItem(index) }) { Icon(Icons.Default.Close, stringResource(R.string.delete), tint = MaterialTheme.colorScheme.error) }
                                 }
                             }
                         }
