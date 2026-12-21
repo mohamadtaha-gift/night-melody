@@ -17,8 +17,19 @@ class VisualizerSpectrumTest {
         fft[4] = 120 // real component of bin 2
         fft[5] = 0
         val bars = visualizerFftToBars(fft)
-        assertTrue(bars[5] > 0.8f)
+        assertTrue(bars[8] > 0.8f)
         assertTrue(bars.all { it in 0f..1f })
+    }
+
+    @Test
+    fun logarithmicBandsCoverLowAndHighFrequencies() {
+        val fft = ByteArray(512)
+        fft[2 * 2] = 100 // bin 2, about 172 Hz at 44.1 kHz
+        fft[100 * 2] = 110 // bin 100, about 8.6 kHz at 44.1 kHz
+        val bars = visualizerFftToBars(fft)
+        assertTrue(bars[8] > 0.8f)
+        assertTrue(bars[29] > 0.8f)
+        assertTrue(bars.take(5).all { it == 0f })
     }
 
     @Test
