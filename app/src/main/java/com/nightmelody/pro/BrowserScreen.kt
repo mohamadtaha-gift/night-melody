@@ -21,6 +21,7 @@ import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
@@ -33,7 +34,7 @@ import org.json.JSONObject
 fun BrowserScreen(modifier: Modifier = Modifier) {
     val context = LocalContext.current
     var address by remember { mutableStateOf("https://www.google.com") }
-    var pageTitle by remember { mutableStateOf("مرورگر") }
+    var pageTitle by remember { mutableStateOf(stringResource(R.string.browser_title)) }
     var webView by remember { mutableStateOf<WebView?>(null) }
     var bookmarksMenu by remember { mutableStateOf(false) }
     val bookmarks = remember {
@@ -69,9 +70,9 @@ fun BrowserScreen(modifier: Modifier = Modifier) {
             OutlinedTextField(
                 value = address, onValueChange = { address = it },
                 modifier = Modifier.weight(1f), singleLine = true,
-                shape = RoundedCornerShape(16.dp), label = { Text("آدرس یا جست‌وجو") }
+                shape = RoundedCornerShape(16.dp), label = { Text(stringResource(R.string.address_or_search)) }
             )
-            IconButton(onClick = { openAddress(address) }) { Icon(Icons.Default.Search, "جست‌وجو یا بازکردن آدرس") }
+            IconButton(onClick = { openAddress(address) }) { Icon(Icons.Default.Search, stringResource(R.string.search_or_open)) }
         }
         Row(Modifier.fillMaxWidth().padding(horizontal = 8.dp), horizontalArrangement = Arrangement.SpaceBetween) {
             Text(pageTitle, modifier = Modifier.weight(1f).padding(start = 8.dp, top = 10.dp), maxLines = 1, style = MaterialTheme.typography.labelMedium)
@@ -82,20 +83,20 @@ fun BrowserScreen(modifier: Modifier = Modifier) {
                     saveBookmarks()
                 }
             }, enabled = (address.startsWith("https://") || address.startsWith("http://")) && bookmarks.none { it.first == address }) {
-                Icon(Icons.Default.Bookmark, "افزودن نشانک")
+                Icon(Icons.Default.Bookmark, stringResource(R.string.add_bookmark))
             }
             Box {
-                IconButton(onClick = { bookmarksMenu = true }) { Icon(Icons.Default.BookmarkBorder, "نشانک‌ها") }
+                IconButton(onClick = { bookmarksMenu = true }) { Icon(Icons.Default.BookmarkBorder, stringResource(R.string.bookmarks)) }
                 DropdownMenu(expanded = bookmarksMenu, onDismissRequest = { bookmarksMenu = false }) {
                     if (bookmarks.isEmpty()) {
-                        DropdownMenuItem(text = { Text("هنوز نشانکی ذخیره نشده") }, onClick = { bookmarksMenu = false })
+                        DropdownMenuItem(text = { Text(stringResource(R.string.no_bookmarks)) }, onClick = { bookmarksMenu = false })
                     } else bookmarks.forEach { (url, title) ->
                         DropdownMenuItem(text = { Text(title, maxLines = 1) }, onClick = {
                             address = url
                             webView?.loadUrl(url)
                             bookmarksMenu = false
                         }, trailingIcon = {
-                            TextButton(onClick = { bookmarks.remove(url to title); saveBookmarks() }) { Text("حذف") }
+                            TextButton(onClick = { bookmarks.remove(url to title); saveBookmarks() }) { Text(stringResource(R.string.delete)) }
                         })
                     }
                 }
