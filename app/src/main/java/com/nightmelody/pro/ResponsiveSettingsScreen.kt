@@ -30,6 +30,9 @@ internal fun ResponsiveSettingsScreen(
     onWallpaperSelected: (String) -> Unit,
     onSetSleepTimer: () -> Unit,
     onPickWallpaperPhoto: () -> Unit = {},
+    onExportBackup: () -> Unit = {},
+    onImportBackup: () -> Unit = {},
+    backupStatus: String? = null,
     modifier: Modifier = Modifier
 ) {
     androidx.compose.foundation.layout.BoxWithConstraints(modifier.fillMaxSize()) {
@@ -43,7 +46,7 @@ internal fun ResponsiveSettingsScreen(
                 SettingsOptions(
                     selectedThemeId, onThemeSelected,
                     selectedWallpaperId, onWallpaperSelected,
-                    onSetSleepTimer, onPickWallpaperPhoto,
+                    onSetSleepTimer, onPickWallpaperPhoto, onExportBackup, onImportBackup, backupStatus,
                     Modifier.weight(0.95f).fillMaxHeight()
                 )
                 AudioTuningScreen(Modifier.weight(1.05f).fillMaxHeight())
@@ -53,7 +56,7 @@ internal fun ResponsiveSettingsScreen(
                 SettingsOptions(
                     selectedThemeId, onThemeSelected,
                     selectedWallpaperId, onWallpaperSelected,
-                    onSetSleepTimer, onPickWallpaperPhoto,
+                    onSetSleepTimer, onPickWallpaperPhoto, onExportBackup, onImportBackup, backupStatus,
                     Modifier.weight(1f).verticalScroll(rememberScrollState())
                 )
                 Spacer(Modifier.height(12.dp))
@@ -71,6 +74,9 @@ private fun SettingsOptions(
     onWallpaperSelected: (String) -> Unit,
     onSetSleepTimer: () -> Unit,
     onPickWallpaperPhoto: () -> Unit,
+    onExportBackup: () -> Unit,
+    onImportBackup: () -> Unit,
+    backupStatus: String?,
     modifier: Modifier = Modifier
 ) {
     Column(
