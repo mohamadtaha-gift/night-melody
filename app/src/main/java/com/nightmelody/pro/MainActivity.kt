@@ -601,7 +601,7 @@ private fun NightMelodyScreen() {
                                         leadingIcon = { Icon(Icons.Default.Search, null, tint = Violet) },
                                         trailingIcon = {
                                             IconButton(onClick = { query = "" }) {
-                                                Icon(Icons.Default.Close, stringResource(R.string.clear), tint = Color.Gray)
+                                                Icon(Icons.Default.Close, null, tint = Color.Gray)
                                             }
                                         },
                                         shape = RoundedCornerShape(14.dp)
