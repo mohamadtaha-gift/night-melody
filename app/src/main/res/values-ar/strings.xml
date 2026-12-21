@@ -116,4 +116,10 @@
     <string name="sort_popular">الأكثر تشغيلًا</string>
     <string name="sort_recent">شُغّل مؤخراً</string>
     <string name="sort_duration">المدة</string>
+    <string name="album_artwork">غلاف الألبوم</string>
+    <string name="shuffle">تشغيل عشوائي</string>
+    <string name="previous_track">المقطع السابق</string>
+    <string name="play_pause">تشغيل أو إيقاف مؤقت</string>
+    <string name="next_track">المقطع التالي</string>
+    <string name="repeat">تكرار</string>
 </resources>
