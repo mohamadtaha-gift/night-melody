@@ -6,7 +6,25 @@ internal data class QueueRestoreSelection(
     val positionMs: Long
 )
 
+internal data class QueueWindow(
+    val startIndex: Int,
+    val endExclusive: Int,
+    val currentIndexInWindow: Int
+)
+
 internal object QueueRestorePolicy {
+    /**
+     * Keeps a bounded window around the current track for unusually large queues.
+     * The selected track remains inside the persisted window.
+     */
+    fun window(itemCount: Int, currentIndex: Int, maxItems: Int): QueueWindow? {
+        if (itemCount <= 0 || maxItems <= 0) return null
+        val safeCurrent = currentIndex.coerceIn(0, itemCount - 1)
+        val size = minOf(itemCount, maxItems)
+        val start = (safeCurrent - size / 2).coerceIn(0, itemCount - size)
+        return QueueWindow(start, start + size, safeCurrent - start)
+    }
+
     /**
      * Keeps the saved track when available; otherwise resumes at the next surviving
      * original entry, or the final surviving entry if none follow it.
