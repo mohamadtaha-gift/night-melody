@@ -492,7 +492,7 @@ private fun NightMelodyScreen() {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         IconButton(onClick = {
                             controller?.let { it.shuffleModeEnabled = !it.shuffleModeEnabled }
-                        }) { Icon(Icons.Default.Shuffle, "Shuffle", tint = if (shuffleEnabled) Gold else Color.Gray) }
+                        }) { Icon(Icons.Default.Shuffle, stringResource(R.string.shuffle), tint = if (shuffleEnabled) Gold else Color.Gray) }
                         Column(Modifier.weight(1f)) {
                             Slider(
                                 value = currentPosition.coerceIn(0f, totalDuration),
@@ -516,7 +516,7 @@ private fun NightMelodyScreen() {
                             }
                         }) {
                             Icon(if (repeatMode == Player.REPEAT_MODE_ONE) Icons.Default.RepeatOne else Icons.Default.Repeat,
-                                "Repeat", tint = if (repeatMode == Player.REPEAT_MODE_OFF) Color.Gray else Gold)
+                                stringResource(R.string.repeat), tint = if (repeatMode == Player.REPEAT_MODE_OFF) Color.Gray else Gold)
                         }
                     }
                     Spacer(Modifier.height(8.dp))
@@ -529,7 +529,7 @@ private fun NightMelodyScreen() {
                 Spacer(Modifier.height(12.dp))
                 Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                     Column(Modifier.weight(1f)) {
-                        Text("YOUR COLLECTION  /  NIGHT SESSION", color = Gold, fontSize = 9.sp, letterSpacing = 1.7.sp, fontWeight = FontWeight.Bold)
+                        Text(stringResource(R.string.library_eyebrow), color = Gold, fontSize = 9.sp, letterSpacing = 1.7.sp, fontWeight = FontWeight.Bold)
                         Text(
                             stringResource(selectedTab.headingRes),
                             color = Color.White, fontSize = 26.sp, lineHeight = 34.sp, fontWeight = FontWeight.Bold
