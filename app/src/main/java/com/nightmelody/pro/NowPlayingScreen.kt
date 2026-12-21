@@ -16,6 +16,7 @@ import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import kotlin.math.hypot
+import kotlin.math.pow
 import kotlin.math.sqrt
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.LinearEasing
@@ -135,11 +136,7 @@ fun NowPlayingScreen(
                     enabled = true
                 }
             } catch (_: RuntimeException) {
-                visualizer?.release()
-                visualizer = null
-                visualizerExpanded = false
-            } catch (_: UnsupportedOperationException) {
-                visualizer?.release()
+                runCatching { visualizer?.release() }
                 visualizer = null
                 visualizerExpanded = false
             }
