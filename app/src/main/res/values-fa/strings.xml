@@ -227,4 +227,5 @@
     <plurals name="lyric_line_count"><item quantity="one">%1$d خط متن</item><item quantity="other">%1$d خط متن</item></plurals>
     <plurals name="playlist_track_count"><item quantity="one">%1$d آهنگ</item><item quantity="other">%1$d آهنگ</item></plurals>
     <string name="follow_artist">دنبال کردن خواننده</string><string name="unfollow_artist">لغو دنبال کردن خواننده</string>
+    <string name="find_missing_tracks">پیدا کردن آهنگ‌های موجود در کاتالوگ</string><string name="missing_artist_tracks_title">آهنگ‌های پیدا‌نشدهٔ این خواننده</string><string name="artist_catalog_loading">در حال بررسی کاتالوگ موسیقی…</string><string name="artist_catalog_error">بررسی کاتالوگ ممکن نشد. بعداً دوباره تلاش کنید.</string><string name="no_missing_artist_tracks">در کاتالوگ در دسترس، آهنگ تازه‌ای پیدا نشد.</string>
 </resources>
