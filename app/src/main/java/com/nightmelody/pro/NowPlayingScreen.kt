@@ -26,6 +26,7 @@ import androidx.media3.common.Player
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.asImageBitmap
@@ -105,7 +106,7 @@ fun NowPlayingScreen(
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
         Row(Modifier.fillMaxWidth().padding(top = 8.dp), verticalAlignment = Alignment.CenterVertically) {
-            IconButton(onClick = onBack) { Icon(Icons.Default.ArrowBack, "بازگشت", tint = androidx.compose.ui.graphics.Color.White) }
+            IconButton(onClick = onBack) { Icon(Icons.Default.ArrowBack, stringResource(R.string.back), tint = androidx.compose.ui.graphics.Color.White) }
             Spacer(Modifier.weight(1f))
             Text("NOW PLAYING", color = androidx.compose.ui.graphics.Color(0xFFE6C47A), letterSpacing = 2.sp, fontSize = 15.sp, fontWeight = FontWeight.Bold)
             Spacer(Modifier.weight(1f))
@@ -158,7 +159,7 @@ fun NowPlayingScreen(
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
             Box {
                 TextButton(onClick = { speedMenuExpanded = true }) {
-                    Text("سرعت ${speed}×", color = androidx.compose.ui.graphics.Color(0xFFE6C47A), fontWeight = FontWeight.SemiBold)
+                    Text(stringResource(R.string.playback_speed, speed.toString()), color = androidx.compose.ui.graphics.Color(0xFFE6C47A), fontWeight = FontWeight.SemiBold)
                 }
                 DropdownMenu(expanded = speedMenuExpanded, onDismissRequest = { speedMenuExpanded = false }) {
                     listOf(0.5f, 0.75f, 1f, 1.25f, 1.5f, 1.75f, 2f).forEach { option ->
