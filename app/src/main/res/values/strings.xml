@@ -20,8 +20,6 @@
     <string name="heading_folders">Music folders</string>
     <string name="unknown_album">Unknown album</string>
     <string name="unknown_folder">Unknown folder</string>
-    <string name="group_track_count">%1$d tracks</string>
-    <string name="group_collection_count">%1$d collections</string>
     <string name="nav_history">Recently played</string>
     <string name="nav_playlists">Playlists</string>
     <string name="nav_lyrics">Lyrics</string>
@@ -76,7 +74,6 @@
     <string name="lyrics_import_success">Lyrics imported successfully.</string>
     <string name="synchronized_lyrics">Synchronized lyrics</string>
     <string name="import_lrc_for_track">Import an LRC file for this track</string>
-    <string name="lyric_line_count">%1$d lyric lines</string>
     <string name="import_lrc">Import LRC</string>
     <string name="lyrics_no_fake">No placeholder lyrics are shown. Import a real LRC file.</string>
     <string name="ready_to_play">Ready to play</string>
@@ -171,7 +168,6 @@
     <string name="search_apple_catalog">Apple catalog</string>
     <string name="download_source_notice">Download options are shown by each source. Night Melody does not auto-download from these sites until a verified, authorized download interface is available.</string>
     <string name="choose_wallpaper_photo">Choose a photo from your device</string>
-    <string name="playlist_track_count">%1$d tracks</string>
     <string name="playlist_artwork">Choose playlist cover</string>
     <string name="rename_playlist">Rename playlist</string>
     <string name="save">Save</string>
@@ -223,4 +219,9 @@
     <string name="tag_save_success">Audio tags saved and verified.</string>
     <string name="tag_save_failed">Could not save or verify audio tags.</string>
 
+
+    <plurals name="group_track_count"><item quantity="one">%1$d track</item><item quantity="other">%1$d tracks</item></plurals>
+    <plurals name="group_collection_count"><item quantity="one">%1$d collection</item><item quantity="other">%1$d collections</item></plurals>
+    <plurals name="lyric_line_count"><item quantity="one">%1$d lyric line</item><item quantity="other">%1$d lyric lines</item></plurals>
+    <plurals name="playlist_track_count"><item quantity="one">%1$d track</item><item quantity="other">%1$d tracks</item></plurals>
 </resources>
