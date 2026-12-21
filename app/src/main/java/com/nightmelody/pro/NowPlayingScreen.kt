@@ -60,7 +60,26 @@ fun NowPlayingScreen(
     val bitmap by produceState<Bitmap?>(initialValue = null, key1 = artworkUri) {
         value = if (artworkUri == null) null else withContext(Dispatchers.IO) {
             runCatching {
-                context.contentResolver.openInputStream(artworkUri)?.use { BitmapFactory.decodeStream(it) }
+                val resolver = context.contentResolver
+                val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
+                resolver.openInputStream(artworkUri)?.use { BitmapFactory.decodeStream(it, null, bounds) }
+                if (bounds.outWidth <= 0 || bounds.outHeight <= 0) {
+                    null
+                } else {
+                    val targetPixels = 640
+                    var sample = 1
+                    while (bounds.outWidth / sample > targetPixels * 2 ||
+                        bounds.outHeight / sample > targetPixels * 2) {
+                        sample *= 2
+                    }
+                    val options = BitmapFactory.Options().apply {
+                        inSampleSize = sample
+                        inPreferredConfig = Bitmap.Config.RGB_565
+                    }
+                    resolver.openInputStream(artworkUri)?.use {
+                        BitmapFactory.decodeStream(it, null, options)
+                    }
+                }
             }.getOrNull()
         }
     }
