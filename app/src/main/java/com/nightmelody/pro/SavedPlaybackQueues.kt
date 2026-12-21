@@ -16,20 +16,28 @@ class SavedPlaybackQueues(context: Context) {
 
     fun save(name: String, player: Player): Boolean {
         val cleanName = name.trim().take(48)
-        if (cleanName.isBlank() || player.mediaItemCount == 0) return false
+        // Keep the save and restore limits identical so we never create a queue
+        // that this same implementation will later refuse to restore.
+        if (cleanName.isBlank() || player.mediaItemCount !in 1..MAX_QUEUE_ITEMS) return false
         val items = JSONArray()
         for (index in 0 until player.mediaItemCount) {
             val item = player.getMediaItemAt(index)
             val metadata = item.mediaMetadata
             val uri = item.localConfiguration?.uri?.toString().orEmpty()
-            if (uri.isBlank()) return false
+            val parsedUri = runCatching { Uri.parse(uri) }.getOrNull() ?: return false
+            if (parsedUri.scheme?.lowercase() !in AUDIO_URI_SCHEMES) return false
+            val artwork = metadata.artworkUri?.toString().orEmpty().takeIf { value ->
+                value.isNotBlank() && runCatching {
+                    Uri.parse(value).scheme?.lowercase() in ARTWORK_URI_SCHEMES
+                }.getOrDefault(false)
+            }.orEmpty()
             items.put(JSONObject().apply {
                 put("uri", uri)
                 put("id", item.mediaId)
                 put("title", metadata.title?.toString().orEmpty())
                 put("artist", metadata.artist?.toString().orEmpty())
                 put("album", metadata.albumTitle?.toString().orEmpty())
-                put("artwork", metadata.artworkUri?.toString().orEmpty())
+                put("artwork", artwork)
             })
         }
         if (items.length() == 0) return false
@@ -51,17 +59,17 @@ class SavedPlaybackQueues(context: Context) {
         val raw = prefs.getString("queue_$name", null) ?: return false
         val snapshot = JSONObject(raw)
         val json = snapshot.optJSONArray("items") ?: return false
-        if (json.length() !in 1..10_000) return false
+        if (json.length() !in 1..MAX_QUEUE_ITEMS) return false
         // Reject an incomplete snapshot instead of silently dropping entries and
         // restoring the saved current index against a different queue ordering.
         val items = (0 until json.length()).map { index ->
             val row = json.optJSONObject(index) ?: return false
             val uri = runCatching { Uri.parse(row.optString("uri")) }.getOrNull()
                 ?: return false
-            if (uri.scheme?.lowercase() !in setOf("content", "file")) return false
+            if (uri.scheme?.lowercase() !in AUDIO_URI_SCHEMES) return false
             val artwork = row.optString("artwork").takeIf { value ->
                 value.isNotBlank() && runCatching {
-                    Uri.parse(value).scheme?.lowercase() in setOf("content", "file", "android.resource")
+                    Uri.parse(value).scheme?.lowercase() in ARTWORK_URI_SCHEMES
                 }.getOrDefault(false)
             }
             MediaItem.Builder().setUri(uri).setMediaId(row.optString("id"))
@@ -90,5 +98,11 @@ class SavedPlaybackQueues(context: Context) {
         prefs.edit().remove("queue_$name")
             .putStringSet("names", names().toMutableSet().apply { remove(name) })
             .apply()
+    }
+
+    private companion object {
+        const val MAX_QUEUE_ITEMS = 10_000
+        val AUDIO_URI_SCHEMES = setOf("content", "file")
+        val ARTWORK_URI_SCHEMES = setOf("content", "file", "android.resource")
     }
 }
