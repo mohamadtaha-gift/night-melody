@@ -4,12 +4,13 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
-private val bandNames = listOf("زیرِبیس", "بیس", "میانی", "وضوح", "هوا")
+private val bandNameRes = listOf(R.string.band_sub_bass, R.string.band_bass, R.string.band_mid, R.string.band_clarity, R.string.band_air)
 
 private val equalizerPresetCurves = mapOf(
     "Flat" to listOf(0, 0, 0, 0, 0),
@@ -60,13 +61,13 @@ fun AudioTuningScreen(modifier: Modifier = Modifier) {
     var menu by remember { mutableStateOf(false) }
 
     Column(modifier.fillMaxSize().padding(vertical = 10.dp)) {
-        Text("پردازش صوتی دستگاه", color = Color.White, fontSize = 21.sp)
+        Text(stringResource(R.string.audio_processing), color = Color.White, fontSize = 21.sp)
         Text(
-            "افکت‌ها به نشست صوتی پخش‌کننده متصل می‌شوند؛ پشتیبانی و نتیجه به پیاده‌سازی صوتی دستگاه بستگی دارد.",
+            stringResource(R.string.audio_processing_note),
             color = Color.Gray, fontSize = 12.sp
         )
         Spacer(Modifier.height(16.dp))
-        Text("پروفایل اکولایزر", color = Color(0xFFE6C47A))
+        Text(stringResource(R.string.equalizer_profile), color = Color(0xFFE6C47A))
         Box {
             OutlinedButton(onClick = { menu = true }) { Text(preset) }
             DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
@@ -89,18 +90,18 @@ fun AudioTuningScreen(modifier: Modifier = Modifier) {
 
         Spacer(Modifier.height(12.dp))
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-            Text("تنظیم پنج ناحیه فرکانسی", color = Color.White, fontSize = 15.sp)
+            Text(stringResource(R.string.equalizer_bands), color = Color.White, fontSize = 15.sp)
             Switch(checked = customBands, onCheckedChange = {
                 customBands = it
                 prefs.edit().putBoolean("custom_bands_enabled", it).apply()
             })
         }
         Text(
-            "این پنج کنترل به باندهای واقعی اکولایزر دستگاه نگاشت می‌شوند؛ تعداد و فرکانس مرکزی باندها را دستگاه تعیین می‌کند.",
+            stringResource(R.string.equalizer_bands_note),
             color = Color.Gray, fontSize = 11.sp
         )
         bandNames.forEachIndexed { index, name ->
-            EqualizerBand(name, bands[index]) { value ->
+            EqualizerBand(stringResource(bandNameRes[index]), bands[index]) { value ->
                 bands[index] = value
                 customBands = true
                 prefs.edit().putBoolean("custom_bands_enabled", true)
@@ -109,7 +110,7 @@ fun AudioTuningScreen(modifier: Modifier = Modifier) {
         }
 
         Spacer(Modifier.height(8.dp))
-        Text("تقویت بیس", color = Color.White)
+        Text(stringResource(R.string.bass_boost), color = Color.White)
         Slider(value = bass, onValueChange = {
             bass = it
             prefs.edit().putInt("bass", it.toInt()).apply()
@@ -117,7 +118,7 @@ fun AudioTuningScreen(modifier: Modifier = Modifier) {
         Text("${bass.toInt()} / 1000", color = Color.Gray, fontSize = 11.sp)
 
         Spacer(Modifier.height(6.dp))
-        Text("صدای فضایی", color = Color.White)
+        Text(stringResource(R.string.spatial_audio), color = Color.White)
         Slider(value = spatial, onValueChange = {
             spatial = it
             prefs.edit().putInt("spatial", it.toInt()).apply()
@@ -125,7 +126,7 @@ fun AudioTuningScreen(modifier: Modifier = Modifier) {
         Text("${spatial.toInt()} / 1000", color = Color.Gray, fontSize = 11.sp)
 
         Spacer(Modifier.height(6.dp))
-        Text("تقویت بلندی صدا", color = Color.White)
+        Text(stringResource(R.string.loudness_boost), color = Color.White)
         Slider(value = loudness, onValueChange = {
             loudness = it
             prefs.edit().putInt("loudness", it.toInt()).apply()
@@ -146,6 +147,6 @@ fun AudioTuningScreen(modifier: Modifier = Modifier) {
                 .apply {
                     for (index in 0..4) putInt("band_$index", 0)
                 }.apply()
-        }) { Text("بازنشانی تنظیمات صدا") }
+        }) { Text(stringResource(R.string.reset_audio)) }
     }
 }
