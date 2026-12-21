@@ -15,7 +15,7 @@ internal object MusicTextNormalizer {
         .replace('ي', 'ی')
         .replace('ى', 'ی')
         .replace('ك', 'ک')
-        .replace('\u0640', '')
+        .replace("\u0640", "")
         .replace(arabicDiacritics, "")
         .replace(whitespace, " ")
         .trim()
