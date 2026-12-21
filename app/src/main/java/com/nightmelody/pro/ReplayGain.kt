@@ -4,7 +4,7 @@ import kotlin.math.pow
 import androidx.media3.common.Metadata
 import androidx.media3.common.util.UnstableApi
 import androidx.media3.extractor.metadata.id3.TextInformationFrame
-import androidx.media3.extractor.metadata.mp3.Mp3InfoReplayGain
+import androidx.media3.extractor.mp3.Mp3InfoReplayGain
 import androidx.media3.extractor.metadata.vorbis.VorbisComment
 
 enum class ReplayGainMode { OFF, TRACK, ALBUM }
