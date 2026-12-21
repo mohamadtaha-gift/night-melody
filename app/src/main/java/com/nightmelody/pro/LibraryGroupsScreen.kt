@@ -108,10 +108,10 @@ fun LibraryGroupsScreen(
                 }
                 Column(Modifier.weight(1f)) {
                     Text(groupDisplayName(destination, selectedGroup.orEmpty()), color = Color.White, fontWeight = FontWeight.Bold, fontSize = 18.sp,
-                        maxLines = 1, overflow = TextOverflow.Ellipsis)
+                        maxLines = 2, overflow = TextOverflow.Ellipsis)
                     if (destination == AppDestination.ALBUMS) {
                         Text(selectedTracks.firstOrNull()?.artist.orEmpty(), color = Color(0xFFE6C47A), fontSize = 11.sp,
-                            maxLines = 1, overflow = TextOverflow.Ellipsis)
+                            maxLines = 2, overflow = TextOverflow.Ellipsis)
                     }
                     Text(androidx.compose.ui.res.pluralStringResource(R.plurals.group_track_count, selectedTracks.size, selectedTracks.size), color = Color(0xFFB9A9D0), fontSize = 11.sp)
                 }
@@ -135,8 +135,8 @@ fun LibraryGroupsScreen(
                         TrackArtwork(if (destination == AppDestination.ALBUMS) collections?.albumArtwork(track.album, track.artist) ?: track.albumArtUri else track.albumArtUri, Modifier.size(46.dp))
                         Spacer(Modifier.size(11.dp))
                         Column(Modifier.weight(1f)) {
-                            Text(track.title, color = Color.White, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                            Text(track.artist, color = Color(0xFF9E91B0), fontSize = 11.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                            Text(track.title, color = Color.White, fontWeight = FontWeight.SemiBold, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                            Text(track.artist, color = Color(0xFF9E91B0), fontSize = 11.sp, maxLines = 2, overflow = TextOverflow.Ellipsis)
                         }
                         Text(formatTime(track.durationMs), color = Color(0xFFE6C47A), fontSize = 11.sp)
                     }
@@ -167,9 +167,9 @@ fun LibraryGroupsScreen(
                             TrackArtwork(if (destination == AppDestination.ALBUMS) collections?.albumArtwork(firstTrack.album, firstTrack.artist) ?: firstTrack.albumArtUri else firstTrack.albumArtUri, Modifier.size(58.dp), RoundedCornerShape(13.dp))
                             Spacer(Modifier.size(13.dp))
                             Column(Modifier.weight(1f)) {
-                                Text(groupDisplayName(destination, entry.key), color = Color.White, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                                Text(groupDisplayName(destination, entry.key), color = Color.White, fontWeight = FontWeight.Bold, maxLines = 2, overflow = TextOverflow.Ellipsis)
                                 if (destination == AppDestination.FOLDERS && entry.key.contains('/')) {
-                                    Text(entry.key, color = Color(0xFF9E91B0), fontSize = 10.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                                    Text(entry.key, color = Color(0xFF9E91B0), fontSize = 10.sp, maxLines = 2, overflow = TextOverflow.Ellipsis)
                                 }
                                 Text(androidx.compose.ui.res.pluralStringResource(R.plurals.group_track_count, entry.value.size, entry.value.size), color = Color(0xFFB9A9D0), fontSize = 11.sp)
                                 if (destination == AppDestination.ALBUMS) {
