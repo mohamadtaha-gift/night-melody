@@ -141,6 +141,9 @@ private fun NightMelodyScreen() {
     var artworkRevision by remember { mutableIntStateOf(0) }
     var showSleepTimer by remember { mutableStateOf(false) }
     var showQueueDialog by remember { mutableStateOf(false) }
+    var tagEditorUri by remember { mutableStateOf<Uri?>(null) }
+    var tagEditorInitial by remember { mutableStateOf<AudioTagEditor.Edit?>(null) }
+    var tagEditorSaving by remember { mutableStateOf(false) }
     var backupStatus by remember { mutableStateOf<String?>(null) }
     var showBackupImportConfirmation by remember { mutableStateOf(false) }
     var sleepMinutes by remember { mutableIntStateOf(30) }
@@ -198,6 +201,32 @@ private fun NightMelodyScreen() {
         }
     }
 
+
+    val tagEditorPicker = rememberLauncherForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
+        val uri = result.data?.data
+        if (result.resultCode == android.app.Activity.RESULT_OK && uri != null) {
+            val returnedFlags = result.data?.flags ?: 0
+            val accessFlags = returnedFlags and (android.content.Intent.FLAG_GRANT_READ_URI_PERMISSION or android.content.Intent.FLAG_GRANT_WRITE_URI_PERMISSION)
+            if (accessFlags and android.content.Intent.FLAG_GRANT_WRITE_URI_PERMISSION == 0) {
+                android.widget.Toast.makeText(context, context.getString(R.string.tag_write_permission_required), android.widget.Toast.LENGTH_LONG).show()
+            } else {
+                runCatching { context.contentResolver.takePersistableUriPermission(uri, accessFlags) }
+                scope.launch {
+                    tagEditorSaving = true
+                    try {
+                        val initial = withContext(Dispatchers.IO) { AudioTagEditor.readContentUri(context, uri) }
+                        tagEditorUri = uri
+                        tagEditorInitial = initial
+                    } catch (failure: Exception) {
+                        Log.e("NightMelodyTags", "Unable to read selected audio tags", failure)
+                        android.widget.Toast.makeText(context, context.getString(R.string.tag_save_failed), android.widget.Toast.LENGTH_LONG).show()
+                    } finally {
+                        tagEditorSaving = false
+                    }
+                }
+            }
+        }
+    }
     val artworkPickerLauncher = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
         if (uri != null) {
             runCatching {
@@ -907,12 +936,59 @@ private fun NightMelodyScreen() {
                                 onFavoriteClick = {
                                     collections.setFavorite(track.id, track.id !in favorites)
                                     favorites = collections.favorites()
+                                },
+                                onEditTagsClick = {
+                                    val intent = android.content.Intent(android.content.Intent.ACTION_OPEN_DOCUMENT).apply {
+                                        addCategory(android.content.Intent.CATEGORY_OPENABLE)
+                                        type = "audio/*"
+                                        addFlags(android.content.Intent.FLAG_GRANT_READ_URI_PERMISSION or
+                                            android.content.Intent.FLAG_GRANT_WRITE_URI_PERMISSION or
+                                            android.content.Intent.FLAG_GRANT_PERSISTABLE_URI_PERMISSION)
+                                        if (Build.VERSION.SDK_INT >= 26) {
+                                            putExtra(android.provider.DocumentsContract.EXTRA_INITIAL_URI, track.uri)
+                                        }
+                                    }
+                                    tagEditorPicker.launch(intent)
                                 }
                             )
                         }
                     }
                 }
             }
+        }
+        if (tagEditorInitial != null && tagEditorUri != null) {
+            AudioTagEditorDialog(
+                initial = tagEditorInitial!!,
+                saving = tagEditorSaving,
+                onDismiss = {
+                    if (!tagEditorSaving) {
+                        tagEditorInitial = null
+                        tagEditorUri = null
+                    }
+                },
+                onSave = { edited ->
+                    val uri = tagEditorUri
+                    if (uri != null && !tagEditorSaving) {
+                        scope.launch {
+                            tagEditorSaving = true
+                            try {
+                                withContext(Dispatchers.IO) {
+                                    AudioTagEditor.updateContentUri(context, uri, edited)
+                                }
+                                android.widget.Toast.makeText(context, context.getString(R.string.tag_save_success), android.widget.Toast.LENGTH_SHORT).show()
+                                tagEditorInitial = null
+                                tagEditorUri = null
+                                scan()
+                            } catch (failure: Exception) {
+                                Log.e("NightMelodyTags", "Unable to write audio tags", failure)
+                                android.widget.Toast.makeText(context, context.getString(R.string.tag_save_failed), android.widget.Toast.LENGTH_LONG).show()
+                            } finally {
+                                tagEditorSaving = false
+                            }
+                        }
+                    }
+                }
+            )
         }
         if (showQueueDialog) {
             AlertDialog(
