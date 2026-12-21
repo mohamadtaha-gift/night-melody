@@ -83,6 +83,19 @@ class MainActivity : AppCompatActivity() {
 private fun NightMelodyScreen() {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
+    val themePreferences = remember(context) {
+        context.getSharedPreferences("night_melody_appearance", android.content.Context.MODE_PRIVATE)
+    }
+    var selectedThemeId by remember {
+        mutableStateOf(themePreferences.getString("theme_id", "violet") ?: "violet")
+    }
+    val selectedPalette = remember(selectedThemeId) {
+        NightPalettes.firstOrNull { it.id == selectedThemeId } ?: NightPalettes.first()
+    }
+    val Night = selectedPalette.background
+    val Panel = selectedPalette.surface
+    val Violet = selectedPalette.primary
+    val Gold = selectedPalette.secondary
     var tracks by remember { mutableStateOf<List<MusicTrack>>(emptyList()) }
     var controller by remember { mutableStateOf<MediaController?>(null) }
     var currentTitle by remember { mutableStateOf(context.getString(R.string.ready_to_play)) }
@@ -368,7 +381,9 @@ private fun NightMelodyScreen() {
     MaterialTheme(
         colorScheme = darkColorScheme(
             background = Night, surface = Panel, primary = Violet,
-            secondary = Gold, onBackground = Color.White, onSurface = Color.White
+            secondary = Gold, onBackground = Color.White, onSurface = Color.White,
+            onSurfaceVariant = Color(0xFFB9AFC8), secondaryContainer = Panel,
+            primaryContainer = Violet.copy(alpha = 0.22f)
         )
     ) {
         Scaffold(
@@ -640,7 +655,12 @@ private fun NightMelodyScreen() {
                         }
                         Spacer(Modifier.height(12.dp))
                         LanguageSelector()
-                        Spacer(Modifier.height(12.dp))
+                        Spacer(Modifier.height(16.dp))
+                        PaletteSelector(selectedId = selectedThemeId) { themeId ->
+                            selectedThemeId = themeId
+                            themePreferences.edit().putString("theme_id", themeId).apply()
+                        }
+                        Spacer(Modifier.height(16.dp))
                         AudioTuningScreen(Modifier.weight(1f))
                     }
                 } else if (selectedTab == AppDestination.LYRICS) {
