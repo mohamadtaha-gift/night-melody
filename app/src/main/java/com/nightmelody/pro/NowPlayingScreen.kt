@@ -127,7 +127,7 @@ fun NowPlayingScreen(
         ).coerceIn(96.dp, discLimit)
         Column(
         Modifier.fillMaxSize()
-            .widthIn(max = if (wideLayout) 1080.dp else Dp.Unspecified)
+            .widthIn(max = if (wideLayout) 1080.dp else maxWidth)
             .align(Alignment.Center)
             .background(
             Brush.verticalGradient(listOf(MaterialTheme.colorScheme.surface, MaterialTheme.colorScheme.background))
