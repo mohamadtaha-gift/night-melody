@@ -184,4 +184,6 @@
     <string name="backup_import_success">Backup restored successfully.</string>
     <string name="backup_operation_failed">Backup operation failed. Check the selected document.</string>
     <string name="backup_invalid_or_failed">This backup is invalid or could not be restored.</string>
+    <string name="backup_import_confirmation">Restoring this backup replaces your current favorites and playlists with the data in the file. Continue?</string>
+    <string name="continue_action">Continue</string>
 </resources>
