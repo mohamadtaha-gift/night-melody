@@ -2,6 +2,8 @@ package com.nightmelody.pro
 
 import android.content.Context
 import android.net.Uri
+import android.provider.MediaStore
+import java.io.File
 import androidx.media3.common.MediaItem
 import androidx.media3.common.MediaMetadata
 import androidx.media3.common.Player
@@ -19,7 +21,9 @@ data class QueueSnapshot(
 
 /** Persists the playback queue and resume point locally; it never copies audio files. */
 class PlayerQueueStore(context: Context) {
-    private val prefs = context.getSharedPreferences("night_melody_queue", Context.MODE_PRIVATE)
+    private val appContext = context.applicationContext
+    private val resolver = appContext.contentResolver
+    private val prefs = appContext.getSharedPreferences("night_melody_queue", Context.MODE_PRIVATE)
 
     fun save(player: ExoPlayer) {
         val items = JSONArray()
@@ -50,6 +54,7 @@ class PlayerQueueStore(context: Context) {
             val row = json.optJSONObject(index) ?: return@mapNotNull null
             val uri = row.optString("uri").takeIf(::isRestorableAudioUri)
                 ?: return@mapNotNull null
+            if (!isAudioUriAvailable(Uri.parse(uri))) return@mapNotNull null
             val artwork = row.optString("artwork").takeIf(::isRestorableArtworkUri)
             MediaItem.Builder()
                 .setUri(Uri.parse(uri))
@@ -79,6 +84,27 @@ class PlayerQueueStore(context: Context) {
         return runCatching {
             Uri.parse(value).scheme?.lowercase() in setOf("content", "file")
         }.getOrDefault(false)
+    }
+
+    /**
+     * Drop queue entries that the platform can confirm no longer exist.
+     * A null cursor or permission/provider exception is treated as unknown, not deleted,
+     * so a temporary provider issue does not silently erase a valid queue entry.
+     */
+    private fun isAudioUriAvailable(uri: Uri): Boolean {
+        return when (uri.scheme?.lowercase()) {
+            "file" -> uri.path?.let { File(it).isFile } ?: false
+            "content" -> runCatching {
+                resolver.query(
+                    uri,
+                    arrayOf(MediaStore.Audio.Media._ID),
+                    null,
+                    null,
+                    null
+                )?.use { cursor -> cursor.moveToFirst() } ?: true
+            }.getOrDefault(true)
+            else -> false
+        }
     }
 
     private fun isRestorableArtworkUri(value: String): Boolean {
