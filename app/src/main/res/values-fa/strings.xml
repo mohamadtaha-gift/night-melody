@@ -150,4 +150,5 @@
     <string name="theme_ruby">یاقوتی</string>
     <string name="theme_blue">آبی نیمه‌شب</string>
     <string name="theme_amber">کهربایی</string>
+    <string name="preset_custom">سفارشی</string>
 </resources>
