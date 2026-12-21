@@ -118,11 +118,26 @@ private fun NightMelodyScreen() {
         } else {
             permissionLauncher.launch(permission)
         }
+    }
+
+    DisposableEffect(context) {
         val token = SessionToken(context, ComponentName(context, PlaybackService::class.java))
-        val future: ListenableFuture<MediaController> = MediaController.Builder(context, token).buildAsync()
+        val future: ListenableFuture<MediaController> =
+            MediaController.Builder(context, token).buildAsync()
         future.addListener({
-            runCatching { controller = future.get() }
+            try {
+                controller = future.get()
+                playbackError = null
+            } catch (failure: Exception) {
+                controller = null
+                playbackError = "اتصال به موتور پخش برقرار نشد؛ برنامه را نبند، دوباره تلاش کن."
+            }
         }, ContextCompat.getMainExecutor(context))
+        onDispose {
+            MediaController.releaseFuture(future)
+            controller = null
+            isPlaying = false
+        }
     }
 
     LaunchedEffect(controller) {
@@ -179,6 +194,45 @@ private fun NightMelodyScreen() {
             "تازه‌پخش‌شده" -> list.sortedByDescending { if (collections.lastPlayedTrack() == it.id) 1 else 0 }
             "مدت‌زمان" -> list.sortedByDescending { it.durationMs }
             else -> list.sortedBy { it.title.lowercase() }
+        }
+    }
+
+    fun startPlayback(selectedTrack: MusicTrack, queueTracks: List<MusicTrack>) {
+        val player = controller
+        if (player == null) {
+            playbackError = "موتور پخش هنوز آماده نیست؛ چند لحظه صبر کن و دوباره آهنگ را انتخاب کن."
+            return
+        }
+        val startIndex = queueTracks.indexOfFirst { it.id == selectedTrack.id }
+        if (startIndex < 0) {
+            playbackError = "این آهنگ دیگر در فهرست فعلی وجود ندارد؛ کتابخانه را تازه‌سازی کن."
+            return
+        }
+        try {
+            val queue = queueTracks.map { queued ->
+                MediaItem.Builder()
+                    .setUri(queued.uri)
+                    .setMediaId(queued.id.toString())
+                    .setMediaMetadata(
+                        MediaMetadata.Builder()
+                            .setTitle(queued.title)
+                            .setArtist(queued.artist)
+                            .setAlbumTitle(queued.album)
+                            .setArtworkUri(queued.albumArtUri)
+                            .build()
+                    )
+                    .build()
+            }
+            playbackError = null
+            player.setMediaItems(queue, startIndex, 0L)
+            player.prepare()
+            player.play()
+            currentTitle = selectedTrack.title
+            currentArtist = selectedTrack.artist
+            currentArtwork = selectedTrack.albumArtUri
+            collections.recordPlay(selectedTrack.id)
+        } catch (failure: RuntimeException) {
+            playbackError = "شروع پخش ممکن نشد؛ دسترسی فایل را بررسی کن یا آهنگ دیگری را امتحان کن."
         }
     }
 
@@ -457,21 +511,7 @@ private fun NightMelodyScreen() {
                     BrowserScreen(Modifier.weight(1f))
                 } else if (selectedTab == "پلی‌لیست") {
                     PlaylistsScreen(tracks = tracks, collections = collections) { selectedTrack ->
-                        controller?.let { player ->
-                            val queue = tracks.map { queued ->
-                                MediaItem.Builder().setUri(queued.uri).setMediaId(queued.id.toString())
-                                    .setMediaMetadata(
-                                        MediaMetadata.Builder().setTitle(queued.title).setArtist(queued.artist)
-                                            .setAlbumTitle(queued.album).setArtworkUri(queued.albumArtUri).build()
-                                    ).build()
-                            }
-                            val start = tracks.indexOfFirst { it.id == selectedTrack.id }.coerceAtLeast(0)
-                            player.setMediaItems(queue, start, 0L)
-                            player.prepare()
-                            player.play()
-                            collections.recordPlay(selectedTrack.id)
-                            currentTitle = selectedTrack.title
-                        }
+                        startPlayback(selectedTrack, tracks)
                     }
                 } else if (tracks.isEmpty()) {
                     Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
@@ -494,29 +534,7 @@ private fun NightMelodyScreen() {
                             Row(
                                 Modifier.fillMaxWidth().background(Brush.linearGradient(listOf(Color(0xFF211831), Color(0xFF151021))), RoundedCornerShape(16.dp))
                                     .border(1.dp, Color(0xFF3E3155), RoundedCornerShape(16.dp))
-                                    .clickable {
-                                        controller?.let { player ->
-                                            playbackError = null
-                                            val item = MediaItem.Builder().setUri(track.uri).setMediaId(track.id.toString())
-                                                .setMediaMetadata(
-                                                    MediaMetadata.Builder().setTitle(track.title).setArtist(track.artist)
-                                                        .setAlbumTitle(track.album).setArtworkUri(track.albumArtUri).build()
-                                                ).build()
-                                            val queue = filtered.map { queued ->
-                                                MediaItem.Builder()
-                                                    .setUri(queued.uri)
-                                                    .setMediaId(queued.id.toString())
-                                                    .setMediaMetadata(
-                                                        MediaMetadata.Builder().setTitle(queued.title)
-                                                            .setArtist(queued.artist).setAlbumTitle(queued.album).setArtworkUri(queued.albumArtUri).build()
-                                                    ).build()
-                                            }
-                                            player.setMediaItems(queue, filtered.indexOf(track), 0L)
-                                            player.prepare(); player.play()
-                                            collections.recordPlay(track.id)
-                                            currentTitle = track.title
-                                        }
-                                    }.padding(12.dp),
+                                    .clickable { startPlayback(track, filtered) }.padding(12.dp),
                                 verticalAlignment = Alignment.CenterVertically
                             ) {
                                 Box(Modifier.size(48.dp).background(Brush.linearGradient(listOf(Color(0xFF39245C), Color(0xFF171126))), RoundedCornerShape(12.dp)), contentAlignment = Alignment.Center) {
