@@ -59,7 +59,7 @@ fun LyricsScreen(trackId: Long, positionMs: Long, modifier: Modifier = Modifier)
         Row(Modifier.fillMaxWidth().padding(vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f)) {
                 Text(stringResource(R.string.synchronized_lyrics), color = Color.White, fontSize = 20.sp, fontWeight = FontWeight.Bold)
-                Text(if (lines.isEmpty()) stringResource(R.string.import_lrc_for_track) else stringResource(R.string.lyric_line_count, lines.size), color = Color.Gray, fontSize = 12.sp)
+                Text(if (lines.isEmpty()) stringResource(R.string.import_lrc_for_track) else androidx.compose.ui.res.pluralStringResource(R.plurals.lyric_line_count, lines.size, lines.size), color = Color.Gray, fontSize = 12.sp)
             }
             Button(onClick = { importMessage = null; picker.launch(arrayOf("text/plain", "application/octet-stream")) }, enabled = trackId > 0L) {
                 Icon(Icons.Default.Description, null)
