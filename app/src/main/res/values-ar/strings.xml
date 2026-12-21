@@ -204,4 +204,24 @@
     <string name="tag_save_success">تم حفظ بيانات الصوت والتحقق منها.</string>
     <string name="tag_save_failed">تعذر حفظ بيانات الصوت أو التحقق منها.</string>
 
+
+    <string name="artist_search_failed">تعذر التحقق من فهرس الموسيقى. تحقق من اتصالك وحاول مرة أخرى.</string>
+    <string name="artist_searching">جارٍ التحقق من إصدارات %1$s…</string>
+    <string name="artist_releases_for">أحدث نتائج الفهرس · %1$s</string>
+    <string name="artist_no_releases">لم يتم العثور على إصدارات حديثة مطابقة في هذا المتجر.</string>
+    <string name="artist_last_checked">تم التحقق %1$s</string>
+    <string name="theme_wallpaper">استوديو المظهر · الخلفيات</string>
+    <string name="theme_wallpaper_description">اختر خلفية هادئة مدمجة. سيظل اختيارك محفوظاً على هذا الجهاز.</string>
+    <string name="wallpaper_aurora">الشفق القطبي</string>
+    <string name="wallpaper_deep_ocean">المحيط العميق</string>
+    <string name="wallpaper_ember">الجمر</string>
+    <string name="wallpaper_midnight">منتصف الليل</string>
+    <string name="wallpaper_golden_hour">الساعة الذهبية</string>
+    <string name="appearance_section">المظهر</string>
+    <string name="audio_section">ضبط الصوت</string>
+    <string name="playlist_track_count">%1$d مقطع</string>
+    <string name="playlist_artwork">اختيار غلاف قائمة التشغيل</string>
+    <string name="rename_playlist">إعادة تسمية قائمة التشغيل</string>
+    <string name="choose_album_artwork">اختيار غلاف الألبوم</string>
+
 </resources>
