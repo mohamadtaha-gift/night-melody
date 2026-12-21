@@ -11,6 +11,7 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.compose.setContent
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
@@ -169,35 +170,65 @@ private fun NightMelodyScreen() {
         Scaffold(
             containerColor = Night,
             topBar = {
-                Column(Modifier.background(Night).padding(horizontal = 20.dp, vertical = 14.dp)) {
+                Column(
+                    Modifier.fillMaxWidth()
+                        .background(
+                            Brush.verticalGradient(listOf(Color(0xFF241735), Color(0xFF100B1B), Night)),
+                            RoundedCornerShape(bottomStart = 26.dp, bottomEnd = 26.dp)
+                        )
+                        .border(1.dp, Color(0xFF49375F), RoundedCornerShape(bottomStart = 26.dp, bottomEnd = 26.dp))
+                        .padding(horizontal = 20.dp, vertical = 16.dp)
+                ) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
+                        Box(
+                            Modifier.size(48.dp)
+                                .background(Brush.linearGradient(listOf(Violet, Gold)), RoundedCornerShape(16.dp))
+                                .border(1.dp, Color(0xFFFFE7B0).copy(alpha = 0.35f), RoundedCornerShape(16.dp)),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            Text("NM", color = Night, fontSize = 16.sp, fontWeight = FontWeight.Black, letterSpacing = (-1).sp)
+                        }
+                        Spacer(Modifier.width(12.dp))
                         Column(Modifier.weight(1f)) {
-                            Text("NIGHT MELODY", color = Gold, fontSize = 12.sp, letterSpacing = 3.sp, fontWeight = FontWeight.Bold)
-                            Text("PRO", color = Color.White, fontSize = 26.sp, fontWeight = FontWeight.ExtraBold)
+                            Text("NIGHT MELODY", color = Gold, fontSize = 11.sp, letterSpacing = 2.8.sp, fontWeight = FontWeight.Bold)
+                            Text("PRO", color = Color.White, fontSize = 29.sp, lineHeight = 31.sp, fontWeight = FontWeight.ExtraBold)
+                            Text("صدای شب، امضای تو", color = Color(0xFFB9A9D0), fontSize = 10.sp, letterSpacing = 0.3.sp)
                         }
-                        IconButton(onClick = {
-                            if (ContextCompat.checkSelfPermission(context, permission) == PackageManager.PERMISSION_GRANTED) {
-                                scope.launch { scan() }
-                            } else permissionLauncher.launch(permission)
-                        }) { Icon(Icons.Default.Refresh, "Refresh", tint = Gold) }
-                        IconButton(onClick = { selectedTab = "تنظیمات" }) {
-                            Icon(Icons.Default.Settings, "Settings", tint = Color.White)
-                        }
+                        IconButton(
+                            onClick = {
+                                if (ContextCompat.checkSelfPermission(context, permission) == PackageManager.PERMISSION_GRANTED) {
+                                    scope.launch { scan() }
+                                } else permissionLauncher.launch(permission)
+                            },
+                            modifier = Modifier.background(Color.White.copy(alpha = 0.055f), CircleShape)
+                                .border(1.dp, Color(0xFF59446F), CircleShape)
+                        ) { Icon(Icons.Default.Refresh, "تازه‌سازی کتابخانه", tint = Gold) }
+                        Spacer(Modifier.width(7.dp))
+                        IconButton(
+                            onClick = { selectedTab = "تنظیمات" },
+                            modifier = Modifier.background(Color.White.copy(alpha = 0.055f), CircleShape)
+                                .border(1.dp, Color(0xFF59446F), CircleShape)
+                        ) { Icon(Icons.Default.Settings, "تنظیمات", tint = Color.White) }
                     }
-                    Spacer(Modifier.height(14.dp))
+                    Spacer(Modifier.height(16.dp))
                     Row(
-                        Modifier.fillMaxWidth().background(Panel, RoundedCornerShape(18.dp)).padding(horizontal = 14.dp),
+                        Modifier.fillMaxWidth()
+                            .background(Color(0xFF21182F).copy(alpha = 0.82f), RoundedCornerShape(17.dp))
+                            .border(1.dp, Color(0xFF5B4773).copy(alpha = 0.75f), RoundedCornerShape(17.dp))
+                            .padding(horizontal = 14.dp),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         Icon(Icons.Default.Search, null, tint = Violet)
                         Spacer(Modifier.width(8.dp))
                         TextField(
                             value = query, onValueChange = { query = it },
-                            placeholder = { Text("جست‌وجوی آهنگ، هنرمند یا آلبوم", color = Color.Gray) },
+                            placeholder = { Text("جست‌وجوی آهنگ، هنرمند یا آلبوم", color = Color(0xFF8F849F), fontSize = 12.sp) },
                             modifier = Modifier.weight(1f), singleLine = true,
                             colors = TextFieldDefaults.colors(
+                                focusedTextColor = Color.White, unfocusedTextColor = Color.White,
                                 focusedContainerColor = Color.Transparent, unfocusedContainerColor = Color.Transparent,
-                                focusedIndicatorColor = Color.Transparent, unfocusedIndicatorColor = Color.Transparent
+                                focusedIndicatorColor = Color.Transparent, unfocusedIndicatorColor = Color.Transparent,
+                                cursorColor = Gold
                             )
                         )
                     }
@@ -268,20 +299,34 @@ private fun NightMelodyScreen() {
             }
         ) { padding ->
             Column(Modifier.fillMaxSize().padding(padding).padding(horizontal = 18.dp)) {
-                Spacer(Modifier.height(8.dp))
-                Text(
-                    when (selectedTab) {
-                        "تاریخچه" -> "آخرین شنیده‌ها"
-                        "خانه" -> "شب، موسیقی و آرامش"
-                        "پلی‌لیست" -> "مجموعه‌های موسیقی"
-                        "مرورگر" -> "مرورگر آنلاین"
-                        "تنظیمات" -> "شخصی‌سازی تجربه"
-                        else -> "کتابخانهٔ موسیقی"
-                    },
-                    color = Color.White, fontSize = 21.sp, fontWeight = FontWeight.Bold
-                )
-                Text("${tracks.size} آهنگ در دستگاه", color = Gold, fontSize = 12.sp)
-                Spacer(Modifier.height(14.dp))
+                Spacer(Modifier.height(12.dp))
+                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                    Column(Modifier.weight(1f)) {
+                        Text("YOUR COLLECTION  /  NIGHT SESSION", color = Gold, fontSize = 9.sp, letterSpacing = 1.7.sp, fontWeight = FontWeight.Bold)
+                        Text(
+                            when (selectedTab) {
+                                "تاریخچه" -> "آخرین شنیده‌ها"
+                                "خانه" -> "شب، موسیقی و آرامش"
+                                "پلی‌لیست" -> "مجموعه‌های موسیقی"
+                                "مرورگر" -> "مرورگر آنلاین"
+                                "تنظیمات" -> "شخصی‌سازی تجربه"
+                                else -> "کتابخانهٔ موسیقی"
+                            },
+                            color = Color.White, fontSize = 23.sp, lineHeight = 30.sp, fontWeight = FontWeight.Bold
+                        )
+                        Text("فضایی برای کشف و شنیدن دوباره", color = Color(0xFF9E91B0), fontSize = 10.sp)
+                    }
+                    Column(
+                        Modifier.background(Color(0xFF21182F), RoundedCornerShape(15.dp))
+                            .border(1.dp, Color(0xFF55436C), RoundedCornerShape(15.dp))
+                            .padding(horizontal = 13.dp, vertical = 9.dp),
+                        horizontalAlignment = Alignment.CenterHorizontally
+                    ) {
+                        Text(tracks.size.toString().padStart(2, '0'), color = Gold, fontSize = 19.sp, fontWeight = FontWeight.Bold)
+                        Text("آهنگ", color = Color(0xFFB9AFC8), fontSize = 9.sp)
+                    }
+                }
+                Spacer(Modifier.height(16.dp))
                 if (!showNowPlaying && selectedTab in listOf("خانه", "آهنگ‌ها")) {
                     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                         FilterChip(
@@ -393,7 +438,8 @@ private fun NightMelodyScreen() {
                     LazyColumn(contentPadding = PaddingValues(bottom = 18.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                         items(filtered, key = { it.id }) { track ->
                             Row(
-                                Modifier.fillMaxWidth().background(Panel, RoundedCornerShape(16.dp))
+                                Modifier.fillMaxWidth().background(Brush.linearGradient(listOf(Color(0xFF211831), Color(0xFF151021))), RoundedCornerShape(16.dp))
+                                    .border(1.dp, Color(0xFF3E3155), RoundedCornerShape(16.dp))
                                     .clickable {
                                         controller?.let { player ->
                                             val item = MediaItem.Builder().setUri(track.uri).setMediaId(track.id.toString())
