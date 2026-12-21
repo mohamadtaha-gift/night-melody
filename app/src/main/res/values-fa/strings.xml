@@ -229,4 +229,12 @@
     <string name="follow_artist">دنبال کردن خواننده</string><string name="unfollow_artist">لغو دنبال کردن خواننده</string>
     <string name="find_missing_tracks">پیدا کردن آهنگ‌های موجود در کاتالوگ</string><string name="missing_artist_tracks_title">آهنگ‌های پیدا‌نشدهٔ این خواننده</string><string name="artist_catalog_loading">در حال بررسی کاتالوگ موسیقی…</string><string name="artist_catalog_error">بررسی کاتالوگ ممکن نشد. بعداً دوباره تلاش کنید.</string><string name="no_missing_artist_tracks">در کاتالوگ در دسترس، آهنگ تازه‌ای پیدا نشد.</string>
     <string name="artist_discovery_title">بررسی خودکار خواننده‌ها</string><string name="artist_discovery_description">هر روز خواننده‌های دنبال‌شده بررسی شوند و در صورت پیدا شدن آهنگ‌های غایب اعلان دریافت کنی.</string><string name="artist_discovery_channel">به‌روزرسانی خواننده‌ها</string><string name="artist_discovery_notification_title">آهنگ‌های تازه پیدا شدند</string><string name="artist_discovery_notification_body">%1$d آهنگ از %2$d خوانندهٔ دنبال‌شده پیدا شد.</string>
+
+    <string name="discovered_tracks_title">آهنگ‌های پیدا‌شده برای خواننده‌های دنبال‌شده</string>
+    <string name="discovered_tracks_auto_enabled">بررسی خودکار خواننده‌ها فعال است.</string>
+    <string name="discovered_tracks_auto_disabled">برای به‌روز ماندن این فهرست، بررسی خودکار را از تنظیمات فعال کنید.</string>
+    <string name="discovered_tracks_empty">هنوز آهنگی پیدا نشده است. خواننده‌ها را دنبال کنید و بررسی کاتالوگ را اجرا کنید.</string>
+    <string name="discovered_tracks_count">%1$d آهنگ در کاتالوگ پیدا شد که در کتابخانه نیست</string>
+    <string name="discovery_refresh">تازه‌سازی</string>
+    <string name="open_music_catalog">باز کردن کاتالوگ موسیقی</string>
 </resources>
