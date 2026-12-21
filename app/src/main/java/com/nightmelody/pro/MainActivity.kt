@@ -130,6 +130,8 @@ private fun NightMelodyScreen() {
     var selectedTab by remember { mutableStateOf(AppDestination.TRACKS) }
     var isNestedDetail by remember { mutableStateOf(false) }
     val collections = remember { LibraryCollections(context) }
+    val followedArtistsStore = remember { FollowedArtistsStore(context) }
+    var followedArtists by remember { mutableStateOf(followedArtistsStore.artists()) }
     val savedQueues = remember { SavedPlaybackQueues(context) }
     var savedQueueNames by remember { mutableStateOf(savedQueues.names()) }
     var newQueueName by remember { mutableStateOf("") }
@@ -890,7 +892,12 @@ private fun NightMelodyScreen() {
                             artworkTargetTrackId = 0L
                             artworkPickerLauncher.launch(arrayOf("image/*"))
                         },
-                        onDetailChanged = { isNestedDetail = it }
+                        onDetailChanged = { isNestedDetail = it },
+                        followedArtists = followedArtists,
+                        onToggleFollowArtist = { artist ->
+                            val currentlyFollowed = followedArtistsStore.isFollowed(artist)
+                            followedArtists = followedArtistsStore.setFollowed(artist, !currentlyFollowed)
+                        }
                     )
                 } else if (tracks.isEmpty()) {
                     Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
