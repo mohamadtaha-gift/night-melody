@@ -123,6 +123,10 @@ private fun NightMelodyScreen() {
     var selectedTab by remember { mutableStateOf(AppDestination.TRACKS) }
     var isNestedDetail by remember { mutableStateOf(false) }
     val collections = remember { LibraryCollections(context) }
+    val savedQueues = remember { SavedPlaybackQueues(context) }
+    var savedQueueNames by remember { mutableStateOf(savedQueues.names()) }
+    var newQueueName by remember { mutableStateOf("") }
+    var savedQueueStatus by remember { mutableStateOf<String?>(null) }
     var favorites by remember { mutableStateOf(collections.favorites()) }
     var currentPosition by remember { mutableFloatStateOf(0f) }
     var totalDuration by remember { mutableFloatStateOf(1f) }
@@ -890,21 +894,67 @@ private fun NightMelodyScreen() {
                 onDismissRequest = { showQueueDialog = false },
                 title = { Text(stringResource(R.string.queue)) },
                 text = {
-                    val player = controller
-                    if (player == null || player.mediaItemCount == 0) {
-                        Text(stringResource(R.string.queue_empty))
-                    } else {
-                        LazyColumn(Modifier.heightIn(max = 360.dp)) {
-                            items((0 until player.mediaItemCount).toList(), key = { i -> player.getMediaItemAt(i).mediaId + "_" + i }) { index ->
-                                val item = player.getMediaItemAt(index)
-                                Row(Modifier.fillMaxWidth().padding(vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
-                                    Column(Modifier.weight(1f)) {
-                                        Text(item.mediaMetadata.title?.toString() ?: stringResource(R.string.untitled_track), maxLines = 1, overflow = TextOverflow.Ellipsis)
-                                        Text(if (index == player.currentMediaItemIndex) context.getString(R.string.queue_now_playing) else context.getString(R.string.queue_position, index + 1), color = if (index == player.currentMediaItemIndex) Gold else Color.Gray, fontSize = 11.sp)
+                    Column(verticalArrangement = Arrangement.spacedBy(9.dp)) {
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            OutlinedTextField(
+                                value = newQueueName,
+                                onValueChange = { newQueueName = it.take(48) },
+                                modifier = Modifier.weight(1f),
+                                singleLine = true,
+                                label = { Text(stringResource(R.string.queue_name)) }
+                            )
+                            Spacer(Modifier.width(7.dp))
+                            Button(onClick = {
+                                val active = controller
+                                savedQueueStatus = if (active != null && savedQueues.save(newQueueName, active)) {
+                                    savedQueueNames = savedQueues.names()
+                                    newQueueName = ""
+                                    context.getString(R.string.queue_saved)
+                                } else context.getString(R.string.queue_save_failed)
+                            }, enabled = newQueueName.isNotBlank() && (controller?.mediaItemCount ?: 0) > 0) {
+                                Text(stringResource(R.string.save_queue))
+                            }
+                        }
+                        Text(stringResource(R.string.saved_queues), style = MaterialTheme.typography.titleSmall)
+                        if (savedQueueNames.isEmpty()) {
+                            Text(stringResource(R.string.no_saved_queues), color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        } else {
+                            LazyColumn(Modifier.heightIn(max = 150.dp)) {
+                                items(savedQueueNames, key = { it }) { queueName ->
+                                    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                                        Text(queueName, modifier = Modifier.weight(1f), maxLines = 1, overflow = TextOverflow.Ellipsis)
+                                        TextButton(onClick = {
+                                            val active = controller
+                                            savedQueueStatus = if (active != null && savedQueues.restore(queueName, active)) {
+                                                context.getString(R.string.queue_restored)
+                                            } else context.getString(R.string.queue_restore_failed)
+                                        }) { Text(stringResource(R.string.load_queue)) }
+                                        IconButton(onClick = {
+                                            savedQueues.delete(queueName)
+                                            savedQueueNames = savedQueues.names()
+                                        }) { Icon(Icons.Default.Delete, stringResource(R.string.delete_saved_queue), tint = MaterialTheme.colorScheme.error) }
                                     }
-                                    IconButton(onClick = { if (index > 0) player.moveMediaItem(index, index - 1) }, enabled = index > 0) { Icon(Icons.Default.KeyboardArrowUp, stringResource(R.string.move_up)) }
-                                    IconButton(onClick = { if (index < player.mediaItemCount - 1) player.moveMediaItem(index, index + 1) }, enabled = index < player.mediaItemCount - 1) { Icon(Icons.Default.KeyboardArrowDown, stringResource(R.string.move_down)) }
-                                    IconButton(onClick = { player.removeMediaItem(index) }) { Icon(Icons.Default.Close, stringResource(R.string.delete), tint = MaterialTheme.colorScheme.error) }
+                                }
+                            }
+                        }
+                        savedQueueStatus?.let { Text(it, color = MaterialTheme.colorScheme.primary, style = MaterialTheme.typography.bodySmall) }
+                        Divider()
+                        val player = controller
+                        if (player == null || player.mediaItemCount == 0) {
+                            Text(stringResource(R.string.queue_empty))
+                        } else {
+                            LazyColumn(Modifier.heightIn(max = 230.dp)) {
+                                items((0 until player.mediaItemCount).toList(), key = { i -> player.getMediaItemAt(i).mediaId + "_" + i }) { index ->
+                                    val item = player.getMediaItemAt(index)
+                                    Row(Modifier.fillMaxWidth().padding(vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+                                        Column(Modifier.weight(1f)) {
+                                            Text(item.mediaMetadata.title?.toString() ?: stringResource(R.string.untitled_track), maxLines = 1, overflow = TextOverflow.Ellipsis)
+                                            Text(if (index == player.currentMediaItemIndex) context.getString(R.string.queue_now_playing) else context.getString(R.string.queue_position, index + 1), color = if (index == player.currentMediaItemIndex) Gold else Color.Gray, fontSize = 11.sp)
+                                        }
+                                        IconButton(onClick = { if (index > 0) player.moveMediaItem(index, index - 1) }, enabled = index > 0) { Icon(Icons.Default.KeyboardArrowUp, stringResource(R.string.move_up)) }
+                                        IconButton(onClick = { if (index < player.mediaItemCount - 1) player.moveMediaItem(index, index + 1) }, enabled = index < player.mediaItemCount - 1) { Icon(Icons.Default.KeyboardArrowDown, stringResource(R.string.move_down)) }
+                                        IconButton(onClick = { player.removeMediaItem(index) }) { Icon(Icons.Default.Close, stringResource(R.string.delete), tint = MaterialTheme.colorScheme.error) }
+                                    }
                                 }
                             }
                         }
