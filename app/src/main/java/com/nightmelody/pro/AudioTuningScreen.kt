@@ -9,20 +9,53 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
+private val bandNames = listOf("زیرِبیس", "بیس", "میانی", "وضوح", "هوا")
+
+@Composable
+private fun EqualizerBand(label: String, value: Float, onValueChange: (Float) -> Unit) {
+    Column(Modifier.fillMaxWidth()) {
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+            Text(label, color = Color.White, fontSize = 13.sp)
+            Text("%+.1f dB".format(value / 100f), color = Color(0xFFE6C47A), fontSize = 12.sp)
+        }
+        Slider(
+            value = value,
+            onValueChange = onValueChange,
+            valueRange = -1500f..1500f,
+            colors = SliderDefaults.colors(
+                thumbColor = Color(0xFFE6C47A),
+                activeTrackColor = Color(0xFF9A67FF),
+                inactiveTrackColor = Color.DarkGray
+            )
+        )
+    }
+}
+
 @Composable
 fun AudioTuningScreen(modifier: Modifier = Modifier) {
     val context = LocalContext.current
-    val prefs = remember { context.getSharedPreferences("night_melody_audio_effects", android.content.Context.MODE_PRIVATE) }
+    val prefs = remember {
+        context.getSharedPreferences("night_melody_audio_effects", android.content.Context.MODE_PRIVATE)
+    }
     var preset by remember { mutableStateOf(prefs.getString("preset", "Flat") ?: "Flat") }
     var bass by remember { mutableFloatStateOf(prefs.getInt("bass", 0).toFloat()) }
     var spatial by remember { mutableFloatStateOf(prefs.getInt("spatial", 0).toFloat()) }
     var loudness by remember { mutableFloatStateOf(prefs.getInt("loudness", 0).toFloat()) }
+    val bands = remember {
+        mutableStateListOf<Float>().apply {
+            addAll((0..4).map { prefs.getInt("band_$it", 0).toFloat() })
+        }
+    }
+    var customBands by remember { mutableStateOf(prefs.getBoolean("custom_bands_enabled", false)) }
     var menu by remember { mutableStateOf(false) }
 
     Column(modifier.fillMaxSize().padding(vertical = 10.dp)) {
         Text("تنظیم صدای واقعی", color = Color.White, fontSize = 21.sp)
-        Text("افکت‌ها روی Audio Session دستگاه اعمال می‌شوند؛ پشتیبانی به سخت‌افزار و نسخهٔ اندروید بستگی دارد.", color = Color.Gray, fontSize = 12.sp)
-        Spacer(Modifier.height(18.dp))
+        Text(
+            "اکولایزر و افکت‌ها روی Audio Session فعال اعمال می‌شوند؛ تعداد باندهای سخت‌افزاری ممکن است متفاوت باشد.",
+            color = Color.Gray, fontSize = 12.sp
+        )
+        Spacer(Modifier.height(16.dp))
         Text("پروفایل اکولایزر", color = Color(0xFFE6C47A))
         Box {
             OutlinedButton(onClick = { menu = true }) { Text(preset) }
@@ -30,37 +63,74 @@ fun AudioTuningScreen(modifier: Modifier = Modifier) {
                 listOf("Flat", "Bass", "Vocal", "Classical", "Jazz").forEach { option ->
                     DropdownMenuItem(text = { Text(option) }, onClick = {
                         preset = option
-                        prefs.edit().putString("preset", option).apply()
+                        customBands = false
+                        prefs.edit().putString("preset", option)
+                            .putBoolean("custom_bands_enabled", false).apply()
                         menu = false
                     })
                 }
             }
         }
-        Spacer(Modifier.height(18.dp))
+
+        Spacer(Modifier.height(12.dp))
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+            Text("تنظیم دستی پنج‌باندی", color = Color.White, fontSize = 15.sp)
+            Switch(checked = customBands, onCheckedChange = {
+                customBands = it
+                prefs.edit().putBoolean("custom_bands_enabled", it).apply()
+            })
+        }
+        Text(
+            "مقادیر این پنج ناحیه به تعداد باندهای اکولایزر دستگاه نگاشت می‌شوند.",
+            color = Color.Gray, fontSize = 11.sp
+        )
+        bandNames.forEachIndexed { index, name ->
+            EqualizerBand(name, bands[index]) { value ->
+                bands[index] = value
+                customBands = true
+                prefs.edit().putBoolean("custom_bands_enabled", true)
+                    .putInt("band_$index", value.toInt()).apply()
+            }
+        }
+
+        Spacer(Modifier.height(8.dp))
         Text("تقویت بیس", color = Color.White)
         Slider(value = bass, onValueChange = {
             bass = it
             prefs.edit().putInt("bass", it.toInt()).apply()
         }, valueRange = 0f..1000f)
-        Text(bass.toInt().toString() + " / 1000", color = Color.Gray, fontSize = 11.sp)
-        Spacer(Modifier.height(10.dp))
+        Text("${bass.toInt()} / 1000", color = Color.Gray, fontSize = 11.sp)
+
+        Spacer(Modifier.height(6.dp))
         Text("صدای فضایی", color = Color.White)
         Slider(value = spatial, onValueChange = {
             spatial = it
             prefs.edit().putInt("spatial", it.toInt()).apply()
         }, valueRange = 0f..1000f)
-        Text(spatial.toInt().toString() + " / 1000", color = Color.Gray, fontSize = 11.sp)
-        Spacer(Modifier.height(10.dp))
+        Text("${spatial.toInt()} / 1000", color = Color.Gray, fontSize = 11.sp)
+
+        Spacer(Modifier.height(6.dp))
         Text("متعادل‌سازی بلندی صدا", color = Color.White)
         Slider(value = loudness, onValueChange = {
             loudness = it
             prefs.edit().putInt("loudness", it.toInt()).apply()
         }, valueRange = 0f..1200f)
-        Text(loudness.toInt().toString() + " mB", color = Color.Gray, fontSize = 11.sp)
-        Spacer(Modifier.height(14.dp))
+        Text("${loudness.toInt()} mB", color = Color.Gray, fontSize = 11.sp)
+
+        Spacer(Modifier.height(12.dp))
         OutlinedButton(onClick = {
-            preset = "Flat"; bass = 0f; spatial = 0f; loudness = 0f
-            prefs.edit().putString("preset", "Flat").putInt("bass", 0).putInt("spatial", 0).putInt("loudness", 0).apply()
+            preset = "Flat"
+            bass = 0f
+            spatial = 0f
+            loudness = 0f
+            customBands = false
+            for (index in bands.indices) bands[index] = 0f
+            prefs.edit().putString("preset", "Flat")
+                .putBoolean("custom_bands_enabled", false)
+                .putInt("bass", 0).putInt("spatial", 0).putInt("loudness", 0)
+                .apply {
+                    for (index in 0..4) putInt("band_$index", 0)
+                }.apply()
         }) { Text("بازنشانی تنظیمات صدا") }
     }
 }
