@@ -48,8 +48,9 @@ class PlayerQueueStore(context: Context) {
         val json = JSONArray(prefs.getString("items", "[]") ?: "[]")
         val items = (0 until json.length()).mapNotNull { index ->
             val row = json.optJSONObject(index) ?: return@mapNotNull null
-            val uri = row.optString("uri")
-            if (uri.isBlank()) return@mapNotNull null
+            val uri = row.optString("uri").takeIf(::isRestorableAudioUri)
+                ?: return@mapNotNull null
+            val artwork = row.optString("artwork").takeIf(::isRestorableArtworkUri)
             MediaItem.Builder()
                 .setUri(Uri.parse(uri))
                 .setMediaId(row.optString("id"))
@@ -58,17 +59,32 @@ class PlayerQueueStore(context: Context) {
                         .setTitle(row.optString("title"))
                         .setArtist(row.optString("artist"))
                         .setAlbumTitle(row.optString("album"))
-                        .setArtworkUri(Uri.parse(row.optString("artwork")).takeIf { row.optString("artwork").isNotBlank() })
+                        .setArtworkUri(artwork?.let(Uri::parse))
                         .build()
                 ).build()
         }
         if (items.isEmpty()) return null
         QueueSnapshot(
             items = items,
-            index = prefs.getInt("index", 0),
-            positionMs = prefs.getLong("position", 0L),
+            index = prefs.getInt("index", 0).coerceIn(0, items.lastIndex),
+            positionMs = prefs.getLong("position", 0L).coerceAtLeast(0L),
             shuffle = prefs.getBoolean("shuffle", false),
             repeatMode = prefs.getInt("repeat", Player.REPEAT_MODE_OFF)
+                .coerceIn(Player.REPEAT_MODE_OFF, Player.REPEAT_MODE_ALL)
         )
     }.getOrNull()
+
+    private fun isRestorableAudioUri(value: String): Boolean {
+        if (value.isBlank()) return false
+        return runCatching {
+            Uri.parse(value).scheme?.lowercase() in setOf("content", "file")
+        }.getOrDefault(false)
+    }
+
+    private fun isRestorableArtworkUri(value: String): Boolean {
+        if (value.isBlank()) return false
+        return runCatching {
+            Uri.parse(value).scheme?.lowercase() in setOf("content", "file", "android.resource")
+        }.getOrDefault(false)
+    }
 }
