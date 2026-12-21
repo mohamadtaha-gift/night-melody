@@ -4,6 +4,7 @@ import kotlin.math.pow
 import androidx.media3.common.Metadata
 import androidx.media3.common.util.UnstableApi
 import androidx.media3.extractor.metadata.id3.TextInformationFrame
+import androidx.media3.extractor.metadata.vorbis.VorbisComment
 
 enum class ReplayGainMode { OFF, TRACK, ALBUM }
 
@@ -20,6 +21,7 @@ object ReplayGain {
         val values = mutableMapOf<String, String>()
         for (index in 0 until metadata.length()) {
             when (val entry = metadata[index]) {
+                is VorbisComment -> values[entry.key.uppercase()] = entry.value
                 is TextInformationFrame -> {
                     val description = entry.description
                     if (entry.id == "TXXX" && !description.isNullOrBlank()) {
