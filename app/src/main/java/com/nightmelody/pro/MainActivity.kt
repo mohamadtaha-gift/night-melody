@@ -470,8 +470,12 @@ private fun NightMelodyScreen() {
         isNestedDetail = false
     }
 
-    BackHandler(enabled = showNowPlaying || selectedTab !in libraryTabs) {
-        if (showNowPlaying) showNowPlaying = false else selectedTab = AppDestination.TRACKS
+    BackHandler(enabled = showNowPlaying || isNestedDetail || selectedTab !in libraryTabs) {
+        when {
+            showNowPlaying -> showNowPlaying = false
+            isNestedDetail -> isNestedDetail = false
+            else -> selectedTab = AppDestination.TRACKS
+        }
     }
 
     MaterialTheme(
