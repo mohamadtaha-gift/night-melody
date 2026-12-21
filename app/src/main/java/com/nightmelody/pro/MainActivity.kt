@@ -106,6 +106,9 @@ private fun NightMelodyScreen() {
     var selectedWallpaperPhotoUri by remember {
         mutableStateOf(themePreferences.getString("wallpaper_photo", null)?.let(Uri::parse))
     }
+    var glassEffectEnabled by remember {
+        mutableStateOf(themePreferences.getBoolean("glass_effect", true))
+    }
     val wallpaperPhotoBitmap by produceState<android.graphics.Bitmap?>(initialValue = null, key1 = selectedWallpaperPhotoUri) {
         value = loadTrackArtwork(context, selectedWallpaperPhotoUri)
     }
@@ -576,24 +579,24 @@ private fun NightMelodyScreen() {
                 if (!showNowPlaying && !isNestedDetail) {
                     if (selectedTab in libraryTabs) {
                         Surface(
-                            color = Panel.copy(alpha = 0.96f),
-                            tonalElevation = 8.dp,
-                            shadowElevation = 8.dp
+                            color = Panel.copy(alpha = if (glassEffectEnabled) 0.70f else 0.98f),
+                            tonalElevation = if (glassEffectEnabled) 2.dp else 8.dp,
+                            shadowElevation = 6.dp
                         ) {
                             Column(Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 5.dp)) {
                                 Row(
-                                    Modifier.fillMaxWidth().height(48.dp),
+                                    Modifier.fillMaxWidth().height(42.dp),
                                     verticalAlignment = Alignment.CenterVertically
                                 ) {
-                                    Box(
-                                        Modifier.size(34.dp)
-                                            .background(Brush.linearGradient(listOf(Violet, Gold)), RoundedCornerShape(11.dp)),
-                                        contentAlignment = Alignment.Center
-                                    ) { Text("NM", color = Night, fontSize = 12.sp, fontWeight = FontWeight.Black) }
-                                    Spacer(Modifier.width(10.dp))
                                     Column(Modifier.weight(1f)) {
-                                        Text("NIGHT MELODY", color = Gold, fontSize = 10.sp, letterSpacing = 1.8.sp, fontWeight = FontWeight.Bold)
-                                        Text("PRO", color = Color.White, fontSize = 17.sp, lineHeight = 19.sp, fontWeight = FontWeight.ExtraBold)
+                                        Text("NIGHT MELODY", color = Gold, fontSize = 13.sp, letterSpacing = 1.25.sp, fontWeight = FontWeight.Bold)
+                                        Text(
+                                            stringResource(selectedTab.titleRes),
+                                            color = Color.White.copy(alpha = 0.78f),
+                                            fontSize = 11.sp,
+                                            maxLines = 1,
+                                            overflow = TextOverflow.Ellipsis
+                                        )
                                     }
                                     IconButton(onClick = { showSearch = !showSearch; if (!showSearch) query = "" }) {
                                         Icon(
@@ -615,6 +618,31 @@ private fun NightMelodyScreen() {
                                     }
                                     IconButton(onClick = { selectedTab = AppDestination.SETTINGS; showSearch = false }) {
                                         Icon(Icons.Default.Settings, stringResource(R.string.settings), tint = Color.White)
+                                    }
+                                }
+                                ScrollableTabRow(
+                                    selectedTabIndex = libraryTabOrder.indexOf(selectedTab).coerceAtLeast(0),
+                                    modifier = Modifier.fillMaxWidth().height(42.dp),
+                                    edgePadding = 0.dp,
+                                    containerColor = Color.Transparent,
+                                    contentColor = Gold,
+                                    divider = {}
+                                ) {
+                                    libraryTabOrder.forEach { destination ->
+                                        Tab(
+                                            selected = selectedTab == destination,
+                                            onClick = { selectedTab = destination; showSearch = false; query = "" },
+                                            text = {
+                                                Text(
+                                                    stringResource(destination.titleRes),
+                                                    maxLines = 1,
+                                                    fontSize = 12.sp,
+                                                    fontWeight = if (selectedTab == destination) FontWeight.Bold else FontWeight.Medium
+                                                )
+                                            },
+                                            selectedContentColor = Gold,
+                                            unselectedContentColor = Color.White.copy(alpha = 0.72f)
+                                        )
                                     }
                                 }
                                 if (showSearch) {
@@ -870,6 +898,11 @@ private fun NightMelodyScreen() {
                             themePreferences.edit().putString("theme_id", themeId).apply()
                         },
                         selectedWallpaperId = selectedWallpaperId,
+                        glassEffectEnabled = glassEffectEnabled,
+                        onGlassEffectChanged = { enabled ->
+                            glassEffectEnabled = enabled
+                            themePreferences.edit().putBoolean("glass_effect", enabled).apply()
+                        },
                         onWallpaperSelected = { wallpaperId ->
                             selectedWallpaperId = wallpaperId
                             selectedWallpaperPhotoUri = null
