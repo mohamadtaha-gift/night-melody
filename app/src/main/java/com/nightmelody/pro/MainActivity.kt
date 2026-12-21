@@ -516,12 +516,17 @@ private fun NightMelodyScreen() {
 
     val backAction = resolveNavigationBackAction(
         showNowPlaying = showNowPlaying,
+        showSearch = showSearch,
         isNestedDetail = isNestedDetail,
         isLibraryTab = selectedTab in libraryTabs
     )
     BackHandler(enabled = backAction != NavigationBackAction.NONE) {
         when (backAction) {
             NavigationBackAction.DISMISS_NOW_PLAYING -> showNowPlaying = false
+            NavigationBackAction.DISMISS_SEARCH -> {
+                showSearch = false
+                query = ""
+            }
             NavigationBackAction.POP_DETAIL -> isNestedDetail = false
             NavigationBackAction.RETURN_TO_TRACKS -> selectedTab = AppDestination.TRACKS
             NavigationBackAction.NONE -> Unit
