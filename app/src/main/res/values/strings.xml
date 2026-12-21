@@ -138,4 +138,9 @@
     <string name="preset_vocal">Vocal</string>
     <string name="preset_classical">Classical</string>
     <string name="preset_jazz">Jazz</string>
+    <string name="music_sites">Music sites</string>
+    <string name="musicdel_site">MusicDel</string>
+    <string name="kashoob_site">Kashoob · Religious audio</string>
+    <string name="favorite_artist_updates">New releases from your favorite artists</string>
+    <string name="favorite_artist_updates_note">Choose an artist to search MusicDel for recent releases. Results open online; availability depends on the website.</string>
 </resources>
