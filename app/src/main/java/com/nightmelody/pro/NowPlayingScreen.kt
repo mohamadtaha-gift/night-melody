@@ -15,6 +15,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ArrowBack
+import androidx.compose.material.icons.filled.Image
 import androidx.compose.material.icons.filled.PauseCircleFilled
 import androidx.compose.material.icons.filled.PlayCircleFilled
 import androidx.compose.material.icons.filled.Repeat
@@ -57,6 +58,7 @@ fun NowPlayingScreen(
     speed: Float,
     onSpeedChange: (Float) -> Unit,
     onBack: () -> Unit,
+    onChooseArtwork: () -> Unit,
     onPlayPause: () -> Unit,
     onPrevious: () -> Unit,
     onNext: () -> Unit,
@@ -112,7 +114,7 @@ fun NowPlayingScreen(
             Spacer(Modifier.weight(1f))
             Text("NOW PLAYING", color = MaterialTheme.colorScheme.secondary, letterSpacing = 2.sp, fontSize = 15.sp, fontWeight = FontWeight.Bold)
             Spacer(Modifier.weight(1f))
-            Spacer(Modifier.width(42.dp))
+            IconButton(onClick = onChooseArtwork) { Icon(Icons.Default.Image, stringResource(R.string.album_artwork), tint = MaterialTheme.colorScheme.secondary) }
         }
         Spacer(Modifier.weight(1f))
         Box(Modifier.size(discSize + 36.dp), contentAlignment = Alignment.Center) {
