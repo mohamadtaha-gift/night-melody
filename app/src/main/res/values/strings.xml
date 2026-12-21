@@ -171,4 +171,8 @@
     <string name="search_apple_catalog">Apple catalog</string>
     <string name="download_source_notice">Download options are shown by each source. Night Melody does not auto-download from these sites until a verified, authorized download interface is available.</string>
     <string name="choose_wallpaper_photo">Choose a photo from your device</string>
+    <string name="playlist_track_count">%1$d tracks</string>
+    <string name="playlist_artwork">Choose playlist cover</string>
+    <string name="rename_playlist">Rename playlist</string>
+    <string name="save">Save</string>
 </resources>
