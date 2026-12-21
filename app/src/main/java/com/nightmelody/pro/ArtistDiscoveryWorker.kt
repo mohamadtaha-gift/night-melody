@@ -43,7 +43,9 @@ internal class ArtistDiscoveryWorker(
             val prefs = applicationContext.getSharedPreferences("night_melody_discovery", Context.MODE_PRIVATE)
             val previous = prefs.getStringSet("notified_tracks", emptySet()).orEmpty()
             val newFingerprints = fingerprints - previous
-            if (newFingerprints.isNotEmpty()) {
+            val notificationsAllowed = Build.VERSION.SDK_INT < 33 ||
+                ContextCompat.checkSelfPermission(applicationContext, Manifest.permission.POST_NOTIFICATIONS) == PackageManager.PERMISSION_GRANTED
+            if (newFingerprints.isNotEmpty() && notificationsAllowed) {
                 val newTracks = missing.filter { fingerprint(it) in newFingerprints }
                 val newArtistCount = discoveries.count { result -> result.missingTracks.any { fingerprint(it) in newFingerprints } }
                 notifyNewFindings(newTracks.size, newArtistCount)
