@@ -151,4 +151,9 @@
     <string name="theme_blue">أزرق منتصف الليل</string>
     <string name="theme_amber">كهرماني</string>
     <string name="preset_custom">مخصص</string>
+    <string name="artist_sources_title">ابحث عن %1$s عبر مصادر الموسيقى</string>
+    <string name="search_musicdel">البحث في MusicDel</string>
+    <string name="search_kashoob">البحث في Kashoob</string>
+    <string name="search_apple_catalog">كتالوج Apple</string>
+    <string name="download_source_notice">يعرض كل مصدر خيارات التنزيل الخاصة به. لن ينزّل Night Melody تلقائياً من هذه المواقع قبل التحقق من وجود واجهة تنزيل موثوقة ومصرّح بها.</string>
 </resources>
