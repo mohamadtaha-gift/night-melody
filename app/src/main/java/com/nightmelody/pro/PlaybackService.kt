@@ -1,22 +1,34 @@
 package com.nightmelody.pro
 
+import android.net.Uri
+import android.os.Handler
+import android.os.Looper
+import android.util.Log
 import androidx.media3.common.AudioAttributes
 import androidx.media3.common.C
 import androidx.media3.common.MediaItem
+import androidx.media3.common.MediaMetadata
 import androidx.media3.common.Player
 import androidx.media3.exoplayer.ExoPlayer
+import androidx.media3.session.MediaLibraryService
 import androidx.media3.session.MediaSession
-import androidx.media3.session.MediaSessionService
-import android.util.Log
-import androidx.media3.common.PlaybackException
-import android.os.Handler
-import android.os.Looper
+import com.google.common.collect.ImmutableList
+import com.google.common.util.concurrent.ListenableFuture
+import com.google.common.util.concurrent.SettableFuture
+import java.util.concurrent.Executors
 
-class PlaybackService : MediaSessionService() {
-    private var mediaSession: MediaSession? = null
+/**
+ * Owns the playback engine and exposes a browsable media tree to system clients
+ * (including Android Auto). All MediaStore work is kept off the main thread.
+ */
+class PlaybackService : MediaLibraryService() {
+    private var mediaLibrarySession: MediaLibrarySession? = null
     private var player: ExoPlayer? = null
     private lateinit var queueStore: PlayerQueueStore
     private val effects = AudioEffectsController()
+    private val ioExecutor = Executors.newSingleThreadExecutor { runnable ->
+        Thread(runnable, "NightMelody-MediaLibrary").apply { isDaemon = true }
+    }
     private val progressSaveHandler = Handler(Looper.getMainLooper())
     private val progressSaveTask = object : Runnable {
         override fun run() {
@@ -32,6 +44,125 @@ class PlaybackService : MediaSessionService() {
         runCatching { effects.applySavedSettings(this) }
     }
 
+    @Volatile private var cachedTracks: List<MusicTrack> = emptyList()
+    @Volatile private var tracksLoadedAtMs: Long = 0L
+
+    private val libraryCallback = object : MediaLibrarySession.Callback {
+        override fun onGetLibraryRoot(
+            session: MediaLibrarySession,
+            browser: MediaSession.ControllerInfo,
+            params: LibraryParams?
+        ): ListenableFuture<LibraryResult<MediaItem>> {
+            val root = browsableItem(ROOT_ID, getString(R.string.app_name))
+            return submit { LibraryResult.ofItem(root, params) }
+        }
+
+        override fun onGetChildren(
+            session: MediaLibrarySession,
+            browser: MediaSession.ControllerInfo,
+            parentId: String,
+            page: Int,
+            pageSize: Int,
+            params: LibraryParams?
+        ): ListenableFuture<LibraryResult<ImmutableList<MediaItem>>> = submit {
+            val tracks = loadTracksCached()
+            val children = when {
+                parentId == ROOT_ID -> listOf(
+                    browsableItem(TRACKS_ID, getString(R.string.nav_tracks)),
+                    browsableItem(ALBUMS_ID, getString(R.string.nav_albums)),
+                    browsableItem(ARTISTS_ID, getString(R.string.nav_artists)),
+                    browsableItem(FOLDERS_ID, getString(R.string.nav_folders))
+                )
+                parentId == TRACKS_ID -> tracks.map { it.toMediaItem() }
+                parentId == ALBUMS_ID -> tracks
+                    .distinctBy { it.album to it.artist }
+                    .sortedWith(compareBy(String.CASE_INSENSITIVE_ORDER) { it.album }.thenBy { it.artist })
+                    .map { browsableItem(albumId(it.album, it.artist), it.album, it.artist) }
+                parentId == ARTISTS_ID -> tracks.map { it.artist }.distinct()
+                    .sortedWith(String.CASE_INSENSITIVE_ORDER)
+                    .map { browsableItem(artistId(it), it, getString(R.string.nav_artists)) }
+                parentId == FOLDERS_ID -> tracks.mapNotNull { it.folderPath }.distinct()
+                    .sortedWith(String.CASE_INSENSITIVE_ORDER)
+                    .map { browsableItem(folderId(it), it.substringAfterLast('/'), it) }
+                parentId.startsWith(ALBUM_PREFIX) -> {
+                    val parts = parentId.split(':', limit = 3)
+                    if (parts.size == 3) {
+                        val album = Uri.decode(parts[1])
+                        val artist = Uri.decode(parts[2])
+                        tracks.filter { it.album == album && it.artist == artist }.map { it.toMediaItem() }
+                    } else emptyList()
+                }
+                parentId.startsWith(ARTIST_PREFIX) -> {
+                    val artist = Uri.decode(parentId.removePrefix(ARTIST_PREFIX))
+                    tracks.filter { it.artist == artist }.map { it.toMediaItem() }
+                }
+                parentId.startsWith(FOLDER_PREFIX) -> {
+                    val folder = Uri.decode(parentId.removePrefix(FOLDER_PREFIX))
+                    tracks.filter { it.folderPath == folder }.map { it.toMediaItem() }
+                }
+                else -> emptyList()
+            }
+            val safePage = page.coerceAtLeast(0)
+            val safeSize = pageSize.coerceAtLeast(0)
+            val paged = if (safeSize == Int.MAX_VALUE) children.drop(safePage) else children.drop(safePage * safeSize).take(safeSize)
+            LibraryResult.ofItemList(ImmutableList.copyOf(paged), params)
+        }
+
+        override fun onGetItem(
+            session: MediaLibrarySession,
+            browser: MediaSession.ControllerInfo,
+            mediaId: String
+        ): ListenableFuture<LibraryResult<MediaItem>> = submit {
+            val item = when (mediaId) {
+                ROOT_ID -> browsableItem(ROOT_ID, getString(R.string.app_name))
+                TRACKS_ID -> browsableItem(TRACKS_ID, getString(R.string.nav_tracks))
+                ALBUMS_ID -> browsableItem(ALBUMS_ID, getString(R.string.nav_albums))
+                ARTISTS_ID -> browsableItem(ARTISTS_ID, getString(R.string.nav_artists))
+                FOLDERS_ID -> browsableItem(FOLDERS_ID, getString(R.string.nav_folders))
+                else -> loadTracksCached().firstOrNull { it.id.toString() == mediaId }?.toMediaItem()
+            }
+            if (item == null) LibraryResult.ofError(LibraryResult.RESULT_ERROR_BAD_VALUE)
+            else LibraryResult.ofItem(item)
+        }
+
+        override fun onGetSearchResult(
+            session: MediaLibrarySession,
+            browser: MediaSession.ControllerInfo,
+            query: String,
+            page: Int,
+            pageSize: Int,
+            params: LibraryParams?
+        ): ListenableFuture<LibraryResult<ImmutableList<MediaItem>>> = submit {
+            val normalized = query.trim()
+            val matches = if (normalized.isEmpty()) emptyList() else loadTracksCached().filter { track ->
+                track.title.contains(normalized, ignoreCase = true) ||
+                    track.artist.contains(normalized, ignoreCase = true) ||
+                    track.album.contains(normalized, ignoreCase = true)
+            }.map { it.toMediaItem() }
+            val start = (page.coerceAtLeast(0).toLong() * pageSize.coerceAtLeast(0)).coerceAtMost(Int.MAX_VALUE.toLong()).toInt()
+            val result = if (pageSize == Int.MAX_VALUE) matches.drop(start) else matches.drop(start).take(pageSize.coerceAtLeast(0))
+            LibraryResult.ofItemList(ImmutableList.copyOf(result), params)
+        }
+
+        override fun onAddMediaItems(
+            mediaSession: MediaSession,
+            controller: MediaSession.ControllerInfo,
+            mediaItems: MutableList<MediaItem>
+        ): ListenableFuture<MutableList<MediaItem>> = submit {
+            val tracks = loadTracksCached()
+            mediaItems.flatMap { requested ->
+                val selected = tracks.firstOrNull { it.id.toString() == requested.mediaId }
+                if (selected == null) {
+                    listOf(requested)
+                } else {
+                    val albumQueue = tracks.filter { it.album == selected.album && it.artist == selected.artist }
+                    val following = albumQueue.filter { it.id != selected.id }
+                    listOf(selected.toMediaItem()) + following.map { it.toMediaItem() }
+                }
+            }.toMutableList()
+        }
+    }
+
     override fun onCreate() {
         super.onCreate()
         queueStore = PlayerQueueStore(this)
@@ -42,7 +173,7 @@ class PlaybackService : MediaSessionService() {
             setHandleAudioBecomingNoisy(true)
             setWakeMode(C.WAKE_MODE_LOCAL)
             addListener(object : Player.Listener {
-                override fun onPlayerError(error: PlaybackException) {
+                override fun onPlayerError(error: androidx.media3.common.PlaybackException) {
                     Log.e("NightMelodyPlayback", "PlaybackService player error code=${error.errorCode}", error)
                 }
                 override fun onMediaItemTransition(mediaItem: MediaItem?, reason: Int) = saveProgress()
@@ -70,9 +201,45 @@ class PlaybackService : MediaSessionService() {
             })
         }
         player = exo
-        mediaSession = MediaSession.Builder(this, exo).build()
+        mediaLibrarySession = MediaLibrarySession.Builder(this, exo, libraryCallback).build()
         restoreQueue(exo)
     }
+
+    private fun <T> submit(block: () -> T): ListenableFuture<T> {
+        val future = SettableFuture.create<T>()
+        ioExecutor.execute {
+            try {
+                future.set(block())
+            } catch (failure: Exception) {
+                Log.e("NightMelodyLibrary", "Media library request failed", failure)
+                future.setException(failure)
+            }
+        }
+        return future
+    }
+
+    private fun loadTracksCached(): List<MusicTrack> {
+        val now = android.os.SystemClock.elapsedRealtime()
+        if (cachedTracks.isNotEmpty() && now - tracksLoadedAtMs < CACHE_TTL_MS) return cachedTracks
+        val loaded = MusicRepository(this).loadTracks()
+        cachedTracks = loaded
+        tracksLoadedAtMs = now
+        return loaded
+    }
+
+    private fun browsableItem(id: String, title: String, subtitle: String? = null): MediaItem =
+        MediaItem.Builder()
+            .setMediaId(id)
+            .setMediaMetadata(
+                MediaMetadata.Builder()
+                    .setTitle(title)
+                    .setSubtitle(subtitle)
+                    .setIsBrowsable(true)
+                    .setIsPlayable(false)
+                    .setMediaType(MediaMetadata.MEDIA_TYPE_FOLDER_MIXED)
+                    .build()
+            )
+            .build()
 
     private fun restoreQueue(exo: ExoPlayer) {
         val snapshot = queueStore.load() ?: return
@@ -95,7 +262,7 @@ class PlaybackService : MediaSessionService() {
         runCatching { queueStore.saveProgress(exo) }
     }
 
-    override fun onGetSession(controllerInfo: MediaSession.ControllerInfo): MediaSession? = mediaSession
+    override fun onGetSession(controllerInfo: MediaSession.ControllerInfo): MediaLibrarySession? = mediaLibrarySession
 
     override fun onTaskRemoved(rootIntent: android.content.Intent?) {
         persist()
@@ -107,10 +274,27 @@ class PlaybackService : MediaSessionService() {
         persist()
         audioPrefs.unregisterOnSharedPreferenceChangeListener(audioSettingsListener)
         effects.release()
-        mediaSession?.release()
-        mediaSession = null
+        mediaLibrarySession?.release()
+        mediaLibrarySession = null
         player?.release()
         player = null
+        ioExecutor.shutdown()
         super.onDestroy()
+    }
+
+    private companion object {
+        const val ROOT_ID = "night_melody_root"
+        const val TRACKS_ID = "night_melody_tracks"
+        const val ALBUMS_ID = "night_melody_albums"
+        const val ARTISTS_ID = "night_melody_artists"
+        const val FOLDERS_ID = "night_melody_folders"
+        const val ALBUM_PREFIX = "album:"
+        const val ARTIST_PREFIX = "artist:"
+        const val FOLDER_PREFIX = "folder:"
+        const val CACHE_TTL_MS = 30_000L
+
+        fun albumId(album: String, artist: String) = "album:${Uri.encode(album)}:${Uri.encode(artist)}"
+        fun artistId(artist: String) = "artist:${Uri.encode(artist)}"
+        fun folderId(folder: String) = "folder:${Uri.encode(folder)}"
     }
 }
