@@ -30,7 +30,18 @@ class PlayerQueueStore(context: Context) {
             itemCount = player.mediaItemCount,
             currentIndex = player.currentMediaItemIndex,
             maxItems = MAX_QUEUE_ITEMS
-        ) ?: return
+        ) ?: run {
+            if (player.mediaItemCount == 0) {
+                prefs.edit()
+                    .putString("items", "[]")
+                    .putInt("index", 0)
+                    .putInt("window_start", 0)
+                    .putInt("window_size", 0)
+                    .putLong("position", 0L)
+                    .apply()
+            }
+            return
+        }
         val items = JSONArray()
         for (index in window.startIndex until window.endExclusive) {
             val item = player.getMediaItemAt(index)
