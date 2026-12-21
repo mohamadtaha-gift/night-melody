@@ -86,7 +86,10 @@ fun LibraryGroupsScreen(
     val groupListState = rememberLazyListState()
     val detailListState = rememberLazyListState()
     val selectedTracks = selectedGroup?.let { grouped[it].orEmpty() }.orEmpty()
-    LaunchedEffect(selectedGroup) { onDetailChanged(selectedGroup != null) }
+    LaunchedEffect(selectedGroup) {
+        if (selectedGroup != null) detailListState.scrollToItem(0)
+        onDetailChanged(selectedGroup != null)
+    }
     BackHandler(enabled = selectedGroup != null) { selectedGroup = null }
     val heading = when (destination) {
         AppDestination.ALBUMS -> stringResource(R.string.heading_albums)
