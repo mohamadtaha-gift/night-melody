@@ -191,7 +191,12 @@ private fun NightMelodyScreen() {
             "هنرمند" -> list.sortedBy { it.artist.lowercase() }
             "آلبوم" -> list.sortedWith(compareBy<MusicTrack> { it.album.lowercase() }.thenBy { it.title.lowercase() })
             "محبوب‌ترین" -> list.sortedByDescending { collections.playCount(it.id) }
-            "تازه‌پخش‌شده" -> list.sortedByDescending { if (collections.lastPlayedTrack() == it.id) 1 else 0 }
+            "تازه‌پخش‌شده" -> {
+                val recentOrder = collections.recentlyPlayed()
+                    .withIndex()
+                    .associate { entry -> entry.value to entry.index }
+                list.sortedBy { recentOrder[it.id] ?: Int.MAX_VALUE }
+            }
             "مدت‌زمان" -> list.sortedByDescending { it.durationMs }
             else -> list.sortedBy { it.title.lowercase() }
         }
@@ -230,7 +235,6 @@ private fun NightMelodyScreen() {
             currentTitle = selectedTrack.title
             currentArtist = selectedTrack.artist
             currentArtwork = selectedTrack.albumArtUri
-            collections.recordPlay(selectedTrack.id)
         } catch (failure: RuntimeException) {
             playbackError = "شروع پخش ممکن نشد؛ دسترسی فایل را بررسی کن یا آهنگ دیگری را امتحان کن."
         }
