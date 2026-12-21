@@ -54,4 +54,17 @@ class QueueRestorePolicyTest {
             QueueRestorePolicy.select(-1, 45_000L, listOf(2, 6))
         )
     }
+
+    @Test
+    fun boundedWindowKeepsCurrentTrackAndRespectsLimit() {
+        assertEquals(QueueWindow(4_500, 5_500, 500), QueueRestorePolicy.window(20_000, 5_000, 1_000))
+        assertEquals(QueueWindow(0, 100, 0), QueueRestorePolicy.window(100, 0, 1_000))
+        assertEquals(QueueWindow(900, 1_000, 99), QueueRestorePolicy.window(1_000, 999, 100))
+    }
+
+    @Test
+    fun invalidQueueWindowInputsReturnNull() {
+        assertNull(QueueRestorePolicy.window(0, 0, 100))
+        assertNull(QueueRestorePolicy.window(10, 2, 0))
+    }
 }
