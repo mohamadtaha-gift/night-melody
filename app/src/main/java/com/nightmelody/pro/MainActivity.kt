@@ -130,6 +130,7 @@ private fun NightMelodyScreen() {
             override fun onIsPlayingChanged(playing: Boolean) { isPlaying = playing }
             override fun onMediaItemTransition(mediaItem: MediaItem?, reason: Int) {
                 currentTrackId = mediaItem?.mediaId?.toLongOrNull() ?: -1L
+                if (currentTrackId > 0L) collections.recordPlay(currentTrackId)
             }
             override fun onMediaMetadataChanged(mediaMetadata: MediaMetadata) {
                 currentTitle = mediaMetadata.title?.toString() ?: "در حال پخش"
@@ -251,7 +252,7 @@ private fun NightMelodyScreen() {
                     }
                     Spacer(Modifier.height(8.dp))
                     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceAround) {
-                        listOf("خانه", "آهنگ‌ها", "پلی‌لیست", "متن", "مرورگر", "تنظیمات").forEach { tab ->
+                        listOf("خانه", "آهنگ‌ها", "تاریخچه", "پلی‌لیست", "متن", "مرورگر", "تنظیمات").forEach { tab ->
                             Text(
                                 tab, color = if (selectedTab == tab) Gold else Color.LightGray,
                                 fontSize = 11.sp, fontWeight = if (selectedTab == tab) FontWeight.Bold else FontWeight.Normal,
