@@ -456,6 +456,14 @@ private fun NightMelodyScreen() {
         AppDestination.ARTISTS, AppDestination.FOLDERS, AppDestination.HISTORY
     )
     val libraryTabs = libraryTabOrder.toSet()
+
+    // A detail screen can leave composition when navigation changes. Clear its
+    // chrome state here so a stale detail flag cannot hide the destination header
+    // or bottom navigation after returning to another tab.
+    LaunchedEffect(selectedTab) {
+        isNestedDetail = false
+    }
+
     BackHandler(enabled = showNowPlaying || selectedTab !in libraryTabs) {
         if (showNowPlaying) showNowPlaying = false else selectedTab = AppDestination.TRACKS
     }
