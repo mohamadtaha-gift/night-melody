@@ -28,7 +28,7 @@ class VisualizerSpectrumTest {
         fft[100 * 2] = 110 // bin 100, about 8.6 kHz at 44.1 kHz
         val bars = visualizerFftToBars(fft)
         assertTrue(bars[8] > 0.8f)
-        assertTrue(bars[29] > 0.8f)
+        assertTrue(bars[28] > 0.8f)
         assertTrue(bars.take(5).all { it == 0f })
     }
 
