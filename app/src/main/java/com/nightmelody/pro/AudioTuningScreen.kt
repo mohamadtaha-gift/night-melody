@@ -465,6 +465,7 @@ private fun LiveAudioSpectrum(modifier: Modifier = Modifier) {
 
 @Composable
 private fun AudioControlSlider(
+    label: String,
     value: Float,
     valueRange: ClosedFloatingPointRange<Float>,
     onValueChange: (Float) -> Unit,
@@ -500,6 +501,7 @@ private fun AudioControlSlider(
                 }
             }
             .semantics {
+                contentDescription = label
                 progressBarRangeInfo = ProgressBarRangeInfo(
                     value.coerceIn(valueRange),
                     valueRange
@@ -583,6 +585,7 @@ private fun AudioControlCard(
             }
         }
         AudioControlSlider(
+            label = title,
             value = value,
             valueRange = valueRange,
             onValueChange = onValueChange
@@ -641,7 +644,10 @@ fun AudioTuningScreen(modifier: Modifier = Modifier) {
                     )
                 }
                 Box {
-                    FilledTonalButton(onClick = { menu = true }) {
+                    FilledTonalButton(
+                        onClick = { menu = true },
+                        shape = RoundedCornerShape(14.dp)
+                    ) {
                         Text(stringResource(presetNameRes(preset)))
                     }
                     DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
@@ -676,7 +682,9 @@ fun AudioTuningScreen(modifier: Modifier = Modifier) {
                     Text(stringResource(R.string.equalizer_bands), color = MaterialTheme.colorScheme.onSurface, style = MaterialTheme.typography.titleMedium)
                     Text(stringResource(R.string.equalizer_bands_note), color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 11.sp)
                 }
-                Switch(checked = customBands, onCheckedChange = { enabled ->
+                Switch(
+                    checked = customBands,
+                    onCheckedChange = { enabled ->
                     if (enabled) {
                         // Snapshot the audible curve before custom mode; stale saved values
                         // must never replace the currently selected preset with zeros.
@@ -692,7 +700,14 @@ fun AudioTuningScreen(modifier: Modifier = Modifier) {
                             curve.forEachIndexed { index, level -> putInt("band_$index", level * 100) }
                         }.apply()
                     }
-                })
+                    },
+                    colors = SwitchDefaults.colors(
+                        checkedThumbColor = MaterialTheme.colorScheme.onPrimary,
+                        checkedTrackColor = MaterialTheme.colorScheme.primary,
+                        uncheckedThumbColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                        uncheckedTrackColor = MaterialTheme.colorScheme.surfaceVariant
+                    )
+                )
             }
             Spacer(Modifier.height(8.dp))
             LiveAudioSpectrum(Modifier.padding(bottom = 4.dp))
@@ -751,7 +766,8 @@ fun AudioTuningScreen(modifier: Modifier = Modifier) {
                         for (index in 0..4) putInt("band_$index", 0)
                     }.apply()
             },
-            modifier = Modifier.fillMaxWidth()
+            modifier = Modifier.fillMaxWidth(),
+            shape = RoundedCornerShape(16.dp)
         ) { Text(stringResource(R.string.reset_audio)) }
     }
 }
