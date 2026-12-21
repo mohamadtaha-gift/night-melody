@@ -237,4 +237,6 @@
     <string name="discovered_tracks_count">%1$d catalog matches not found in your library</string>
     <string name="discovery_refresh">Refresh</string>
     <string name="open_music_catalog">Open music catalog</string>
+    <string name="sort_most_tracks">Most tracks</string>
+    <string name="sort_alphabetical">Alphabetical</string>
 </resources>
