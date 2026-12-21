@@ -110,7 +110,7 @@ fun NowPlayingScreen(
 
     BoxWithConstraints(Modifier.fillMaxSize()) {
         val compactLayout = maxHeight < 620.dp || maxWidth < 360.dp
-        val discSize = (maxHeight * if (compactLayout) 0.25f else 0.34f).coerceIn(112.dp, 280.dp)
+        val discSize = minOf(maxHeight * if (compactLayout) 0.25f else 0.34f, (maxWidth - 60.dp).coerceAtLeast(96.dp)).coerceIn(96.dp, 280.dp)
         Column(
         Modifier.fillMaxSize().background(
             Brush.verticalGradient(listOf(androidx.compose.ui.graphics.Color(0xFF24143A), androidx.compose.ui.graphics.Color(0xFF090611)))
