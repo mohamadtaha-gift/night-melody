@@ -9,7 +9,7 @@
     <application
         android:localeConfig="@xml/locale_config"
         android:allowBackup="true"
-        android:label="NIGHT MELODY PRO"
+        android:label="@string/app_name"
         android:icon="@mipmap/ic_launcher"
         android:roundIcon="@mipmap/ic_launcher_round"
         android:theme="@android:style/Theme.Material.NoActionBar"
