@@ -34,7 +34,7 @@ import org.json.JSONObject
 fun BrowserScreen(modifier: Modifier = Modifier) {
     val context = LocalContext.current
     var address by remember { mutableStateOf("https://www.google.com") }
-    var pageTitle by remember { mutableStateOf(stringResource(R.string.browser_title)) }
+    var pageTitle by remember { mutableStateOf(context.getString(R.string.browser_title)) }
     var webView by remember { mutableStateOf<WebView?>(null) }
     var bookmarksMenu by remember { mutableStateOf(false) }
     val bookmarks = remember {
