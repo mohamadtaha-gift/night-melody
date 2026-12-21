@@ -46,16 +46,16 @@ jobs:
           yes | "$SDKMANAGER" --licenses
           set -o pipefail
 
-      - name: Install Android 35 platform and build tools
+      - name: Install Android 36 platform and build tools
         env:
           ANDROID_SDK_ROOT: /usr/local/lib/android/sdk
         run: |
           "$ANDROID_SDK_ROOT/cmdline-tools/latest/bin/sdkmanager" "platforms;android-36" "build-tools;36.0.0"
 
-      - name: Set up Gradle 8.11.1
+      - name: Set up Gradle 8.13
         uses: gradle/actions/setup-gradle@v6
         with:
-          gradle-version: "8.11.1"
+          gradle-version: "8.13"
 
       - name: Compile app Kotlin sources
         run: gradle :app:compileDebugKotlin --no-daemon
