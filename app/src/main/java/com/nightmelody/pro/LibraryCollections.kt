@@ -76,7 +76,7 @@ class LibraryCollections(context: Context) {
 
     fun deletePlaylist(name: String) {
         val names = playlists().toMutableSet().apply { remove(name) }
-        prefs.edit().putStringSet("playlist_names", names).remove("playlist_$name").apply()
+        prefs.edit().putStringSet("playlist_names", names).remove("playlist_$name").remove("playlist_art_$name").apply()
     }
 
     fun playlistTrackIds(name: String): List<Long> {
