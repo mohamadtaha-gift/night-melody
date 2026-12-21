@@ -74,8 +74,8 @@ internal fun ResponsiveSettingsScreen(
                         stringResource(R.string.choose_wallpaper_photo)
                     ) { page = SettingsPage.APPEARANCE }
                     SettingsCategoryRow(
-                        stringResource(R.string.language),
-                        stringResource(R.string.language)
+                        stringResource(R.string.language_title),
+                        stringResource(R.string.language_title)
                     ) { page = SettingsPage.LANGUAGE }
                     SettingsCategoryRow(
                         stringResource(R.string.library_backup_title),
