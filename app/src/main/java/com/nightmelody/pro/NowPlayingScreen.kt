@@ -1,0 +1,146 @@
+package com.nightmelody.pro
+
+import android.graphics.Bitmap
+import android.graphics.BitmapFactory
+import android.net.Uri
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.LinearEasing
+import androidx.compose.animation.core.tween
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.ArrowBack
+import androidx.compose.material.icons.filled.PauseCircleFilled
+import androidx.compose.material.icons.filled.PlayCircleFilled
+import androidx.compose.material.icons.filled.Repeat
+import androidx.compose.material.icons.filled.RepeatOne
+import androidx.compose.material.icons.filled.Shuffle
+import androidx.compose.material.icons.filled.SkipNext
+import androidx.compose.material.icons.filled.SkipPrevious
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
+
+@Composable
+fun NowPlayingScreen(
+    title: String,
+    artist: String,
+    artworkUri: Uri?,
+    isPlaying: Boolean,
+    positionMs: Long,
+    durationMs: Long,
+    shuffle: Boolean,
+    repeatMode: Int,
+    onBack: () -> Unit,
+    onPlayPause: () -> Unit,
+    onPrevious: () -> Unit,
+    onNext: () -> Unit,
+    onSeek: (Long) -> Unit,
+    onShuffle: () -> Unit,
+    onRepeat: () -> Unit
+) {
+    val context = LocalContext.current
+    val bitmap by produceState<Bitmap?>(initialValue = null, key1 = artworkUri) {
+        value = if (artworkUri == null) null else withContext(Dispatchers.IO) {
+            runCatching {
+                context.contentResolver.openInputStream(artworkUri)?.use { BitmapFactory.decodeStream(it) }
+            }.getOrNull()
+        }
+    }
+    val rotation = remember { Animatable(0f) }
+    LaunchedEffect(isPlaying) {
+        if (isPlaying) {
+            while (true) {
+                rotation.animateTo(360f, tween(12_000, easing = LinearEasing))
+                rotation.snapTo(0f)
+            }
+        }
+    }
+
+    Column(
+        Modifier.fillMaxSize().background(
+            Brush.verticalGradient(listOf(androidx.compose.ui.graphics.Color(0xFF24143A), androidx.compose.ui.graphics.Color(0xFF090611)))
+        ).padding(horizontal = 22.dp),
+        horizontalAlignment = Alignment.CenterHorizontally
+    ) {
+        Row(Modifier.fillMaxWidth().padding(top = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+            IconButton(onClick = onBack) { Icon(Icons.Default.ArrowBack, "بازگشت", tint = androidx.compose.ui.graphics.Color.White) }
+            Spacer(Modifier.weight(1f))
+            Text("NOW PLAYING", color = androidx.compose.ui.graphics.Color(0xFFE6C47A), letterSpacing = 2.sp, fontSize = 12.sp)
+            Spacer(Modifier.weight(1f))
+            Spacer(Modifier.width(42.dp))
+        }
+        Spacer(Modifier.weight(1f))
+        Box(Modifier.size(300.dp), contentAlignment = Alignment.Center) {
+            Box(
+                Modifier.fillMaxSize().graphicsLayer { rotationZ = rotation.value }
+                    .clip(CircleShape)
+                    .background(Brush.radialGradient(listOf(androidx.compose.ui.graphics.Color(0xFF39333F), androidx.compose.ui.graphics.Color(0xFF08070B))))
+                    .border(2.dp, androidx.compose.ui.graphics.Color(0xFF4B4650), CircleShape),
+                contentAlignment = Alignment.Center
+            ) {
+                repeat(7) { index ->
+                    Box(
+                        Modifier.fillMaxSize((0.96f - index * 0.105f).coerceAtLeast(0.28f))
+                            .border(1.dp, androidx.compose.ui.graphics.Color(0x337E7885), CircleShape)
+                    )
+                }
+                Box(
+                    Modifier.size(132.dp).clip(CircleShape)
+                        .background(Brush.linearGradient(listOf(androidx.compose.ui.graphics.Color(0xFF9A67FF), androidx.compose.ui.graphics.Color(0xFFE6C47A)))),
+                    contentAlignment = Alignment.Center
+                ) {
+                    if (bitmap != null) {
+                        Image(bitmap!!.asImageBitmap(), contentDescription = "Album artwork", modifier = Modifier.fillMaxSize().clip(CircleShape))
+                    } else {
+                        Text("NM", color = androidx.compose.ui.graphics.Color(0xFF090611), fontSize = 34.sp, fontWeight = FontWeight.ExtraBold)
+                    }
+                }
+            }
+            Box(Modifier.size(9.dp).clip(CircleShape).background(androidx.compose.ui.graphics.Color(0xFFE6C47A)))
+        }
+        Spacer(Modifier.weight(1f))
+        Text(title, color = androidx.compose.ui.graphics.Color.White, fontSize = 22.sp, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        Text(artist, color = androidx.compose.ui.graphics.Color(0xFFE6C47A), fontSize = 15.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        Spacer(Modifier.height(20.dp))
+        Slider(
+            value = positionMs.coerceIn(0L, durationMs.coerceAtLeast(1L)).toFloat(),
+            onValueChange = { onSeek(it.toLong()) },
+            valueRange = 0f..durationMs.coerceAtLeast(1L).toFloat(),
+            colors = SliderDefaults.colors(thumbColor = androidx.compose.ui.graphics.Color(0xFFE6C47A), activeTrackColor = androidx.compose.ui.graphics.Color(0xFF9A67FF))
+        )
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+            Text(formatTime(positionMs), color = androidx.compose.ui.graphics.Color.Gray, fontSize = 11.sp)
+            Text(formatTime(durationMs), color = androidx.compose.ui.graphics.Color.Gray, fontSize = 11.sp)
+        }
+        Spacer(Modifier.height(12.dp))
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly, verticalAlignment = Alignment.CenterVertically) {
+            IconButton(onClick = onShuffle) { Icon(Icons.Default.Shuffle, "Shuffle", tint = if (shuffle) androidx.compose.ui.graphics.Color(0xFFE6C47A) else androidx.compose.ui.graphics.Color.Gray) }
+            IconButton(onClick = onPrevious) { Icon(Icons.Default.SkipPrevious, "Previous", tint = androidx.compose.ui.graphics.Color.White, modifier = Modifier.size(34.dp)) }
+            IconButton(onClick = onPlayPause) {
+                Icon(if (isPlaying) Icons.Default.PauseCircleFilled else Icons.Default.PlayCircleFilled, "Play/Pause", tint = androidx.compose.ui.graphics.Color(0xFFE6C47A), modifier = Modifier.size(68.dp))
+            }
+            IconButton(onClick = onNext) { Icon(Icons.Default.SkipNext, "Next", tint = androidx.compose.ui.graphics.Color.White, modifier = Modifier.size(34.dp)) }
+            IconButton(onClick = onRepeat) {
+                Icon(if (repeatMode == 2) Icons.Default.RepeatOne else Icons.Default.Repeat, "Repeat", tint = if (repeatMode == 0) androidx.compose.ui.graphics.Color.Gray else androidx.compose.ui.graphics.Color(0xFFE6C47A))
+            }
+        }
+        Spacer(Modifier.height(34.dp))
+    }
+}
