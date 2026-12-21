@@ -4,6 +4,7 @@ import android.Manifest
 import android.content.ComponentName
 import android.content.pm.PackageManager
 import android.os.Build
+import android.net.Uri
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -67,6 +68,9 @@ private fun NightMelodyScreen() {
     var tracks by remember { mutableStateOf<List<MusicTrack>>(emptyList()) }
     var controller by remember { mutableStateOf<MediaController?>(null) }
     var currentTitle by remember { mutableStateOf("آمادهٔ پخش") }
+    var currentArtist by remember { mutableStateOf("NIGHT MELODY PRO") }
+    var currentArtwork by remember { mutableStateOf<Uri?>(null) }
+    var showNowPlaying by remember { mutableStateOf(false) }
     var isPlaying by remember { mutableStateOf(false) }
     var query by remember { mutableStateOf("") }
     var selectedTab by remember { mutableStateOf("آهنگ‌ها") }
@@ -125,6 +129,8 @@ private fun NightMelodyScreen() {
             }
             override fun onMediaMetadataChanged(mediaMetadata: MediaMetadata) {
                 currentTitle = mediaMetadata.title?.toString() ?: "در حال پخش"
+                currentArtist = mediaMetadata.artist?.toString() ?: "هنرمند ناشناس"
+                currentArtwork = mediaMetadata.artworkUri
             }
         }
         controller?.addListener(listener)
@@ -180,7 +186,7 @@ private fun NightMelodyScreen() {
             },
             bottomBar = {
                 Column(Modifier.background(Panel).padding(horizontal = 14.dp, vertical = 10.dp)) {
-                    Row(verticalAlignment = Alignment.CenterVertically) {
+                    Row(Modifier.fillMaxWidth().clickable { showNowPlaying = true }, verticalAlignment = Alignment.CenterVertically) {
                         Box(
                             Modifier.size(44.dp).background(Brush.linearGradient(listOf(Violet, Gold)), CircleShape),
                             contentAlignment = Alignment.Center
@@ -255,7 +261,33 @@ private fun NightMelodyScreen() {
                 )
                 Text("${tracks.size} آهنگ در دستگاه", color = Gold, fontSize = 12.sp)
                 Spacer(Modifier.height(14.dp))
-                if (selectedTab == "تنظیمات") {
+                if (showNowPlaying) {
+                    NowPlayingScreen(
+                        title = currentTitle,
+                        artist = currentArtist,
+                        artworkUri = currentArtwork,
+                        isPlaying = isPlaying,
+                        positionMs = currentPosition.toLong(),
+                        durationMs = totalDuration.toLong(),
+                        shuffle = shuffleEnabled,
+                        repeatMode = repeatMode,
+                        onBack = { showNowPlaying = false },
+                        onPlayPause = { controller?.let { if (it.isPlaying) it.pause() else it.play() } },
+                        onPrevious = { controller?.seekToPreviousMediaItem() },
+                        onNext = { controller?.seekToNextMediaItem() },
+                        onSeek = { controller?.seekTo(it) },
+                        onShuffle = { controller?.let { it.shuffleModeEnabled = !it.shuffleModeEnabled } },
+                        onRepeat = {
+                            controller?.let {
+                                it.repeatMode = when (it.repeatMode) {
+                                    Player.REPEAT_MODE_OFF -> Player.REPEAT_MODE_ALL
+                                    Player.REPEAT_MODE_ALL -> Player.REPEAT_MODE_ONE
+                                    else -> Player.REPEAT_MODE_OFF
+                                }
+                            }
+                        }
+                    )
+                } else if (selectedTab == "تنظیمات") {
                     Column(Modifier.fillMaxSize()) {
                         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                             Column(Modifier.weight(1f)) {
