@@ -100,6 +100,7 @@ private fun SettingsOptions(
                 }
             }
         }
+        SettingsPanel { ReplayGainSettingsPanel() }
         SettingsPanel { LanguageSelector() }
         SettingsPanel { PaletteSelector(selectedId = selectedThemeId, onSelect = onThemeSelected) }
         SettingsPanel {
