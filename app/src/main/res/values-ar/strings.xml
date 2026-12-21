@@ -12,6 +12,16 @@
 
     <string name="nav_home">الرئيسية</string>
     <string name="nav_tracks">المقاطع</string>
+    <string name="nav_albums">الألبومات</string>
+    <string name="nav_artists">الفنانون</string>
+    <string name="nav_folders">المجلدات</string>
+    <string name="heading_albums">ألبوماتك</string>
+    <string name="heading_artists">الفنانون</string>
+    <string name="heading_folders">مجلدات الموسيقى</string>
+    <string name="unknown_album">ألبوم غير معروف</string>
+    <string name="unknown_folder">مجلد غير معروف</string>
+    <string name="group_track_count">%1$d مقطع</string>
+    <string name="group_collection_count">%1$d مجموعة</string>
     <string name="nav_history">استُمِع إليها مؤخراً</string>
     <string name="nav_playlists">قوائم التشغيل</string>
     <string name="nav_lyrics">كلمات الأغاني</string>
