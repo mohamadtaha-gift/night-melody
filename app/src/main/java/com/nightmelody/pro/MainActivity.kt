@@ -84,7 +84,7 @@ private fun NightMelodyScreen() {
     var favoritesOnly by remember { mutableStateOf(false) }
     var sortMode by remember { mutableStateOf("عنوان") }
     var sortMenuExpanded by remember { mutableStateOf(false) }
-    var selectedTab by remember { mutableStateOf("آهنگ‌ها") }
+    var selectedTab by remember { mutableStateOf(AppDestination.TRACKS) }
     val collections = remember { LibraryCollections(context) }
     var favorites by remember { mutableStateOf(collections.favorites()) }
     var currentPosition by remember { mutableFloatStateOf(0f) }
@@ -245,7 +245,7 @@ private fun NightMelodyScreen() {
         onDispose { sleepTimer.cancel() }
     }
 
-    val librarySource = if (selectedTab == "تاریخچه") {
+    val librarySource = if (selectedTab == AppDestination.HISTORY) {
         val byId = tracks.associateBy { it.id }
         collections.recentlyPlayed().mapNotNull { byId[it] }
     } else tracks
@@ -381,7 +381,7 @@ private fun NightMelodyScreen() {
                         ) { Icon(Icons.Default.Refresh, "تازه‌سازی کتابخانه", tint = Gold) }
                         Spacer(Modifier.width(7.dp))
                         IconButton(
-                            onClick = { selectedTab = "تنظیمات" },
+                            onClick = { selectedTab = AppDestination.SETTINGS },
                             modifier = Modifier.background(Color.White.copy(alpha = 0.055f), CircleShape)
                                 .border(1.dp, Color(0xFF59446F), CircleShape)
                         ) { Icon(Icons.Default.Settings, "تنظیمات", tint = Color.White) }
@@ -414,7 +414,7 @@ private fun NightMelodyScreen() {
                         horizontalArrangement = Arrangement.spacedBy(7.dp),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
-                        listOf("خانه", "آهنگ‌ها", "تاریخچه", "پلی‌لیست", "متن", "مرورگر", "تنظیمات").forEach { tab ->
+                        AppDestination.entries.forEach { tab ->
                             val selected = selectedTab == tab
                             TextButton(
                                 onClick = { selectedTab = tab; showNowPlaying = false },
@@ -430,7 +430,7 @@ private fun NightMelodyScreen() {
                                     )
                             ) {
                                 Text(
-                                    tab,
+                                    stringResource(tab.titleRes),
                                     color = if (selected) Gold else Color(0xFFC5B9D4),
                                     fontSize = 11.sp,
                                     fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium
@@ -503,14 +503,7 @@ private fun NightMelodyScreen() {
                     Column(Modifier.weight(1f)) {
                         Text("YOUR COLLECTION  /  NIGHT SESSION", color = Gold, fontSize = 9.sp, letterSpacing = 1.7.sp, fontWeight = FontWeight.Bold)
                         Text(
-                            when (selectedTab) {
-                                "تاریخچه" -> "آخرین شنیده‌ها"
-                                "خانه" -> "شب، موسیقی و آرامش"
-                                "پلی‌لیست" -> "مجموعه‌های موسیقی"
-                                "مرورگر" -> "مرورگر آنلاین"
-                                "تنظیمات" -> "شخصی‌سازی تجربه"
-                                else -> "کتابخانهٔ موسیقی"
-                            },
+                            stringResource(selectedTab.headingRes),
                             color = Color.White, fontSize = 26.sp, lineHeight = 34.sp, fontWeight = FontWeight.Bold
                         )
                         Text("فضایی برای کشف و شنیدن دوباره", color = Color(0xFF9E91B0), fontSize = 10.sp)
@@ -527,7 +520,7 @@ private fun NightMelodyScreen() {
                 }
                 Spacer(Modifier.height(16.dp))
                 }
-                if (!showNowPlaying && selectedTab in listOf("خانه", "آهنگ‌ها")) {
+                if (!showNowPlaying && selectedTab in listOf(AppDestination.HOME, AppDestination.TRACKS)) {
                     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                         FilterChip(
                             selected = !favoritesOnly,
@@ -607,7 +600,7 @@ private fun NightMelodyScreen() {
                             }
                         }
                     )
-                } else if (selectedTab == "تنظیمات") {
+                } else if (selectedTab == AppDestination.SETTINGS) {
                     Column(Modifier.fillMaxSize()) {
                         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                             Column(Modifier.weight(1f)) {
@@ -621,11 +614,11 @@ private fun NightMelodyScreen() {
                         Spacer(Modifier.height(12.dp))
                         AudioTuningScreen(Modifier.weight(1f))
                     }
-                } else if (selectedTab == "متن") {
+                } else if (selectedTab == AppDestination.LYRICS) {
                     LyricsScreen(trackId = currentTrackId, positionMs = currentPosition.toLong(), modifier = Modifier.weight(1f))
-                } else if (selectedTab == "مرورگر") {
+                } else if (selectedTab == AppDestination.BROWSER) {
                     BrowserScreen(Modifier.weight(1f))
-                } else if (selectedTab == "پلی‌لیست") {
+                } else if (selectedTab == AppDestination.PLAYLISTS) {
                     PlaylistsScreen(tracks = tracks, collections = collections) { selectedTrack ->
                         startPlayback(selectedTrack, tracks)
                     }
