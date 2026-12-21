@@ -90,6 +90,7 @@ private fun NightMelodyScreen() {
     var totalDuration by remember { mutableFloatStateOf(1f) }
     var shuffleEnabled by remember { mutableStateOf(false) }
     var repeatMode by remember { mutableIntStateOf(Player.REPEAT_MODE_OFF) }
+    var playbackSpeed by remember { mutableFloatStateOf(1f) }
     var currentTrackId by remember { mutableLongStateOf(-1L) }
     var showSleepTimer by remember { mutableStateOf(false) }
     var showQueueDialog by remember { mutableStateOf(false) }
@@ -188,14 +189,24 @@ private fun NightMelodyScreen() {
                 totalDuration = (player.duration.takeIf { it != C.TIME_UNSET && it > 0L } ?: 1L).toFloat()
                 shuffleEnabled = player.shuffleModeEnabled
                 repeatMode = player.repeatMode
+                playbackSpeed = player.playbackParameters.speed
             }
             delay(450)
         }
     }
 
     DisposableEffect(controller) {
+        val activeController = controller
+        if (activeController != null && activeController.isCommandAvailable(Player.COMMAND_SET_SPEED_AND_PITCH)) {
+            val savedSpeed = context.getSharedPreferences("night_melody_playback", MODE_PRIVATE)
+                .getFloat("speed", 1f).coerceIn(0.5f, 2f)
+            activeController.setPlaybackSpeed(savedSpeed)
+        }
         val listener = object : Player.Listener {
             override fun onIsPlayingChanged(playing: Boolean) { isPlaying = playing }
+            override fun onPlaybackParametersChanged(playbackParameters: androidx.media3.common.PlaybackParameters) {
+                playbackSpeed = playbackParameters.speed
+            }
             override fun onPlayerError(error: androidx.media3.common.PlaybackException) {
                 isPlaying = false
                 playbackError = when (error.errorCode) {
@@ -522,6 +533,16 @@ private fun NightMelodyScreen() {
                         durationMs = totalDuration.toLong(),
                         shuffle = shuffleEnabled,
                         repeatMode = repeatMode,
+                        speed = playbackSpeed,
+                        onSpeedChange = { speed ->
+                            controller?.let { player ->
+                                if (player.isCommandAvailable(Player.COMMAND_SET_SPEED_AND_PITCH)) {
+                                    player.setPlaybackSpeed(speed)
+                                    context.getSharedPreferences("night_melody_playback", MODE_PRIVATE)
+                                        .edit().putFloat("speed", speed).apply()
+                                }
+                            }
+                        },
                         onBack = { showNowPlaying = false },
                         onPlayPause = { controller?.let { player -> if (player.isPlaying) player.pause() else { playbackError = null; player.prepare(); player.play() } } },
                         onPrevious = { controller?.seekToPreviousMediaItem() },
