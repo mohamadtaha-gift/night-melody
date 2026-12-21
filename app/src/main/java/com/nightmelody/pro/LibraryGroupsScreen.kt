@@ -36,6 +36,9 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
+private fun folderDisplayName(path: String): String =
+    path.trimEnd('/').substringAfterLast('/').ifBlank { path }
+
 @Composable
 fun LibraryGroupsScreen(
     destination: AppDestination,
@@ -53,7 +56,7 @@ fun LibraryGroupsScreen(
             when (destination) {
                 AppDestination.ALBUMS -> track.album.takeIf { it.isNotBlank() } ?: unknown
                 AppDestination.ARTISTS -> track.artist.takeIf { it.isNotBlank() } ?: unknown
-                else -> track.folderPath?.substringAfterLast('/')?.takeIf { it.isNotBlank() } ?: unknown
+                else -> track.folderPath?.trimEnd('/')?.takeIf { it.isNotBlank() } ?: unknown
             }
         }.toSortedMap(String.CASE_INSENSITIVE_ORDER)
     }
@@ -75,7 +78,7 @@ fun LibraryGroupsScreen(
                     Icon(Icons.Default.ArrowBack, stringResource(R.string.back), tint = Color(0xFFE6C47A))
                 }
                 Column(Modifier.weight(1f)) {
-                    Text(selectedGroup.orEmpty(), color = Color.White, fontWeight = FontWeight.Bold, fontSize = 18.sp,
+                    Text(if (destination == AppDestination.FOLDERS) folderDisplayName(selectedGroup.orEmpty()) else selectedGroup.orEmpty(), color = Color.White, fontWeight = FontWeight.Bold, fontSize = 18.sp,
                         maxLines = 1, overflow = TextOverflow.Ellipsis)
                     Text(stringResource(R.string.group_track_count, selectedTracks.size), color = Color(0xFFB9A9D0), fontSize = 11.sp)
                 }
@@ -125,7 +128,10 @@ fun LibraryGroupsScreen(
                             TrackArtwork(firstTrack.albumArtUri, Modifier.size(58.dp), RoundedCornerShape(13.dp))
                             Spacer(Modifier.size(13.dp))
                             Column(Modifier.weight(1f)) {
-                                Text(entry.key, color = Color.White, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                                Text(if (destination == AppDestination.FOLDERS) folderDisplayName(entry.key) else entry.key, color = Color.White, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                                if (destination == AppDestination.FOLDERS && entry.key.contains('/')) {
+                                    Text(entry.key, color = Color(0xFF9E91B0), fontSize = 10.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                                }
                                 Text(stringResource(R.string.group_track_count, entry.value.size), color = Color(0xFFB9A9D0), fontSize = 11.sp)
                                 if (destination == AppDestination.ALBUMS) {
                                     Text(entry.value.first().artist, color = Color(0xFFE6C47A), fontSize = 10.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
