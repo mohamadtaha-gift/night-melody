@@ -154,7 +154,7 @@ class PlaybackService : MediaLibraryService() {
                 else -> loadTracksCached().firstOrNull { it.id.toString() == mediaId }?.toMediaItem()
             }
             if (item == null) LibraryResult.ofError(LibraryResult.RESULT_ERROR_BAD_VALUE)
-            else LibraryResult.ofItem(item)
+            else LibraryResult.ofItem(item, null)
         }
 
         override fun onSearch(
