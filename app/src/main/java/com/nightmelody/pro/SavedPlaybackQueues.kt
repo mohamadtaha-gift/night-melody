@@ -5,7 +5,6 @@ import android.net.Uri
 import androidx.media3.common.MediaItem
 import androidx.media3.common.MediaMetadata
 import androidx.media3.common.Player
-import androidx.media3.exoplayer.ExoPlayer
 import org.json.JSONArray
 import org.json.JSONObject
 
@@ -23,7 +22,7 @@ class SavedPlaybackQueues(context: Context) {
             val item = player.getMediaItemAt(index)
             val metadata = item.mediaMetadata
             val uri = item.localConfiguration?.uri?.toString().orEmpty()
-            if (uri.isBlank()) continue
+            if (uri.isBlank()) return false
             items.put(JSONObject().apply {
                 put("uri", uri)
                 put("id", item.mediaId)
@@ -47,7 +46,7 @@ class SavedPlaybackQueues(context: Context) {
         return true
     }
 
-    fun restore(name: String, player: ExoPlayer): Boolean = runCatching {
+    fun restore(name: String, player: Player): Boolean = runCatching {
         if (name !in names()) return false
         val raw = prefs.getString("queue_$name", null) ?: return false
         val snapshot = JSONObject(raw)
