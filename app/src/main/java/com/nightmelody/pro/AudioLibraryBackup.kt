@@ -2,9 +2,6 @@ package com.nightmelody.pro
 
 import android.content.Context
 import android.net.Uri
-import androidx.activity.result.contract.ActivityResultContracts
-import java.io.BufferedReader
-import java.io.InputStreamReader
 
 /**
  * SAF-friendly import/export helpers. Call with a user-selected document Uri;
@@ -21,8 +18,19 @@ object AudioLibraryBackup {
 
     fun import(context: Context, uri: Uri, collections: LibraryCollections): Boolean =
         runCatching {
-            val text = context.contentResolver.openInputStream(uri)?.bufferedReader()?.use { it.readText() }
-                ?: return false
+            val text = context.contentResolver.openInputStream(uri)?.bufferedReader()?.use { reader ->
+                val content = StringBuilder()
+                val buffer = CharArray(8192)
+                var total = 0
+                while (true) {
+                    val count = reader.read(buffer)
+                    if (count < 0) break
+                    total += count
+                    if (total > 2 * 1024 * 1024) return false
+                    content.append(buffer, 0, count)
+                }
+                content.toString()
+            } ?: return false
             collections.importJson(text)
         }.getOrDefault(false)
 }
