@@ -59,6 +59,21 @@ class LibraryCollections(context: Context) {
         }.apply()
     }
 
+
+    fun albumArtworkKey(album: String, artist: String): String = "$album\u001F$artist"
+
+    fun albumArtwork(album: String, artist: String): android.net.Uri? =
+        prefs.getString("album_art_${albumArtworkKey(album, artist)}", null)
+            ?.let { runCatching { android.net.Uri.parse(it) }.getOrNull() }
+
+    fun setAlbumArtwork(album: String, artist: String, uri: android.net.Uri?) {
+        val key = albumArtworkKey(album, artist)
+        prefs.edit().apply {
+            if (uri == null) remove("album_art_$key")
+            else putString("album_art_$key", uri.toString())
+        }.apply()
+    }
+
     fun deletePlaylist(name: String) {
         val names = playlists().toMutableSet().apply { remove(name) }
         prefs.edit().putStringSet("playlist_names", names).remove("playlist_$name").apply()
