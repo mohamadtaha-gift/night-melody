@@ -62,6 +62,54 @@ class QueueRestorePolicyTest {
         assertEquals(QueueWindow(900, 1_000, 99), QueueRestorePolicy.window(1_000, 999, 100))
     }
 
+
+    @Test
+    fun detectsWhenPlaybackMovesOutsidePersistedWindow() {
+        assertEquals(
+            true,
+            QueueRestorePolicy.needsWindowRecenter(
+                currentIndex = 1_000,
+                itemCount = 20_000,
+                windowStart = 0,
+                windowSize = 1_000
+            )
+        )
+        assertEquals(
+            true,
+            QueueRestorePolicy.needsWindowRecenter(
+                currentIndex = 999,
+                itemCount = 20_000,
+                windowStart = 1_000,
+                windowSize = 1_000
+            )
+        )
+        assertEquals(
+            false,
+            QueueRestorePolicy.needsWindowRecenter(
+                currentIndex = 1_500,
+                itemCount = 20_000,
+                windowStart = 1_000,
+                windowSize = 1_000
+            )
+        )
+    }
+
+    @Test
+    fun recentersMissingOrInvalidWindowOnlyForValidPlaybackCursor() {
+        assertEquals(
+            true,
+            QueueRestorePolicy.needsWindowRecenter(4, 10, 0, 0)
+        )
+        assertEquals(
+            false,
+            QueueRestorePolicy.needsWindowRecenter(-1, 10, 0, 0)
+        )
+        assertEquals(
+            false,
+            QueueRestorePolicy.needsWindowRecenter(10, 10, 0, 0)
+        )
+    }
+
     @Test
     fun invalidQueueWindowInputsReturnNull() {
         assertNull(QueueRestorePolicy.window(0, 0, 100))
