@@ -29,6 +29,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
@@ -403,6 +404,7 @@ private fun NightMelodyScreen() {
                                         val compactHeader = maxWidth < 400.dp
                                         Column(
                                             Modifier.fillMaxWidth()
+                                                .shadow(18.dp, RoundedCornerShape(bottomStart = 26.dp, bottomEnd = 26.dp))
                                                 .background(
                                                     Brush.verticalGradient(listOf(selectedWallpaper.glow.copy(alpha = 0.42f), selectedWallpaper.top, selectedWallpaper.bottom)),
                                                     RoundedCornerShape(bottomStart = 26.dp, bottomEnd = 26.dp)
@@ -422,7 +424,7 @@ private fun NightMelodyScreen() {
                                                 Spacer(Modifier.width(12.dp))
                                                 Column(Modifier.weight(1f)) {
                                                     Text("NIGHT MELODY", color = Gold, fontSize = 11.sp, letterSpacing = 2.8.sp, fontWeight = FontWeight.Bold)
-                                                    Text("PRO", color = Color.White, fontSize = if (compactHeader) 27.sp else 34.sp, lineHeight = if (compactHeader) 29.sp else 36.sp, fontWeight = FontWeight.ExtraBold)
+                                                    Text("PRO", color = Color.White, fontSize = if (compactHeader) 24.sp else 29.sp, lineHeight = if (compactHeader) 26.sp else 31.sp, fontWeight = FontWeight.ExtraBold)
                                                     if (!compactHeader) Text(stringResource(R.string.app_tagline), color = Color(0xFFB9A9D0), fontSize = 10.sp, letterSpacing = 0.3.sp)
                                                 }
                                                 IconButton(
