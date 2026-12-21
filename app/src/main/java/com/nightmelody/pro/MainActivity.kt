@@ -14,6 +14,7 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.compose.setContent
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
+import androidx.compose.ui.draw.drawBehind
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
@@ -34,10 +35,12 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.core.content.ContextCompat
@@ -87,6 +90,12 @@ private fun NightMelodyScreen() {
     }
     var selectedWallpaperId by remember {
         mutableStateOf(themePreferences.getString("wallpaper_id", "aurora") ?: "aurora")
+    }
+    var selectedWallpaperPhotoUri by remember {
+        mutableStateOf(themePreferences.getString("wallpaper_photo", null)?.let(Uri::parse))
+    }
+    val wallpaperPhotoBitmap by produceState<android.graphics.Bitmap?>(initialValue = null, key1 = selectedWallpaperPhotoUri) {
+        value = loadTrackArtwork(context, selectedWallpaperPhotoUri)
     }
     val selectedWallpaper = remember(selectedWallpaperId) {
         ThemeWallpapers.firstOrNull { it.id == selectedWallpaperId } ?: ThemeWallpapers.first()
@@ -160,13 +169,18 @@ private fun NightMelodyScreen() {
     }
 
     val artworkPickerLauncher = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
-        if (uri != null && artworkTargetTrackId > 0L) {
+        if (uri != null) {
             runCatching {
                 context.contentResolver.takePersistableUriPermission(uri, android.content.Intent.FLAG_GRANT_READ_URI_PERMISSION)
             }
-            context.getSharedPreferences("night_melody_artwork", android.content.Context.MODE_PRIVATE)
-                .edit().putString("track_${artworkTargetTrackId}", uri.toString()).apply()
-            if (artworkTargetTrackId == currentTrackId) currentArtwork = uri
+            if (artworkTargetTrackId > 0L) {
+                context.getSharedPreferences("night_melody_artwork", android.content.Context.MODE_PRIVATE)
+                    .edit().putString("track_${artworkTargetTrackId}", uri.toString()).apply()
+                if (artworkTargetTrackId == currentTrackId) currentArtwork = uri
+            } else {
+                selectedWallpaperPhotoUri = uri
+                themePreferences.edit().putString("wallpaper_photo", uri.toString()).apply()
+            }
         }
     }
 
@@ -418,7 +432,11 @@ private fun NightMelodyScreen() {
         Scaffold(
             modifier = Modifier.background(
                 Brush.verticalGradient(listOf(selectedWallpaper.top, selectedWallpaper.bottom))
-            ),
+            ).drawBehind {
+                wallpaperPhotoBitmap?.let { photo ->
+                    drawImage(photo.asImageBitmap(), dstSize = IntSize(size.width.toInt(), size.height.toInt()))
+                }
+            },
             containerColor = Color.Transparent,
             topBar = {
                 if (!showNowPlaying && !isNestedDetail) {
@@ -760,7 +778,11 @@ private fun NightMelodyScreen() {
                             selectedWallpaperId = wallpaperId
                             themePreferences.edit().putString("wallpaper_id", wallpaperId).apply()
                         },
-                        onSetSleepTimer = { showSleepTimer = true }
+                        onSetSleepTimer = { showSleepTimer = true },
+                        onPickWallpaperPhoto = {
+                            artworkTargetTrackId = -1L
+                            artworkPickerLauncher.launch(arrayOf("image/*"))
+                        }
                     )
                 } else if (selectedTab == AppDestination.LYRICS) {
                     LyricsScreen(trackId = currentTrackId, positionMs = currentPosition.toLong(), modifier = Modifier.weight(1f))
