@@ -97,7 +97,15 @@ private fun NightMelodyScreen() {
         else Manifest.permission.READ_EXTERNAL_STORAGE
 
     suspend fun scan() {
-        tracks = withContext(Dispatchers.IO) { MusicRepository(context).loadTracks() }
+        runCatching { withContext(Dispatchers.IO) { MusicRepository(context).loadTracks() } }
+            .onSuccess { tracks = it; playbackError = null }
+            .onFailure { error ->
+                playbackError = if (error is SecurityException) {
+                    "دسترسی کتابخانهٔ موسیقی لغو شده است؛ مجوز فایل‌های صوتی را دوباره فعال کن."
+                } else {
+                    "خواندن کتابخانهٔ موسیقی ناموفق بود؛ دوباره اسکن را امتحان کن."
+                }
+            }
     }
 
     val permissionLauncher = rememberLauncherForActivityResult(
@@ -488,6 +496,7 @@ private fun NightMelodyScreen() {
                                     .border(1.dp, Color(0xFF3E3155), RoundedCornerShape(16.dp))
                                     .clickable {
                                         controller?.let { player ->
+                                            playbackError = null
                                             val item = MediaItem.Builder().setUri(track.uri).setMediaId(track.id.toString())
                                                 .setMediaMetadata(
                                                     MediaMetadata.Builder().setTitle(track.title).setArtist(track.artist)
