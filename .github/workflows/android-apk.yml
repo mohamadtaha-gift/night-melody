@@ -63,6 +63,9 @@ jobs:
       - name: Run JVM regression tests
         run: gradle :app:testDebugUnitTest --no-daemon
 
+      - name: Run Android lint checks
+        run: gradle :app:lintDebug --no-daemon
+
       - name: Build debug APK
         run: gradle :app:assembleDebug --no-daemon
 
