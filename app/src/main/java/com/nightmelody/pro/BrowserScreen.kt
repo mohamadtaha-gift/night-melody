@@ -29,6 +29,8 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
 import java.net.URLEncoder
 import java.util.Locale
+import java.text.DateFormat
+import java.util.Date
 import org.json.JSONArray
 import org.json.JSONObject
 
@@ -51,6 +53,17 @@ fun BrowserScreen(
             .distinctBy { MusicTextNormalizer.normalize(it) }
             .sorted()
             .take(12)
+    }
+    val updateChecks = remember {
+        mutableStateMapOf<String, Long>().apply {
+            runCatching {
+                val saved = JSONObject(context.getSharedPreferences("night_melody_browser", 0).getString("artist_checks", "{}") ?: "{}")
+                saved.keys().forEach { key ->
+                    val timestamp = saved.optLong(key, 0L)
+                    if (timestamp > 0L) put(key, timestamp)
+                }
+            }
+        }
     }
     val bookmarks = remember {
         mutableStateListOf<Pair<String, String>>().apply {
@@ -81,8 +94,16 @@ fun BrowserScreen(
         }
     }
     fun searchArtistUpdates(artist: String) {
-        val query = "site:musicdel.ir \"$artist\" آهنگ جدید"
-        openAddress("https://www.google.com/search?q=" + URLEncoder.encode(query, "UTF-8"))
+        val key = MusicTextNormalizer.normalize(artist)
+        updateChecks[key] = System.currentTimeMillis()
+        val checksJson = JSONObject().apply {
+            updateChecks.forEach { (name, timestamp) -> put(name, timestamp) }
+        }
+        context.getSharedPreferences("night_melody_browser", 0)
+            .edit().putString("artist_checks", checksJson.toString()).apply()
+        // MusicDel exposes a first-party WordPress search endpoint; keep discovery
+        // user-initiated instead of scraping pages or pretending to offer push alerts.
+        openAddress("https://musicdel.ir/?s=" + URLEncoder.encode(artist, "UTF-8"))
     }
 
     DisposableEffect(Unit) {
@@ -118,7 +139,21 @@ fun BrowserScreen(
                     favoriteArtists.forEach { artist ->
                         AssistChip(
                             onClick = { searchArtistUpdates(artist) },
-                            label = { Text(artist, maxLines = 1) },
+                            label = {
+                                Column {
+                                    Text(artist, maxLines = 1)
+                                    updateChecks[MusicTextNormalizer.normalize(artist)]?.let { checkedAt ->
+                                        Text(
+                                            stringResource(
+                                                R.string.artist_last_checked,
+                                                DateFormat.getTimeInstance(DateFormat.SHORT).format(Date(checkedAt))
+                                            ),
+                                            style = MaterialTheme.typography.labelSmall,
+                                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                                        )
+                                    }
+                                }
+                            },
                             leadingIcon = { Icon(Icons.Default.Search, contentDescription = null) }
                         )
                     }
