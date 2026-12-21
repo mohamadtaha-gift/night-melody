@@ -90,10 +90,17 @@ class PlaybackService : MediaLibraryService() {
                 )
                 parentId == TRACKS_ID -> tracks.map { it.toMediaItem() }
                 parentId == ALBUMS_ID -> tracks
-                    .distinctBy { it.album to it.artist }
-                    .sortedWith(compareBy<MusicTrack, String>(String.CASE_INSENSITIVE_ORDER) { it.album }.thenBy(String.CASE_INSENSITIVE_ORDER) { it.artist })
+                    .distinctBy {
+                        MusicTextNormalizer.normalize(it.album) to MusicTextNormalizer.normalize(it.artist)
+                    }
+                    .sortedWith(
+                        compareBy<MusicTrack, String>(String.CASE_INSENSITIVE_ORDER) { it.album }
+                            .thenBy(String.CASE_INSENSITIVE_ORDER) { it.artist }
+                    )
                     .map { browsableItem(albumId(it.album, it.artist), it.album, it.artist) }
-                parentId == ARTISTS_ID -> tracks.map { it.artist }.distinct()
+                parentId == ARTISTS_ID -> tracks
+                    .map { it.artist }
+                    .distinctBy(MusicTextNormalizer::normalize)
                     .sortedWith(String.CASE_INSENSITIVE_ORDER)
                     .map { browsableItem(artistId(it), it, getString(R.string.nav_artists)) }
                 parentId == FOLDERS_ID -> tracks.mapNotNull { it.folderPath }.distinct()
@@ -104,12 +111,17 @@ class PlaybackService : MediaLibraryService() {
                     if (parts.size == 3) {
                         val album = Uri.decode(parts[1])
                         val artist = Uri.decode(parts[2])
-                        tracks.filter { it.album == album && it.artist == artist }.map { it.toMediaItem() }
+                        tracks.filter {
+                            MusicTextNormalizer.normalize(it.album) == MusicTextNormalizer.normalize(album) &&
+                                MusicTextNormalizer.normalize(it.artist) == MusicTextNormalizer.normalize(artist)
+                        }.map { it.toMediaItem() }
                     } else emptyList()
                 }
                 parentId.startsWith(ARTIST_PREFIX) -> {
                     val artist = Uri.decode(parentId.removePrefix(ARTIST_PREFIX))
-                    tracks.filter { it.artist == artist }.map { it.toMediaItem() }
+                    tracks.filter {
+                        MusicTextNormalizer.normalize(it.artist) == MusicTextNormalizer.normalize(artist)
+                    }.map { it.toMediaItem() }
                 }
                 parentId.startsWith(FOLDER_PREFIX) -> {
                     val folder = Uri.decode(parentId.removePrefix(FOLDER_PREFIX))
