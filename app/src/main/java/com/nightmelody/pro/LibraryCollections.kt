@@ -149,6 +149,11 @@ class LibraryCollections(context: Context) {
         }
         root.put("playlists", lists)
         root.put("playlist_artwork", covers)
+        val albumCovers = JSONObject()
+        prefs.all.forEach { (key, value) ->
+            if (key.startsWith("album_art_") && value is String) albumCovers.put(key, value)
+        }
+        root.put("album_artwork", albumCovers)
         root.put("play_counts", JSONObject(prefs.getString("play_counts", "{}") ?: "{}"))
         root.put("recent_history", JSONArray(recentlyPlayed()))
         return root.toString(2)
@@ -160,6 +165,7 @@ class LibraryCollections(context: Context) {
         val favorites = (0 until favoritesJson.length()).mapNotNull { favoritesJson.optLong(it).takeIf { id -> id > 0 } }
         val lists = root.optJSONObject("playlists") ?: JSONObject()
         val covers = root.optJSONObject("playlist_artwork") ?: JSONObject()
+        val albumCovers = root.optJSONObject("album_artwork") ?: JSONObject()
         val names = mutableSetOf<String>()
         val editor = prefs.edit()
         for (i in 0 until lists.length()) {
@@ -170,6 +176,13 @@ class LibraryCollections(context: Context) {
             val cover = covers.optString(name).takeIf { it.isNotBlank() }
             if (cover != null) editor.putString("playlist_art_$name", cover)
             else editor.remove("playlist_art_$name")
+        }
+        val albumCoverKeys = prefs.all.keys.filter { it.startsWith("album_art_") }
+        albumCoverKeys.forEach(editor::remove)
+        val albumKeys = albumCovers.keys()
+        while (albumKeys.hasNext()) {
+            val key = albumKeys.next()
+            if (key.startsWith("album_art_")) editor.putString(key, albumCovers.optString(key))
         }
         editor.putStringSet("favorites", favorites.map(Long::toString).toSet())
             .putStringSet("playlist_names", names)
