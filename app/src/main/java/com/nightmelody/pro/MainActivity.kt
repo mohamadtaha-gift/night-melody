@@ -75,6 +75,9 @@ private fun NightMelodyScreen() {
     var shuffleEnabled by remember { mutableStateOf(false) }
     var repeatMode by remember { mutableIntStateOf(Player.REPEAT_MODE_OFF) }
     var currentTrackId by remember { mutableLongStateOf(-1L) }
+    var showSleepTimer by remember { mutableStateOf(false) }
+    var sleepMinutes by remember { mutableIntStateOf(30) }
+    val sleepTimer = remember { SleepTimer { controller?.pause() } }
 
     val permission = if (Build.VERSION.SDK_INT >= 33) Manifest.permission.READ_MEDIA_AUDIO
         else Manifest.permission.READ_EXTERNAL_STORAGE
@@ -250,7 +253,19 @@ private fun NightMelodyScreen() {
                 )
                 Text("${tracks.size} آهنگ در دستگاه", color = Gold, fontSize = 12.sp)
                 Spacer(Modifier.height(14.dp))
-                if (selectedTab == "متن") {
+                if (selectedTab == "تنظیمات") {
+                    Column(Modifier.fillMaxSize()) {
+                        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                            Column(Modifier.weight(1f)) {
+                                Text("تایمر خواب", color = Color.White, fontWeight = FontWeight.Bold)
+                                Text("توقف خودکار پخش پس از زمان انتخابی", color = Color.Gray, fontSize = 11.sp)
+                            }
+                            Button(onClick = { showSleepTimer = true }) { Text("تنظیم تایمر") }
+                        }
+                        Spacer(Modifier.height(12.dp))
+                        AudioTuningScreen(Modifier.weight(1f))
+                    }
+                } else if (selectedTab == "متن") {
                     LyricsScreen(trackId = currentTrackId, positionMs = currentPosition.toLong(), modifier = Modifier.weight(1f))
                 } else if (selectedTab == "مرورگر") {
                     BrowserScreen(Modifier.weight(1f))
