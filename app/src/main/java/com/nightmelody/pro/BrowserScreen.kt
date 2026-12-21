@@ -1,6 +1,10 @@
 package com.nightmelody.pro
 
 import android.annotation.SuppressLint
+import android.net.Uri
+import android.os.Build
+import android.webkit.WebResourceRequest
+import android.webkit.WebSettings
 import android.webkit.WebChromeClient
 import android.webkit.WebView
 import android.webkit.WebViewClient
@@ -9,6 +13,8 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ArrowBack
 import androidx.compose.material.icons.filled.ArrowForward
+import androidx.compose.material.icons.filled.Bookmark
+import androidx.compose.material.icons.filled.BookmarkBorder
 import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.Search
@@ -19,6 +25,8 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
 import java.net.URLEncoder
+import org.json.JSONArray
+import org.json.JSONObject
 
 @SuppressLint("SetJavaScriptEnabled")
 @Composable
@@ -27,6 +35,34 @@ fun BrowserScreen(modifier: Modifier = Modifier) {
     var address by remember { mutableStateOf("https://www.google.com") }
     var pageTitle by remember { mutableStateOf("مرورگر") }
     var webView by remember { mutableStateOf<WebView?>(null) }
+    var bookmarksMenu by remember { mutableStateOf(false) }
+    val bookmarks = remember {
+        mutableStateListOf<Pair<String, String>>().apply {
+            runCatching {
+                val saved = JSONArray(context.getSharedPreferences("night_melody_browser", 0).getString("bookmarks", "[]") ?: "[]")
+                for (index in 0 until saved.length()) {
+                    val item = saved.optJSONObject(index) ?: continue
+                    val url = item.optString("url")
+                    if (url.startsWith("https://") || url.startsWith("http://")) add(url to item.optString("title", url))
+                }
+            }
+        }
+    }
+    fun saveBookmarks() {
+        val json = JSONArray().apply {
+            bookmarks.forEach { (url, title) -> put(JSONObject().put("url", url).put("title", title)) }
+        }
+        context.getSharedPreferences("night_melody_browser", 0).edit().putString("bookmarks", json.toString()).apply()
+    }
+    fun openAddress(raw: String) {
+        val target = raw.trim()
+        val url = if (target.startsWith("https://", true) || target.startsWith("http://", true)) target
+            else "https://www.google.com/search?q=" + URLEncoder.encode(target, "UTF-8")
+        val parsed = runCatching { Uri.parse(url) }.getOrNull()
+        if (parsed?.scheme?.lowercase() in setOf("https", "http") && !parsed.host.isNullOrBlank()) {
+            webView?.loadUrl(url)
+        }
+    }
 
     Column(modifier.fillMaxSize()) {
         Row(Modifier.fillMaxWidth().padding(8.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -35,12 +71,35 @@ fun BrowserScreen(modifier: Modifier = Modifier) {
                 modifier = Modifier.weight(1f), singleLine = true,
                 shape = RoundedCornerShape(16.dp), label = { Text("آدرس یا جست‌وجو") }
             )
+            IconButton(onClick = { openAddress(address) }) { Icon(Icons.Default.Search, "جست‌وجو یا بازکردن آدرس") }
+        }
+        Row(Modifier.fillMaxWidth().padding(horizontal = 8.dp), horizontalArrangement = Arrangement.SpaceBetween) {
+            Text(pageTitle, modifier = Modifier.weight(1f).padding(start = 8.dp, top = 10.dp), maxLines = 1, style = MaterialTheme.typography.labelMedium)
             IconButton(onClick = {
-                val target = address.trim()
-                val url = if (target.startsWith("https://") || target.startsWith("http://")) target
-                    else "https://www.google.com/search?q=" + URLEncoder.encode(target, "UTF-8")
-                webView?.loadUrl(url)
-            }) { Icon(Icons.Default.Search, "Go") }
+                val current = address.trim()
+                if ((current.startsWith("https://") || current.startsWith("http://")) && bookmarks.none { it.first == current }) {
+                    bookmarks.add(0, current to pageTitle)
+                    saveBookmarks()
+                }
+            }, enabled = (address.startsWith("https://") || address.startsWith("http://")) && bookmarks.none { it.first == address }) {
+                Icon(Icons.Default.Bookmark, "افزودن نشانک")
+            }
+            Box {
+                IconButton(onClick = { bookmarksMenu = true }) { Icon(Icons.Default.BookmarkBorder, "نشانک‌ها") }
+                DropdownMenu(expanded = bookmarksMenu, onDismissRequest = { bookmarksMenu = false }) {
+                    if (bookmarks.isEmpty()) {
+                        DropdownMenuItem(text = { Text("هنوز نشانکی ذخیره نشده") }, onClick = { bookmarksMenu = false })
+                    } else bookmarks.forEach { (url, title) ->
+                        DropdownMenuItem(text = { Text(title, maxLines = 1) }, onClick = {
+                            address = url
+                            webView?.loadUrl(url)
+                            bookmarksMenu = false
+                        }, trailingIcon = {
+                            TextButton(onClick = { bookmarks.remove(url to title); saveBookmarks() }) { Text("حذف") }
+                        })
+                    }
+                }
+            }
         }
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly) {
             IconButton(onClick = { if (webView?.canGoBack() == true) webView?.goBack() }) { Icon(Icons.Default.ArrowBack, "Back") }
@@ -56,7 +115,13 @@ fun BrowserScreen(modifier: Modifier = Modifier) {
                     settings.domStorageEnabled = true
                     settings.allowFileAccess = false
                     settings.allowContentAccess = false
+                    settings.mixedContentMode = WebSettings.MIXED_CONTENT_NEVER_ALLOW
+                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) settings.safeBrowsingEnabled = true
                     webViewClient = object : WebViewClient() {
+                        override fun shouldOverrideUrlLoading(view: WebView, request: WebResourceRequest): Boolean {
+                            val uri = request.url
+                            return uri.scheme?.lowercase() !in setOf("https", "http") || uri.host.isNullOrBlank()
+                        }
                         override fun onPageFinished(view: WebView, url: String) {
                             address = url
                             pageTitle = view.title ?: url
