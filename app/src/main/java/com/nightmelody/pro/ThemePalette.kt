@@ -7,6 +7,7 @@ import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.Column
@@ -29,6 +30,7 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 
 internal data class NightPalette(
     val id: String,
@@ -107,7 +109,7 @@ internal fun PaletteSelector(selectedId: String, onSelect: (String) -> Unit) {
                         maxLines = 1
                     )
                     Box(
-                        Modifier.fillMaxSize().height(5.dp)
+                        Modifier.fillMaxWidth().height(5.dp)
                             .background(Brush.horizontalGradient(listOf(palette.primary, palette.secondary)), RoundedCornerShape(8.dp))
                     )
                 }
@@ -153,12 +155,9 @@ internal fun WallpaperSelector(selectedId: String, onSelect: (String) -> Unit) {
                             color = Color.White,
                             style = MaterialTheme.typography.labelLarge
                         )
-                        Text(
-                            if (selectedId == wallpaper.id) "SELECTED" else "WALLPAPER",
-                            color = Color.White.copy(alpha = 0.65f),
-                            style = MaterialTheme.typography.labelSmall,
-                            letterSpacing = 1.sp
-                        )
+                        if (selectedId == wallpaper.id) {
+                            Text("✓", color = Color.White, style = MaterialTheme.typography.labelLarge)
+                        }
                     }
                 }
             }
