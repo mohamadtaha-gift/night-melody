@@ -39,6 +39,7 @@ private fun presetNameRes(preset: String): Int = when (preset) {
     "Vocal" -> R.string.preset_vocal
     "Classical" -> R.string.preset_classical
     "Jazz" -> R.string.preset_jazz
+    "Custom" -> R.string.preset_custom
     else -> R.string.preset_flat
 }
 
@@ -210,7 +211,11 @@ fun AudioTuningScreen(modifier: Modifier = Modifier) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Column(Modifier.weight(1f)) {
                     Text(stringResource(R.string.equalizer_profile), color = MaterialTheme.colorScheme.secondary, style = MaterialTheme.typography.labelLarge)
-                    Text(stringResource(presetNameRes(preset)), color = MaterialTheme.colorScheme.onSurface, style = MaterialTheme.typography.titleMedium)
+                    Text(
+                        stringResource(presetNameRes(if (customBands) "Custom" else preset)),
+                        color = MaterialTheme.colorScheme.onSurface,
+                        style = MaterialTheme.typography.titleMedium
+                    )
                 }
                 Box {
                     FilledTonalButton(onClick = { menu = true }) {
@@ -248,9 +253,22 @@ fun AudioTuningScreen(modifier: Modifier = Modifier) {
                     Text(stringResource(R.string.equalizer_bands), color = MaterialTheme.colorScheme.onSurface, style = MaterialTheme.typography.titleMedium)
                     Text(stringResource(R.string.equalizer_bands_note), color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 11.sp)
                 }
-                Switch(checked = customBands, onCheckedChange = {
-                    customBands = it
-                    prefs.edit().putBoolean("custom_bands_enabled", it).apply()
+                Switch(checked = customBands, onCheckedChange = { enabled ->
+                    if (enabled) {
+                        // Snapshot the audible curve before custom mode; stale saved values
+                        // must never replace the currently selected preset with zeros.
+                        customBands = true
+                        prefs.edit().putBoolean("custom_bands_enabled", true).apply {
+                            bands.forEachIndexed { index, level -> putInt("band_$index", level.roundToInt()) }
+                        }.apply()
+                    } else {
+                        val curve = equalizerPresetCurves[preset] ?: equalizerPresetCurves.getValue("Flat")
+                        curve.forEachIndexed { index, level -> bands[index] = (level * 100).toFloat() }
+                        customBands = false
+                        prefs.edit().putBoolean("custom_bands_enabled", false).apply {
+                            curve.forEachIndexed { index, level -> putInt("band_$index", level * 100) }
+                        }.apply()
+                    }
                 })
             }
             Spacer(Modifier.height(12.dp))
@@ -266,8 +284,11 @@ fun AudioTuningScreen(modifier: Modifier = Modifier) {
                         onValueChange = { value ->
                             bands[index] = value
                             customBands = true
-                            prefs.edit().putBoolean("custom_bands_enabled", true)
-                                .putInt("band_$index", value.roundToInt()).apply()
+                            prefs.edit().putBoolean("custom_bands_enabled", true).apply {
+                                bands.forEachIndexed { bandIndex, level ->
+                                    putInt("band_$bandIndex", level.roundToInt())
+                                }
+                            }.apply()
                         },
                         modifier = Modifier.weight(1f)
                     )
