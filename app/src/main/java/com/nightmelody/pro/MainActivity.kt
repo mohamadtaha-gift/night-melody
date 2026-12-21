@@ -74,15 +74,6 @@ private val Panel = Color(0xFF171126)
 private val Violet = Color(0xFF9A67FF)
 private val Gold = Color(0xFFE6C47A)
 
-// Keep the bottom bar focused; less-used library views remain available in the top tabs.
-private val primaryNavigationDestinations = listOf(
-    AppDestination.HOME,
-    AppDestination.TRACKS,
-    AppDestination.ALBUMS,
-    AppDestination.ARTISTS,
-    AppDestination.HISTORY
-)
-
 internal fun formatTime(ms: Long): String {
     val seconds = ms.coerceAtLeast(0L) / 1000L
     return String.format(java.util.Locale.ROOT, "%d:%02d", seconds / 60L, seconds % 60L)
@@ -769,7 +760,7 @@ private fun NightMelodyScreen() {
                             containerColor = Panel.copy(alpha = 0.98f),
                             tonalElevation = 8.dp
                         ) {
-                            primaryNavigationDestinations.forEach { tab ->
+                            libraryTabOrder.forEach { tab ->
                                 val tabIcon = when (tab) {
                                     AppDestination.HOME -> Icons.Default.Home
                                     AppDestination.TRACKS -> Icons.Default.LibraryMusic
