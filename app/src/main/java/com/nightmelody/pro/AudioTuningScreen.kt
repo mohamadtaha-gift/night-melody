@@ -11,6 +11,14 @@ import androidx.compose.ui.unit.sp
 
 private val bandNames = listOf("زیرِبیس", "بیس", "میانی", "وضوح", "هوا")
 
+private val equalizerPresetCurves = mapOf(
+    "Flat" to listOf(0, 0, 0, 0, 0),
+    "Bass" to listOf(6, 4, 1, -1, -2),
+    "Vocal" to listOf(-2, 0, 4, 3, 0),
+    "Classical" to listOf(4, 2, 0, 2, 4),
+    "Jazz" to listOf(3, 1, -1, 2, 4)
+)
+
 @Composable
 private fun EqualizerBand(label: String, value: Float, onValueChange: (Float) -> Unit) {
     Column(Modifier.fillMaxWidth()) {
@@ -41,12 +49,14 @@ fun AudioTuningScreen(modifier: Modifier = Modifier) {
     var bass by remember { mutableFloatStateOf(prefs.getInt("bass", 0).toFloat()) }
     var spatial by remember { mutableFloatStateOf(prefs.getInt("spatial", 0).toFloat()) }
     var loudness by remember { mutableFloatStateOf(prefs.getInt("loudness", 0).toFloat()) }
+    var customBands by remember { mutableStateOf(prefs.getBoolean("custom_bands_enabled", false)) }
     val bands = remember {
         mutableStateListOf<Float>().apply {
-            addAll((0..4).map { prefs.getInt("band_$it", 0).toFloat() })
+            val saved = (0..4).map { prefs.getInt("band_$it", 0).toFloat() }
+            val activePreset = equalizerPresetCurves[preset] ?: equalizerPresetCurves.getValue("Flat")
+            addAll(if (customBands) saved else activePreset.map { (it * 100).toFloat() })
         }
     }
-    var customBands by remember { mutableStateOf(prefs.getBoolean("custom_bands_enabled", false)) }
     var menu by remember { mutableStateOf(false) }
 
     Column(modifier.fillMaxSize().padding(vertical = 10.dp)) {
@@ -64,8 +74,13 @@ fun AudioTuningScreen(modifier: Modifier = Modifier) {
                     DropdownMenuItem(text = { Text(option) }, onClick = {
                         preset = option
                         customBands = false
+                        val curve = equalizerPresetCurves.getValue(option)
+                        curve.forEachIndexed { index, level -> bands[index] = (level * 100).toFloat() }
                         prefs.edit().putString("preset", option)
-                            .putBoolean("custom_bands_enabled", false).apply()
+                            .putBoolean("custom_bands_enabled", false)
+                            .apply {
+                                curve.forEachIndexed { index, level -> putInt("band_$index", level * 100) }
+                            }.apply()
                         menu = false
                     })
                 }
