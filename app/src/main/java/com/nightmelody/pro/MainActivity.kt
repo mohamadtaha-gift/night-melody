@@ -23,6 +23,7 @@ import androidx.compose.foundation.gestures.detectHorizontalDragGestures
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -84,6 +85,8 @@ class MainActivity : AppCompatActivity() {
 private fun NightMelodyScreen() {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
+    // Keep an independent scroll position for each primary library destination.
+    val libraryListStates = remember { AppDestination.entries.associateWith { LazyListState() } }
     val themePreferences = remember(context) {
         context.getSharedPreferences("night_melody_appearance", android.content.Context.MODE_PRIVATE)
     }
@@ -905,7 +908,11 @@ private fun NightMelodyScreen() {
                         }
                     }
                 } else {
-                    LazyColumn(contentPadding = PaddingValues(bottom = 18.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    LazyColumn(
+                        state = libraryListStates.getValue(selectedTab),
+                        contentPadding = PaddingValues(bottom = 18.dp),
+                        verticalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
                         items(filtered, key = { it.id }) { track ->
                             TrackRow(
                                 track = track,
