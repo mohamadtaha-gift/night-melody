@@ -165,4 +165,9 @@
     <string name="wallpaper_golden_hour">Golden Hour</string>
     <string name="appearance_section">Appearance</string>
     <string name="audio_section">Audio tuning</string>
+    <string name="artist_sources_title">Search %1$s across music sources</string>
+    <string name="search_musicdel">Search MusicDel</string>
+    <string name="search_kashoob">Search Kashoob</string>
+    <string name="search_apple_catalog">Apple catalog</string>
+    <string name="download_source_notice">Download options are shown by each source. Night Melody does not auto-download from these sites until a verified, authorized download interface is available.</string>
 </resources>
