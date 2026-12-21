@@ -12,10 +12,10 @@ object LrcLyrics {
             val matches = timestamp.findAll(raw).toList()
             if (matches.isEmpty()) return@forEach
             val text = timestamp.replace(raw, "").trim()
-            matches.forEach { match ->
-                val minutes = match.groupValues[1].toLongOrNull() ?: return@forEach
-                val seconds = match.groupValues[2].toLongOrNull() ?: return@forEach
-                if (seconds !in 0L..59L) return@forEach
+            matches.forEach matchLoop@{ match ->
+                val minutes = match.groupValues[1].toLongOrNull() ?: return@matchLoop
+                val seconds = match.groupValues[2].toLongOrNull() ?: return@matchLoop
+                if (seconds !in 0L..59L) return@matchLoop
 
                 val fractionRaw = match.groupValues[3]
                 val millis = when (fractionRaw.length) {
@@ -23,14 +23,14 @@ object LrcLyrics {
                     2 -> fractionRaw.toLongOrNull()?.times(10L)
                     3 -> fractionRaw.toLongOrNull()
                     else -> 0L
-                } ?: return@forEach
+                } ?: return@matchLoop
 
                 val timeMs = runCatching {
                     Math.addExact(
                         Math.multiplyExact(Math.addExact(Math.multiplyExact(minutes, 60L), seconds), 1000L),
                         millis
                     )
-                }.getOrNull() ?: return@forEach
+                }.getOrNull() ?: return@matchLoop
                 output += LyricLine(timeMs, text)
             }
         }
