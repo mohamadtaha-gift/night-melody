@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
@@ -82,6 +83,8 @@ fun LibraryGroupsScreen(
     }
     val groupEntries = remember(grouped) { grouped.entries.toList() }
     var selectedGroup by rememberSaveable(destination) { mutableStateOf<String?>(null) }
+    val groupListState = rememberLazyListState()
+    val detailListState = rememberLazyListState()
     val selectedTracks = selectedGroup?.let { grouped[it].orEmpty() }.orEmpty()
     LaunchedEffect(selectedGroup) { onDetailChanged(selectedGroup != null) }
     BackHandler(enabled = selectedGroup != null) { selectedGroup = null }
@@ -116,7 +119,7 @@ fun LibraryGroupsScreen(
                     }) { Icon(Icons.Default.Image, stringResource(R.string.choose_album_artwork), tint = Color(0xFFE6C47A)) }
                 }
             }
-            LazyColumn(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            LazyColumn(state = detailListState, verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 items(selectedTracks, key = { it.id }) { track ->
                     Row(
                         Modifier.fillMaxWidth()
@@ -147,7 +150,7 @@ fun LibraryGroupsScreen(
             if (grouped.isEmpty()) {
                 Text(stringResource(R.string.no_tracks), color = Color(0xFFB9A9D0), modifier = Modifier.padding(16.dp))
             } else {
-                LazyColumn(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                LazyColumn(state = groupListState, verticalArrangement = Arrangement.spacedBy(10.dp)) {
                     items(groupEntries, key = { it.key }) { entry ->
                         val firstTrack = entry.value.first()
                         Row(
