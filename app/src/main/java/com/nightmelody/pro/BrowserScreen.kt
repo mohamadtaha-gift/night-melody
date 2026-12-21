@@ -28,6 +28,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
 import java.net.URLEncoder
+import java.util.Locale
 import org.json.JSONArray
 import org.json.JSONObject
 
@@ -47,7 +48,7 @@ fun BrowserScreen(
         tracks.filter { it.id in favoriteTrackIds }
             .map { it.artist.trim() }
             .filter { it.isNotBlank() && !it.equals("<unknown>", true) }
-            .distinctBy { it.lowercase() }
+            .distinctBy { MusicTextNormalizer.normalize(it) }
             .sorted()
             .take(12)
     }
