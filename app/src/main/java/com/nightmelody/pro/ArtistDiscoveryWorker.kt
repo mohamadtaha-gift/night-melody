@@ -34,7 +34,21 @@ internal class ArtistDiscoveryWorker(
             val library = MusicRepository(applicationContext).loadTracks()
             val discoveries = ArtistDiscoveryRepository.scan(followed, library, Locale.getDefault().country)
             val missing = discoveries.flatMap { it.missingTracks }
-            if (missing.isNotEmpty()) notifyNewFindings(missing.size, discoveries.count { it.missingTracks.isNotEmpty() })
+            fun fingerprint(release: ArtistRelease) = listOf(
+                MusicTextNormalizer.normalize(release.artist),
+                MusicTextNormalizer.normalize(release.title),
+                MusicTextNormalizer.normalize(release.album)
+            ).joinToString("|")
+            val fingerprints = missing.map(::fingerprint).toSet()
+            val prefs = applicationContext.getSharedPreferences("night_melody_discovery", Context.MODE_PRIVATE)
+            val previous = prefs.getStringSet("notified_tracks", emptySet()).orEmpty()
+            val newFingerprints = fingerprints - previous
+            if (newFingerprints.isNotEmpty()) {
+                val newTracks = missing.filter { fingerprint(it) in newFingerprints }
+                val newArtistCount = discoveries.count { result -> result.missingTracks.any { fingerprint(it) in newFingerprints } }
+                notifyNewFindings(newTracks.size, newArtistCount)
+                prefs.edit().putStringSet("notified_tracks", (previous + fingerprints).toSet()).apply()
+            }
             Result.success()
         } catch (_: SecurityException) {
             Result.success()
