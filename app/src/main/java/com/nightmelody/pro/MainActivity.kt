@@ -287,6 +287,10 @@ private fun NightMelodyScreen() {
         }
     }
 
+    val notificationPermissionLauncher = rememberLauncherForActivityResult(
+        ActivityResultContracts.RequestPermission()
+    ) { /* The worker safely skips notifications when permission is denied. */ }
+
     val lifecycleOwner = context as? LifecycleOwner
     DisposableEffect(lifecycleOwner, permission) {
         val lifecycle = lifecycleOwner?.lifecycle
@@ -880,6 +884,11 @@ private fun NightMelodyScreen() {
                             discoveryPreferences.edit().putBoolean("enabled", enabled).apply()
                             val workManager = WorkManager.getInstance(context)
                             if (enabled) {
+                                if (Build.VERSION.SDK_INT >= 33 &&
+                                    ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED
+                                ) {
+                                    notificationPermissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
+                                }
                                 val periodic = PeriodicWorkRequestBuilder<ArtistDiscoveryWorker>(24, TimeUnit.HOURS).build()
                                 workManager.enqueueUniquePeriodicWork(
                                     ArtistDiscoveryWorker.UNIQUE_WORK_NAME,
