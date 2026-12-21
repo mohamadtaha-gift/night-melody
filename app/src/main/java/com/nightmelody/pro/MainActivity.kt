@@ -141,6 +141,7 @@ private fun NightMelodyScreen() {
     var followedArtists by remember { mutableStateOf(followedArtistsStore.artists()) }
     val discoveryPreferences = remember(context) { context.getSharedPreferences("night_melody_discovery", android.content.Context.MODE_PRIVATE) }
     var artistDiscoveryEnabled by remember { mutableStateOf(discoveryPreferences.getBoolean("enabled", false)) }
+    var discoveredTracks by remember { mutableStateOf(DiscoveredArtistTracksStore.load(context)) }
     val savedQueues = remember { SavedPlaybackQueues(context) }
     var savedQueueNames by remember { mutableStateOf(savedQueues.names()) }
     var newQueueName by remember { mutableStateOf("") }
@@ -530,6 +531,9 @@ private fun NightMelodyScreen() {
     // or bottom navigation after returning to another tab.
     LaunchedEffect(selectedTab) {
         isNestedDetail = false
+        if (selectedTab == AppDestination.HOME) {
+            discoveredTracks = DiscoveredArtistTracksStore.load(context)
+        }
     }
 
     val backAction = resolveNavigationBackAction(
@@ -964,6 +968,80 @@ private fun NightMelodyScreen() {
                         contentPadding = PaddingValues(bottom = 18.dp),
                         verticalArrangement = Arrangement.spacedBy(8.dp)
                     ) {
+                        if (selectedTab == AppDestination.HOME) {
+                            item(key = "artist_discovery_header") {
+                                Card(
+                                    modifier = Modifier.fillMaxWidth().padding(bottom = 4.dp),
+                                    shape = RoundedCornerShape(18.dp),
+                                    colors = CardDefaults.cardColors(containerColor = Panel.copy(alpha = 0.92f))
+                                ) {
+                                    Column(Modifier.fillMaxWidth().padding(16.dp)) {
+                                        Row(verticalAlignment = Alignment.CenterVertically) {
+                                            Icon(Icons.Default.AutoAwesome, contentDescription = null, tint = Violet)
+                                            Spacer(Modifier.width(9.dp))
+                                            Text(
+                                                stringResource(R.string.discovered_tracks_title),
+                                                color = Color.White,
+                                                fontWeight = FontWeight.Bold,
+                                                modifier = Modifier.weight(1f)
+                                            )
+                                            TextButton(onClick = {
+                                                discoveredTracks = DiscoveredArtistTracksStore.load(context)
+                                            }) { Text(stringResource(R.string.refresh)) }
+                                        }
+                                        Text(
+                                            if (artistDiscoveryEnabled) stringResource(R.string.discovered_tracks_auto_enabled)
+                                            else stringResource(R.string.discovered_tracks_auto_disabled),
+                                            color = Color(0xFFB9AFC8),
+                                            fontSize = 12.sp
+                                        )
+                                        if (discoveredTracks.isEmpty()) {
+                                            Spacer(Modifier.height(8.dp))
+                                            Text(
+                                                stringResource(R.string.discovered_tracks_empty),
+                                                color = Color(0xFFB9AFC8),
+                                                fontSize = 13.sp
+                                            )
+                                        } else {
+                                            Spacer(Modifier.height(10.dp))
+                                            Text(
+                                                stringResource(R.string.discovered_tracks_count, discoveredTracks.size),
+                                                color = Gold,
+                                                fontSize = 12.sp
+                                            )
+                                        }
+                                    }
+                                }
+                            }
+                            items(
+                                discoveredTracks,
+                                key = { track -> "discovered_${MusicTextNormalizer.normalize(track.artist)}_${MusicTextNormalizer.normalize(track.title)}" }
+                            ) { track ->
+                                Card(
+                                    modifier = Modifier.fillMaxWidth().clickable {
+                                        runCatching {
+                                            context.startActivity(android.content.Intent(android.content.Intent.ACTION_VIEW, Uri.parse(track.storeUrl)))
+                                        }
+                                    },
+                                    shape = RoundedCornerShape(14.dp),
+                                    colors = CardDefaults.cardColors(containerColor = Panel.copy(alpha = 0.88f))
+                                ) {
+                                    Row(
+                                        modifier = Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 12.dp),
+                                        verticalAlignment = Alignment.CenterVertically
+                                    ) {
+                                        Icon(Icons.Default.MusicNote, contentDescription = null, tint = Violet, modifier = Modifier.size(34.dp))
+                                        Spacer(Modifier.width(12.dp))
+                                        Column(Modifier.weight(1f)) {
+                                            Text(track.title, color = Color.White, maxLines = 1, overflow = TextOverflow.Ellipsis, fontWeight = FontWeight.SemiBold)
+                                            Text(track.artist, color = Gold, maxLines = 1, overflow = TextOverflow.Ellipsis, fontSize = 12.sp)
+                                            if (track.album.isNotBlank()) Text(track.album, color = Color(0xFFB9AFC8), maxLines = 1, overflow = TextOverflow.Ellipsis, fontSize = 11.sp)
+                                        }
+                                        Icon(Icons.Default.OpenInNew, contentDescription = stringResource(R.string.open_music_catalog), tint = Color(0xFFB9AFC8))
+                                    }
+                                }
+                            }
+                        }
                         items(filtered, key = { it.id }) { track ->
                             TrackRow(
                                 track = track,
