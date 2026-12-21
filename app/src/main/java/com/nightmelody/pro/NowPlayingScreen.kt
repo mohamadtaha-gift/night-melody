@@ -125,7 +125,7 @@ fun NowPlayingScreen(
                                 val bin = (2.0.pow(bar / 5.0)).toInt().coerceIn(1, (fft.size / 2) - 1)
                                 val real = fft[bin * 2].toInt()
                                 val imaginary = fft[bin * 2 + 1].toInt()
-                                (sqrt(hypot(real.toDouble(), imaginary.toDouble())) / 12.0)
+                                (hypot(real.toDouble(), imaginary.toDouble()) / 12.0)
                                     .toFloat().coerceIn(0f, 1f)
                             }
                             mainHandler.post { visualizerLevels = levels }
@@ -141,6 +141,7 @@ fun NowPlayingScreen(
             onDispose {
                 runCatching { visualizer?.enabled = false }
                 runCatching { visualizer?.release() }
+                mainHandler.removeCallbacksAndMessages(null)
             }
         }
     }
