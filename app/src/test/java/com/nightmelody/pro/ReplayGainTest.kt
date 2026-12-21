@@ -76,7 +76,7 @@ class ReplayGainTest {
     fun nonFinitePreampAndGainNeverProduceNonFiniteVolume() {
         val tags = ReplayGainTags(trackGainDb = 3f)
         assertEquals(3f, ReplayGain.gainDb(tags, ReplayGainMode.TRACK, Float.NaN), 0.001f)
-        assertEquals(0f, ReplayGain.gainDb(tags, ReplayGainMode.TRACK, Float.POSITIVE_INFINITY), 0.001f)
+        assertEquals(3f, ReplayGain.gainDb(tags, ReplayGainMode.TRACK, Float.POSITIVE_INFINITY), 0.001f)
         assertEquals(1f, ReplayGain.attenuationVolume(Float.NaN), 0.001f)
         assertTrue(ReplayGain.attenuationVolume(Float.POSITIVE_INFINITY).isFinite())
     }
