@@ -44,7 +44,7 @@
     <string name="audio_processing_note">Effects attach to the player audio session. Availability and results depend on device audio support.</string>
     <string name="equalizer_profile">Equalizer profile</string>
     <string name="equalizer_bands">Five-band tone controls</string>
-    <string name="equalizer_bands_note">These controls map to the device's real equalizer bands; the device determines their count and center frequencies.</string>
+    <string name="equalizer_bands_note">These controls map to the actual equalizer bands available on the device; band count and center frequencies are device-specific.</string>
     <string name="bass_boost">Bass boost</string>
     <string name="spatial_audio">Spatial audio</string>
     <string name="loudness_boost">Loudness enhancement</string>
