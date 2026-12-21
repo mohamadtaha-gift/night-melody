@@ -17,8 +17,12 @@ class MusicRepository(private val context: Context) {
         )
         val selection = "${MediaStore.Audio.Media.IS_MUSIC} != 0"
         val result = mutableListOf<MusicTrack>()
+
         context.contentResolver.query(
-            collection, projection, selection, null,
+            collection,
+            projection,
+            selection,
+            null,
             "${MediaStore.Audio.Media.TITLE} COLLATE NOCASE ASC"
         )?.use { cursor ->
             val idCol = cursor.getColumnIndexOrThrow(MediaStore.Audio.Media._ID)
@@ -27,16 +31,20 @@ class MusicRepository(private val context: Context) {
             val albumCol = cursor.getColumnIndexOrThrow(MediaStore.Audio.Media.ALBUM)
             val durationCol = cursor.getColumnIndexOrThrow(MediaStore.Audio.Media.DURATION)
             val albumIdCol = cursor.getColumnIndexOrThrow(MediaStore.Audio.Media.ALBUM_ID)
+
             while (cursor.moveToNext()) {
                 val id = cursor.getLong(idCol)
+                val albumId = cursor.getLong(albumIdCol)
                 result += MusicTrack(
                     id = id,
-                    title = cursor.getString(titleCol) ?: "Unknown title",
-                    artist = cursor.getString(artistCol) ?: "Unknown artist",
-                    album = cursor.getString(albumCol) ?: "Unknown album",
-                    durationMs = cursor.getLong(durationCol),
+                    title = cursor.getString(titleCol)?.takeIf { it.isNotBlank() } ?: "Unknown title",
+                    artist = cursor.getString(artistCol)?.takeIf { it.isNotBlank() } ?: "Unknown artist",
+                    album = cursor.getString(albumCol)?.takeIf { it.isNotBlank() } ?: "Unknown album",
+                    durationMs = cursor.getLong(durationCol).coerceAtLeast(0L),
                     uri = ContentUris.withAppendedId(collection, id),
-                    albumArtUri = ContentUris.withAppendedId(MediaStore.Audio.Albums.EXTERNAL_CONTENT_URI, cursor.getLong(albumIdCol))
+                    albumArtUri = albumId.takeIf { it > 0L }?.let {
+                        ContentUris.withAppendedId(MediaStore.Audio.Albums.EXTERNAL_CONTENT_URI, it)
+                    }
                 )
             }
         }
