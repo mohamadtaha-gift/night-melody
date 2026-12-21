@@ -47,6 +47,7 @@ import com.google.common.util.concurrent.ListenableFuture
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.launch
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
@@ -88,6 +89,7 @@ private fun NightMelodyScreen() {
     val Violet = selectedPalette.primary
     val Gold = selectedPalette.secondary
     var tracks by remember { mutableStateOf<List<MusicTrack>>(emptyList()) }
+    var isScanning by remember { mutableStateOf(false) }
     var controller by remember { mutableStateOf<MediaController?>(null) }
     var currentTitle by remember { mutableStateOf(context.getString(R.string.ready_to_play)) }
     var currentArtist by remember { mutableStateOf(context.getString(R.string.app_name)) }
@@ -120,21 +122,29 @@ private fun NightMelodyScreen() {
     }
 
     suspend fun scan() {
-        if (ContextCompat.checkSelfPermission(context, permission) != PackageManager.PERMISSION_GRANTED) {
-            tracks = emptyList()
-            playbackError = context.getString(R.string.permission_missing)
-            return
-        }
-        runCatching { withContext(Dispatchers.IO) { MusicRepository(context).loadTracks() } }
-            .onSuccess { tracks = it; playbackError = null }
-            .onFailure { error ->
-                playbackError = if (error is SecurityException) {
-                    tracks = emptyList()
-                    context.getString(R.string.permission_revoked)
-                } else {
-                    context.getString(R.string.library_scan_failed)
-                }
+        if (isScanning) return
+        isScanning = true
+        try {
+            if (ContextCompat.checkSelfPermission(context, permission) != PackageManager.PERMISSION_GRANTED) {
+                tracks = emptyList()
+                playbackError = context.getString(R.string.permission_missing)
+                return
             }
+            val loadedTracks = withContext(Dispatchers.IO) { MusicRepository(context).loadTracks() }
+            tracks = loadedTracks
+            playbackError = null
+        } catch (cancelled: CancellationException) {
+            // Cancellation is control flow; never turn it into a visible scan failure.
+            throw cancelled
+        } catch (error: SecurityException) {
+            tracks = emptyList()
+            playbackError = context.getString(R.string.permission_revoked)
+        } catch (error: Exception) {
+            Log.e("NightMelodyLibrary", "Library scan failed", error)
+            playbackError = context.getString(R.string.library_scan_failed)
+        } finally {
+            isScanning = false
+        }
     }
 
     val permissionLauncher = rememberLauncherForActivityResult(
@@ -408,9 +418,16 @@ private fun NightMelodyScreen() {
                                     scope.launch { scan() }
                                 } else permissionLauncher.launch(permission)
                             },
+                            enabled = !isScanning,
                             modifier = Modifier.background(Color.White.copy(alpha = 0.055f), CircleShape)
                                 .border(1.dp, Violet.copy(alpha = 0.40f), CircleShape)
-                        ) { Icon(Icons.Default.Refresh, stringResource(R.string.refresh_library), tint = Gold) }
+                        ) {
+                            if (isScanning) {
+                                CircularProgressIndicator(Modifier.size(19.dp), color = Gold, strokeWidth = 2.dp)
+                            } else {
+                                Icon(Icons.Default.Refresh, stringResource(R.string.refresh_library), tint = Gold)
+                            }
+                        }
                         Spacer(Modifier.width(7.dp))
                         IconButton(
                             onClick = { selectedTab = AppDestination.SETTINGS },
