@@ -19,6 +19,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ArrowBack
 import androidx.compose.material.icons.filled.MusicNote
 import androidx.compose.material.icons.filled.Image
+import androidx.compose.material.icons.filled.Sort
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Button
 import androidx.compose.material3.AlertDialog
@@ -26,6 +27,8 @@ import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.Text
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
 import androidx.activity.compose.BackHandler
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.rememberCoroutineScope
@@ -80,6 +83,8 @@ fun LibraryGroupsScreen(
     var discoveryLoading by remember { mutableStateOf(false) }
     var discoveryResults by remember { mutableStateOf<List<ArtistRelease>>(emptyList()) }
     var discoveryError by remember { mutableStateOf<String?>(null) }
+    var sortByCount by rememberSaveable(destination) { mutableStateOf(false) }
+    var sortMenuExpanded by remember { mutableStateOf(false) }
     val unknown = when (destination) {
         AppDestination.ALBUMS -> stringResource(R.string.unknown_album)
         AppDestination.ARTISTS -> stringResource(R.string.unknown_artist)
@@ -101,7 +106,12 @@ fun LibraryGroupsScreen(
             if (insensitive != 0) insensitive else first.compareTo(second)
         })
     }
-    val groupEntries = remember(grouped) { grouped.entries.toList() }
+    val groupEntries = remember(grouped, sortByCount) {
+        if (sortByCount) grouped.entries.sortedWith(
+            compareByDescending<Map.Entry<String, List<MusicTrack>>> { it.value.size }
+                .thenBy { it.key.lowercase(Locale.ROOT) }
+        ) else grouped.entries.toList()
+    }
     var selectedGroup by rememberSaveable(destination) { mutableStateOf<String?>(null) }
     val groupListState = rememberLazyListState()
     val detailListState = rememberLazyListState()
@@ -314,6 +324,21 @@ fun LibraryGroupsScreen(
                 Column(Modifier.weight(1f)) {
                     Text(heading, color = Color.White, fontSize = 20.sp, fontWeight = FontWeight.Bold)
                     Text(androidx.compose.ui.res.pluralStringResource(R.plurals.group_collection_count, grouped.size, grouped.size), color = Color(0xFFB9A9D0), fontSize = 11.sp)
+                }
+                Box {
+                    IconButton(onClick = { sortMenuExpanded = true }) {
+                        Icon(Icons.Default.Sort, stringResource(if (sortByCount) R.string.sort_most_tracks else R.string.sort_alphabetical), tint = Color(0xFFE6C47A))
+                    }
+                    DropdownMenu(expanded = sortMenuExpanded, onDismissRequest = { sortMenuExpanded = false }) {
+                        DropdownMenuItem(text = { Text(stringResource(R.string.sort_alphabetical)) }, onClick = {
+                            sortByCount = false
+                            sortMenuExpanded = false
+                        })
+                        DropdownMenuItem(text = { Text(stringResource(R.string.sort_most_tracks)) }, onClick = {
+                            sortByCount = true
+                            sortMenuExpanded = false
+                        })
+                    }
                 }
                 Icon(Icons.Default.MusicNote, null, tint = Color(0xFFE6C47A), modifier = Modifier.size(25.dp))
             }
