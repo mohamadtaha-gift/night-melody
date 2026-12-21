@@ -102,10 +102,11 @@ class PlaybackService : MediaLibraryService() {
                 }
                 else -> emptyList()
             }
-            val safePage = page.coerceAtLeast(0)
-            val safeSize = pageSize.coerceAtLeast(0)
-            val paged = if (safeSize == Int.MAX_VALUE) children.drop(safePage) else children.drop(safePage * safeSize).take(safeSize)
-            LibraryResult.ofItemList(ImmutableList.copyOf(paged), params)
+            val safePage = page.coerceAtLeast(0).toLong()
+            val safeSize = pageSize.coerceAtLeast(0).toLong()
+            val start = (safePage * safeSize).coerceAtMost(children.size.toLong()).toInt()
+            val end = (start.toLong() + safeSize).coerceAtMost(children.size.toLong()).toInt()
+            LibraryResult.ofItemList(ImmutableList.copyOf(children.subList(start, end)), params)
         }
 
         override fun onGetItem(
@@ -119,6 +120,22 @@ class PlaybackService : MediaLibraryService() {
                 ALBUMS_ID -> browsableItem(ALBUMS_ID, getString(R.string.nav_albums))
                 ARTISTS_ID -> browsableItem(ARTISTS_ID, getString(R.string.nav_artists))
                 FOLDERS_ID -> browsableItem(FOLDERS_ID, getString(R.string.nav_folders))
+                mediaId.startsWith(ALBUM_PREFIX) -> {
+                    val parts = mediaId.split(':', limit = 3)
+                    if (parts.size == 3) browsableItem(
+                        mediaId,
+                        Uri.decode(parts[1]),
+                        Uri.decode(parts[2])
+                    ) else null
+                }
+                mediaId.startsWith(ARTIST_PREFIX) -> {
+                    val artist = Uri.decode(mediaId.removePrefix(ARTIST_PREFIX))
+                    browsableItem(mediaId, artist, getString(R.string.nav_artists))
+                }
+                mediaId.startsWith(FOLDER_PREFIX) -> {
+                    val folder = Uri.decode(mediaId.removePrefix(FOLDER_PREFIX))
+                    browsableItem(mediaId, folder.substringAfterLast('/'), folder)
+                }
                 else -> loadTracksCached().firstOrNull { it.id.toString() == mediaId }?.toMediaItem()
             }
             if (item == null) LibraryResult.ofError(LibraryResult.RESULT_ERROR_BAD_VALUE)
@@ -139,9 +156,11 @@ class PlaybackService : MediaLibraryService() {
                     track.artist.contains(normalized, ignoreCase = true) ||
                     track.album.contains(normalized, ignoreCase = true)
             }.map { it.toMediaItem() }
-            val start = (page.coerceAtLeast(0).toLong() * pageSize.coerceAtLeast(0)).coerceAtMost(Int.MAX_VALUE.toLong()).toInt()
-            val result = if (pageSize == Int.MAX_VALUE) matches.drop(start) else matches.drop(start).take(pageSize.coerceAtLeast(0))
-            LibraryResult.ofItemList(ImmutableList.copyOf(result), params)
+            val start = (page.coerceAtLeast(0).toLong() * pageSize.coerceAtLeast(0).toLong())
+                .coerceAtMost(matches.size.toLong()).toInt()
+            val end = (start.toLong() + pageSize.coerceAtLeast(0).toLong())
+                .coerceAtMost(matches.size.toLong()).toInt()
+            LibraryResult.ofItemList(ImmutableList.copyOf(matches.subList(start, end)), params)
         }
 
         override fun onAddMediaItems(
