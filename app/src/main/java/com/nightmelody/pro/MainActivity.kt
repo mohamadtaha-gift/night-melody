@@ -292,7 +292,7 @@ private fun NightMelodyScreen() {
                 currentTitle = mediaMetadata.title?.toString() ?: context.getString(R.string.queue_now_playing)
                 currentArtist = mediaMetadata.artist?.toString() ?: context.getString(R.string.unknown_artist)
                 currentArtwork = context.getSharedPreferences("night_melody_artwork", android.content.Context.MODE_PRIVATE)
-                    .getString("track_${connected.currentMediaItem?.mediaId?.toLongOrNull() ?: -1L}", null)?.let(Uri::parse) ?: mediaMetadata.artworkUri
+                    .getString("track_${activeController?.currentMediaItem?.mediaId?.toLongOrNull() ?: -1L}", null)?.let(Uri::parse) ?: mediaMetadata.artworkUri
             }
         }
         activeController?.let { connected ->
@@ -303,7 +303,8 @@ private fun NightMelodyScreen() {
             connected.mediaMetadata.let { metadata ->
                 currentTitle = metadata.title?.toString() ?: context.getString(R.string.queue_now_playing)
                 currentArtist = metadata.artist?.toString() ?: context.getString(R.string.unknown_artist)
-                currentArtwork = metadata.artworkUri
+                currentArtwork = context.getSharedPreferences("night_melody_artwork", android.content.Context.MODE_PRIVATE)
+                    .getString("track_${currentTrackId}", null)?.let(Uri::parse) ?: metadata.artworkUri
             }
         }
         activeController?.addListener(listener)
