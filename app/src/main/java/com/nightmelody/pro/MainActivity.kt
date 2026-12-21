@@ -75,6 +75,7 @@ private fun NightMelodyScreen() {
     var currentArtwork by remember { mutableStateOf<Uri?>(null) }
     var showNowPlaying by remember { mutableStateOf(false) }
     var isPlaying by remember { mutableStateOf(false) }
+    var playbackError by remember { mutableStateOf<String?>(null) }
     var query by remember { mutableStateOf("") }
     var favoritesOnly by remember { mutableStateOf(false) }
     var sortMode by remember { mutableStateOf("عنوان") }
@@ -131,6 +132,16 @@ private fun NightMelodyScreen() {
     DisposableEffect(controller) {
         val listener = object : Player.Listener {
             override fun onIsPlayingChanged(playing: Boolean) { isPlaying = playing }
+            override fun onPlayerError(error: androidx.media3.common.PlaybackException) {
+                isPlaying = false
+                playbackError = when (error.errorCode) {
+                    androidx.media3.common.PlaybackException.ERROR_CODE_DECODING_FAILED,
+                    androidx.media3.common.PlaybackException.ERROR_CODE_DECODING_FORMAT_UNSUPPORTED -> "قالب یا کُدک این فایل صوتی پشتیبانی نمی‌شود."
+                    androidx.media3.common.PlaybackException.ERROR_CODE_IO_FILE_NOT_FOUND,
+                    androidx.media3.common.PlaybackException.ERROR_CODE_IO_NO_PERMISSION -> "فایل پیدا نشد یا دسترسی خواندن آن وجود ندارد."
+                    else -> "پخش این فایل با خطا متوقف شد. فایل دیگری را امتحان کن."
+                }
+            }
             override fun onMediaItemTransition(mediaItem: MediaItem?, reason: Int) {
                 currentTrackId = mediaItem?.mediaId?.toLongOrNull() ?: -1L
                 if (currentTrackId > 0L) collections.recordPlay(currentTrackId)
@@ -382,6 +393,18 @@ private fun NightMelodyScreen() {
                     }
                     Spacer(Modifier.height(8.dp))
                 }
+                playbackError?.let { message ->
+                    Surface(
+                        modifier = Modifier.fillMaxWidth().padding(bottom = 10.dp),
+                        color = Color(0xFF3B202B), shape = RoundedCornerShape(12.dp),
+                        border = androidx.compose.foundation.BorderStroke(1.dp, Color(0xFF9C5266))
+                    ) {
+                        Row(Modifier.padding(horizontal = 14.dp, vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
+                            Text(message, color = Color(0xFFFFDCE3), fontSize = 11.sp, modifier = Modifier.weight(1f))
+                            TextButton(onClick = { playbackError = null; controller?.let { it.prepare(); it.play() } }) { Text("تلاش دوباره", color = Gold) }
+                        }
+                    }
+                }
                 if (showNowPlaying) {
                     NowPlayingScreen(
                         title = currentTitle,
@@ -393,7 +416,7 @@ private fun NightMelodyScreen() {
                         shuffle = shuffleEnabled,
                         repeatMode = repeatMode,
                         onBack = { showNowPlaying = false },
-                        onPlayPause = { controller?.let { if (it.isPlaying) it.pause() else it.play() } },
+                        onPlayPause = { controller?.let { player -> if (player.isPlaying) player.pause() else { playbackError = null; player.prepare(); player.play() } } },
                         onPrevious = { controller?.seekToPreviousMediaItem() },
                         onNext = { controller?.seekToNextMediaItem() },
                         onSeek = { controller?.seekTo(it) },
