@@ -176,4 +176,12 @@
     <string name="rename_playlist">Rename playlist</string>
     <string name="save">Save</string>
     <string name="choose_album_artwork">Choose album cover</string>
+    <string name="library_backup_title">Library backup</string>
+    <string name="library_backup_description">Export or restore favorites, playlists, artwork references and listening history.</string>
+    <string name="export_backup">Export backup</string>
+    <string name="import_backup">Import backup</string>
+    <string name="backup_export_success">Backup exported successfully.</string>
+    <string name="backup_import_success">Backup restored successfully.</string>
+    <string name="backup_operation_failed">Backup operation failed. Check the selected document.</string>
+    <string name="backup_invalid_or_failed">This backup is invalid or could not be restored.</string>
 </resources>
