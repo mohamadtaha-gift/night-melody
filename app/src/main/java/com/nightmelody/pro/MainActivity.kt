@@ -73,6 +73,9 @@ private fun NightMelodyScreen() {
     var showNowPlaying by remember { mutableStateOf(false) }
     var isPlaying by remember { mutableStateOf(false) }
     var query by remember { mutableStateOf("") }
+    var favoritesOnly by remember { mutableStateOf(false) }
+    var sortMode by remember { mutableStateOf("عنوان") }
+    var sortMenuExpanded by remember { mutableStateOf(false) }
     var selectedTab by remember { mutableStateOf("آهنگ‌ها") }
     val collections = remember { LibraryCollections(context) }
     var favorites by remember { mutableStateOf(collections.favorites()) }
@@ -137,8 +140,18 @@ private fun NightMelodyScreen() {
         onDispose { controller?.removeListener(listener) }
     }
 
-    val filtered = tracks.filter {
-        it.title.contains(query, true) || it.artist.contains(query, true) || it.album.contains(query, true)
+    val filtered = tracks.filter { track ->
+        (track.title.contains(query, true) || track.artist.contains(query, true) || track.album.contains(query, true)) &&
+            (!favoritesOnly || track.id in favorites)
+    }.let { list ->
+        when (sortMode) {
+            "هنرمند" -> list.sortedBy { it.artist.lowercase() }
+            "آلبوم" -> list.sortedWith(compareBy<MusicTrack> { it.album.lowercase() }.thenBy { it.title.lowercase() })
+            "محبوب‌ترین" -> list.sortedByDescending { collections.playCount(it.id) }
+            "تازه‌پخش‌شده" -> list.sortedByDescending { if (collections.lastPlayedTrack() == it.id) 1 else 0 }
+            "مدت‌زمان" -> list.sortedByDescending { it.durationMs }
+            else -> list.sortedBy { it.title.lowercase() }
+        }
     }
 
     MaterialTheme(
@@ -261,6 +274,38 @@ private fun NightMelodyScreen() {
                 )
                 Text("${tracks.size} آهنگ در دستگاه", color = Gold, fontSize = 12.sp)
                 Spacer(Modifier.height(14.dp))
+                if (!showNowPlaying && selectedTab in listOf("خانه", "آهنگ‌ها")) {
+                    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                        FilterChip(
+                            selected = !favoritesOnly,
+                            onClick = { favoritesOnly = false },
+                            label = { Text("همه") },
+                            leadingIcon = { Icon(Icons.Default.LibraryMusic, null, modifier = Modifier.size(16.dp)) }
+                        )
+                        Spacer(Modifier.width(8.dp))
+                        FilterChip(
+                            selected = favoritesOnly,
+                            onClick = { favoritesOnly = !favoritesOnly },
+                            label = { Text("علاقه‌مندی‌ها") },
+                            leadingIcon = { Icon(Icons.Default.Favorite, null, modifier = Modifier.size(16.dp)) }
+                        )
+                        Spacer(Modifier.weight(1f))
+                        Box {
+                            TextButton(onClick = { sortMenuExpanded = true }) {
+                                Icon(Icons.Default.Sort, null, tint = Gold)
+                                Spacer(Modifier.width(4.dp))
+                                Text(sortMode, color = Gold)
+                                Icon(Icons.Default.ArrowDropDown, null, tint = Gold)
+                            }
+                            DropdownMenu(expanded = sortMenuExpanded, onDismissRequest = { sortMenuExpanded = false }) {
+                                listOf("عنوان", "هنرمند", "آلبوم", "محبوب‌ترین", "تازه‌پخش‌شده", "مدت‌زمان").forEach { mode ->
+                                    DropdownMenuItem(text = { Text(mode) }, onClick = { sortMode = mode; sortMenuExpanded = false })
+                                }
+                            }
+                        }
+                    }
+                    Spacer(Modifier.height(8.dp))
+                }
                 if (showNowPlaying) {
                     NowPlayingScreen(
                         title = currentTitle,
