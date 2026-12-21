@@ -66,6 +66,17 @@ jobs:
       - name: Run Android lint checks
         run: gradle :app:lintDebug --no-daemon
 
+      - name: Upload Android lint report
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: NIGHT-MELODY-PRO-lint-report
+          path: |
+            app/build/reports/lint-results-debug.html
+            app/build/intermediates/lint_intermediate_text_report/debug/lintReportDebug/lint-results-debug.txt
+          if-no-files-found: ignore
+          retention-days: 7
+
       - name: Build debug APK
         run: gradle :app:assembleDebug --no-daemon
 
