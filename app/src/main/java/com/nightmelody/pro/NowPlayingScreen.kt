@@ -127,7 +127,7 @@ fun NowPlayingScreen(
         Spacer(Modifier.weight(1f))
         Box(Modifier.size(discSize + 36.dp), contentAlignment = Alignment.Center) {
             Box(
-                Modifier.fillMaxSize().graphicsLayer { rotationZ = rotation.value }
+                Modifier.size(discSize).graphicsLayer { rotationZ = rotation.value }
                     .clip(CircleShape)
                     .background(Brush.radialGradient(listOf(androidx.compose.ui.graphics.Color(0xFF39333F), androidx.compose.ui.graphics.Color(0xFF08070B))))
                     .border(2.dp, androidx.compose.ui.graphics.Color(0xFF4B4650), CircleShape),
