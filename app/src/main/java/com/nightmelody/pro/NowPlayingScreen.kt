@@ -96,7 +96,9 @@ fun NowPlayingScreen(
         }
     }
 
-    Column(
+    BoxWithConstraints(Modifier.fillMaxSize()) {
+        val discSize = (maxHeight * 0.36f).coerceIn(190.dp, 280.dp)
+        Column(
         Modifier.fillMaxSize().background(
             Brush.verticalGradient(listOf(androidx.compose.ui.graphics.Color(0xFF24143A), androidx.compose.ui.graphics.Color(0xFF090611)))
         ).padding(horizontal = 22.dp),
@@ -105,12 +107,12 @@ fun NowPlayingScreen(
         Row(Modifier.fillMaxWidth().padding(top = 8.dp), verticalAlignment = Alignment.CenterVertically) {
             IconButton(onClick = onBack) { Icon(Icons.Default.ArrowBack, "بازگشت", tint = androidx.compose.ui.graphics.Color.White) }
             Spacer(Modifier.weight(1f))
-            Text("NOW PLAYING", color = androidx.compose.ui.graphics.Color(0xFFE6C47A), letterSpacing = 2.sp, fontSize = 12.sp)
+            Text("NOW PLAYING", color = androidx.compose.ui.graphics.Color(0xFFE6C47A), letterSpacing = 2.sp, fontSize = 15.sp, fontWeight = FontWeight.Bold)
             Spacer(Modifier.weight(1f))
             Spacer(Modifier.width(42.dp))
         }
         Spacer(Modifier.weight(1f))
-        Box(Modifier.size(300.dp), contentAlignment = Alignment.Center) {
+        Box(Modifier.size(discSize), contentAlignment = Alignment.Center) {
             Box(
                 Modifier.fillMaxSize().graphicsLayer { rotationZ = rotation.value }
                     .clip(CircleShape)
@@ -139,7 +141,7 @@ fun NowPlayingScreen(
             Box(Modifier.size(9.dp).clip(CircleShape).background(androidx.compose.ui.graphics.Color(0xFFE6C47A)))
         }
         Spacer(Modifier.weight(1f))
-        Text(title, color = androidx.compose.ui.graphics.Color.White, fontSize = 22.sp, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        Text(title, color = androidx.compose.ui.graphics.Color.White, fontSize = 24.sp, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
         Text(artist, color = androidx.compose.ui.graphics.Color(0xFFE6C47A), fontSize = 15.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
         Spacer(Modifier.height(20.dp))
         Slider(
@@ -181,5 +183,6 @@ fun NowPlayingScreen(
             }
         }
         Spacer(Modifier.height(34.dp))
+        }
     }
 }
