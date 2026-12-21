@@ -20,7 +20,7 @@ class PlaybackService : MediaSessionService() {
         override fun run() {
             val exo = player ?: return
             if (exo.isPlaying) {
-                persist()
+                runCatching { queueStore.saveProgress(exo) }
                 progressSaveHandler.postDelayed(this, 5_000L)
             }
         }
