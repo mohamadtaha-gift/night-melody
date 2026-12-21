@@ -304,8 +304,9 @@ private fun NightMelodyScreen() {
 
     DisposableEffect(controller) {
         val activeController = controller
-        val savedSpeed = context.getSharedPreferences("night_melody_playback", android.content.Context.MODE_PRIVATE)
-            .getFloat("speed", 1f).coerceIn(0.5f, 2f)
+        val playbackPreferences = context.getSharedPreferences("night_melody_playback", android.content.Context.MODE_PRIVATE)
+        activeAudioSessionId = playbackPreferences.getInt("audio_session_id", 0)
+        val savedSpeed = playbackPreferences.getFloat("speed", 1f).coerceIn(0.5f, 2f)
         fun applySavedSpeedIfAvailable() {
             val player = activeController ?: return
             if (player.isCommandAvailable(Player.COMMAND_SET_SPEED_AND_PITCH) &&
