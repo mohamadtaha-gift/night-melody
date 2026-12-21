@@ -265,26 +265,32 @@ private fun NightMelodyScreen() {
         onDispose { sleepTimer.cancel() }
     }
 
-    val librarySource = if (selectedTab == AppDestination.HISTORY) {
-        val byId = tracks.associateBy { it.id }
-        collections.recentlyPlayed().mapNotNull { byId[it] }
-    } else tracks
-    val filtered = librarySource.filter { track ->
-        (track.title.contains(query, true) || track.artist.contains(query, true) || track.album.contains(query, true)) &&
-            (!favoritesOnly || track.id in favorites)
-    }.let { list ->
-        when (sortMode) {
-            "هنرمند" -> list.sortedBy { it.artist.lowercase() }
-            "آلبوم" -> list.sortedWith(compareBy<MusicTrack> { it.album.lowercase() }.thenBy { it.title.lowercase() })
-            "محبوب‌ترین" -> list.sortedByDescending { collections.playCount(it.id) }
-            "تازه‌پخش‌شده" -> {
-                val recentOrder = collections.recentlyPlayed()
-                    .withIndex()
-                    .associate { entry -> entry.value to entry.index }
-                list.sortedBy { recentOrder[it.id] ?: Int.MAX_VALUE }
+    val librarySource = remember(tracks, selectedTab, currentTrackId, collections) {
+        if (selectedTab == AppDestination.HISTORY) {
+            val byId = tracks.associateBy { it.id }
+            collections.recentlyPlayed().mapNotNull { byId[it] }
+        } else {
+            tracks
+        }
+    }
+    val filtered = remember(librarySource, query, favoritesOnly, favorites, sortMode, collections) {
+        librarySource.filter { track ->
+            (track.title.contains(query, true) || track.artist.contains(query, true) || track.album.contains(query, true)) &&
+                (!favoritesOnly || track.id in favorites)
+        }.let { list ->
+            when (sortMode) {
+                "هنرمند" -> list.sortedBy { it.artist.lowercase() }
+                "آلبوم" -> list.sortedWith(compareBy<MusicTrack> { it.album.lowercase() }.thenBy { it.title.lowercase() })
+                "محبوب‌ترین" -> list.sortedByDescending { collections.playCount(it.id) }
+                "تازه‌پخش‌شده" -> {
+                    val recentOrder = collections.recentlyPlayed()
+                        .withIndex()
+                        .associate { entry -> entry.value to entry.index }
+                    list.sortedBy { recentOrder[it.id] ?: Int.MAX_VALUE }
+                }
+                "مدت‌زمان" -> list.sortedByDescending { it.durationMs }
+                else -> list.sortedBy { it.title.lowercase() }
             }
-            "مدت‌زمان" -> list.sortedByDescending { it.durationMs }
-            else -> list.sortedBy { it.title.lowercase() }
         }
     }
 
