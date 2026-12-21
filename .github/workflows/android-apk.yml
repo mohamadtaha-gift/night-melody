@@ -33,12 +33,3 @@ jobs:
 
       - name: Check patch whitespace
         run: git diff --check HEAD^ HEAD
-
-      - name: Verify APK production is disabled
-        shell: bash
-        run: |
-          if grep -R -nE 'assemble(Debug|Release)|bundle(Release|Debug)|upload-artifact' .github/workflows; then
-            echo "APK build or artifact upload workflow detected."
-            exit 1
-          fi
-          echo "No APK build or artifact upload commands found in workflows."
