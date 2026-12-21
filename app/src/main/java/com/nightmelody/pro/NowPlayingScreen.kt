@@ -48,6 +48,8 @@ fun NowPlayingScreen(
     durationMs: Long,
     shuffle: Boolean,
     repeatMode: Int,
+    speed: Float,
+    onSpeedChange: (Float) -> Unit,
     onBack: () -> Unit,
     onPlayPause: () -> Unit,
     onPrevious: () -> Unit,
@@ -83,6 +85,7 @@ fun NowPlayingScreen(
             }.getOrNull()
         }
     }
+    var speedMenuExpanded by remember { mutableStateOf(false) }
     val rotation = remember { Animatable(0f) }
     LaunchedEffect(isPlaying) {
         if (isPlaying) {
@@ -149,7 +152,23 @@ fun NowPlayingScreen(
             Text(formatTime(positionMs), color = androidx.compose.ui.graphics.Color.Gray, fontSize = 11.sp)
             Text(formatTime(durationMs), color = androidx.compose.ui.graphics.Color.Gray, fontSize = 11.sp)
         }
-        Spacer(Modifier.height(12.dp))
+        Spacer(Modifier.height(8.dp))
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
+            Box {
+                TextButton(onClick = { speedMenuExpanded = true }) {
+                    Text("سرعت ${speed}×", color = androidx.compose.ui.graphics.Color(0xFFE6C47A), fontWeight = FontWeight.SemiBold)
+                }
+                DropdownMenu(expanded = speedMenuExpanded, onDismissRequest = { speedMenuExpanded = false }) {
+                    listOf(0.5f, 0.75f, 1f, 1.25f, 1.5f, 1.75f, 2f).forEach { option ->
+                        DropdownMenuItem(
+                            text = { Text("${option}×", color = if (option == speed) androidx.compose.ui.graphics.Color(0xFFE6C47A) else androidx.compose.ui.graphics.Color.White) },
+                            onClick = { onSpeedChange(option); speedMenuExpanded = false }
+                        )
+                    }
+                }
+            }
+        }
+        Spacer(Modifier.height(4.dp))
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly, verticalAlignment = Alignment.CenterVertically) {
             IconButton(onClick = onShuffle) { Icon(Icons.Default.Shuffle, "Shuffle", tint = if (shuffle) androidx.compose.ui.graphics.Color(0xFFE6C47A) else androidx.compose.ui.graphics.Color.Gray) }
             IconButton(onClick = onPrevious) { Icon(Icons.Default.SkipPrevious, "Previous", tint = androidx.compose.ui.graphics.Color.White, modifier = Modifier.size(34.dp)) }
