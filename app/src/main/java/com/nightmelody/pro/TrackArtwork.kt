@@ -38,38 +38,41 @@ private object AlbumArtworkCache {
     fun put(key: String, bitmap: Bitmap) = synchronized(cache) { cache.put(key, bitmap) }
 }
 
+internal suspend fun loadTrackArtwork(context: android.content.Context, uri: Uri?): Bitmap? {
+    val key = uri?.toString() ?: return null
+    AlbumArtworkCache.get(key)?.let { return it }
+    val decoded = withContext(Dispatchers.IO) {
+        runCatching {
+            val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
+            context.contentResolver.openInputStream(uri)?.use {
+                BitmapFactory.decodeStream(it, null, bounds)
+            }
+            if (bounds.outWidth <= 0 || bounds.outHeight <= 0) {
+                null
+            } else {
+                var sample = 1
+                while (bounds.outWidth / sample > 512 || bounds.outHeight / sample > 512) {
+                    sample *= 2
+                }
+                val options = BitmapFactory.Options().apply {
+                    inSampleSize = sample
+                    inPreferredConfig = Bitmap.Config.RGB_565
+                }
+                context.contentResolver.openInputStream(uri)?.use {
+                    BitmapFactory.decodeStream(it, null, options)
+                }
+            }
+        }.getOrNull()
+    }
+    return decoded?.also { AlbumArtworkCache.put(key, it) }
+}
+
 @Composable
 fun TrackArtwork(uri: Uri?, modifier: Modifier = Modifier, shape: Shape = RoundedCornerShape(14.dp)) {
     val context = LocalContext.current
     val key = uri?.toString()
     val bitmap = produceState<Bitmap?>(initialValue = key?.let(AlbumArtworkCache::get), key1 = key) {
-        if (key == null || uri == null) {
-            value = null
-        } else {
-            value = AlbumArtworkCache.get(key) ?: withContext(Dispatchers.IO) {
-                runCatching {
-                    val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
-                    context.contentResolver.openInputStream(uri)?.use {
-                        BitmapFactory.decodeStream(it, null, bounds)
-                    }
-                    if (bounds.outWidth <= 0 || bounds.outHeight <= 0) {
-                        null
-                    } else {
-                        var sample = 1
-                        while (bounds.outWidth / sample > 512 || bounds.outHeight / sample > 512) {
-                            sample *= 2
-                        }
-                        val options = BitmapFactory.Options().apply {
-                            inSampleSize = sample
-                            inPreferredConfig = Bitmap.Config.RGB_565
-                        }
-                        context.contentResolver.openInputStream(uri)?.use {
-                            BitmapFactory.decodeStream(it, null, options)
-                        }
-                    }
-                }.getOrNull()
-            }?.also { AlbumArtworkCache.put(key, it) }
-        }
+        value = loadTrackArtwork(context, uri)
     }
 
     Box(
