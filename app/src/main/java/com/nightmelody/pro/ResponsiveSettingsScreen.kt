@@ -39,6 +39,8 @@ internal fun ResponsiveSettingsScreen(
     selectedThemeId: String,
     onThemeSelected: (String) -> Unit,
     selectedWallpaperId: String,
+    glassEffectEnabled: Boolean = true,
+    onGlassEffectChanged: (Boolean) -> Unit = {},
     onWallpaperSelected: (String) -> Unit,
     onSetSleepTimer: () -> Unit,
     modifier: Modifier = Modifier,
@@ -116,6 +118,17 @@ internal fun ResponsiveSettingsScreen(
                 SettingsPage.AUDIO -> AudioTuningScreen(Modifier.fillMaxWidth())
                 SettingsPage.LANGUAGE -> SettingsPanel { LanguageSelector() }
                 SettingsPage.APPEARANCE -> {
+                    SettingsPanel {
+                        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                                Text(stringResource(R.string.glass_effect_title), color = MaterialTheme.colorScheme.onSurface,
+                                    style = MaterialTheme.typography.titleMedium)
+                                Text(stringResource(R.string.glass_effect_description), color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    style = MaterialTheme.typography.bodySmall)
+                            }
+                            Switch(checked = glassEffectEnabled, onCheckedChange = onGlassEffectChanged)
+                        }
+                    }
                     SettingsPanel { PaletteSelector(selectedId = selectedThemeId, onSelect = onThemeSelected) }
                     SettingsPanel {
                         WallpaperSelector(selectedId = selectedWallpaperId, onSelect = onWallpaperSelected)
