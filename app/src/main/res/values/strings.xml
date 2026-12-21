@@ -9,4 +9,20 @@
     <string name="language_english">English</string>
     <string name="language_persian">فارسی</string>
     <string name="language_arabic">العربية</string>
+
+    <string name="nav_home">Home</string>
+    <string name="nav_tracks">Tracks</string>
+    <string name="nav_history">Recently played</string>
+    <string name="nav_playlists">Playlists</string>
+    <string name="nav_lyrics">Lyrics</string>
+    <string name="nav_browser">Browser</string>
+    <string name="nav_settings">Settings</string>
+    <string name="heading_home">Music for the night</string>
+    <string name="heading_tracks">Your music library</string>
+    <string name="heading_history">Recently played</string>
+    <string name="heading_playlists">Your playlists</string>
+    <string name="heading_lyrics">Now playing lyrics</string>
+    <string name="heading_browser">Music browser</string>
+    <string name="heading_settings">Personalize your experience</string>
+
 </resources>
