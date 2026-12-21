@@ -73,23 +73,47 @@ private fun SettingsOptions(
         modifier,
         verticalArrangement = Arrangement.spacedBy(14.dp)
     ) {
-        Row(
-            Modifier.padding(top = 2.dp),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            Column(Modifier.weight(1f)) {
-                Text(stringResource(R.string.sleep_timer), color = MaterialTheme.colorScheme.onBackground,
-                    style = MaterialTheme.typography.titleMedium)
-                Text(stringResource(R.string.sleep_timer_description),
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    style = MaterialTheme.typography.bodySmall)
-            }
-            Button(onClick = onSetSleepTimer) {
-                Text(stringResource(R.string.set_sleep_timer))
+        SettingsPanel {
+            Row(
+                Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Column(Modifier.weight(1f)) {
+                    Text(stringResource(R.string.sleep_timer), color = MaterialTheme.colorScheme.onSurface,
+                        style = MaterialTheme.typography.titleMedium)
+                    Text(stringResource(R.string.sleep_timer_description),
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        style = MaterialTheme.typography.bodySmall)
+                }
+                Button(onClick = onSetSleepTimer) {
+                    Text(stringResource(R.string.set_sleep_timer))
+                }
             }
         }
-        LanguageSelector()
-        PaletteSelector(selectedId = selectedThemeId, onSelect = onThemeSelected)
-        WallpaperSelector(selectedId = selectedWallpaperId, onSelect = onWallpaperSelected)
+        SettingsPanel { LanguageSelector() }
+        SettingsPanel { PaletteSelector(selectedId = selectedThemeId, onSelect = onThemeSelected) }
+        SettingsPanel { WallpaperSelector(selectedId = selectedWallpaperId, onSelect = onWallpaperSelected) }
+    }
+}
+
+ 
+@Composable
+private fun SettingsPanel(content: @Composable Column.() -> Unit) {
+    val shape = androidx.compose.foundation.shape.RoundedCornerShape(22.dp)
+    androidx.compose.material3.Surface(
+        modifier = Modifier.fillMaxWidth(),
+        shape = shape,
+        color = MaterialTheme.colorScheme.surface.copy(alpha = 0.94f),
+        tonalElevation = 8.dp,
+        shadowElevation = 10.dp,
+        border = androidx.compose.foundation.BorderStroke(
+            1.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.20f)
+        )
+    ) {
+        Column(
+            Modifier.padding(horizontal = 16.dp, vertical = 15.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp),
+            content = content
+        )
     }
 }
