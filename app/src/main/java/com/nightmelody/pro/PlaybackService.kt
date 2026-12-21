@@ -270,7 +270,7 @@ class PlaybackService : MediaLibraryService() {
                 }
                 override fun onMetadata(metadata: androidx.media3.common.Metadata) {
                     currentReplayGainTags = ReplayGain.readTags(metadata)
-                    applyReplayGain(exo, currentReplayGainTags)
+                    player?.let { applyReplayGain(it, currentReplayGainTags) }
                 }
                 override fun onTimelineChanged(timeline: androidx.media3.common.Timeline, reason: Int) = persist()
                 override fun onShuffleModeEnabledChanged(shuffleModeEnabled: Boolean) = saveProgress()
@@ -282,7 +282,7 @@ class PlaybackService : MediaLibraryService() {
                                 effects.applySavedSettings(this@PlaybackService)
                                 effects.setReplayGainGain(currentReplayGainDb)
                             }
-                            exo.volume = ReplayGain.attenuationVolume(currentReplayGainDb)
+                            player?.volume = ReplayGain.attenuationVolume(currentReplayGainDb)
                         }
                     }
                     saveProgress()
