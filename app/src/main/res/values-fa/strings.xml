@@ -9,4 +9,20 @@
     <string name="language_english">English</string>
     <string name="language_persian">فارسی</string>
     <string name="language_arabic">العربية</string>
+
+    <string name="nav_home">خانه</string>
+    <string name="nav_tracks">آهنگ‌ها</string>
+    <string name="nav_history">تاریخچه</string>
+    <string name="nav_playlists">پلی‌لیست</string>
+    <string name="nav_lyrics">متن آهنگ</string>
+    <string name="nav_browser">مرورگر</string>
+    <string name="nav_settings">تنظیمات</string>
+    <string name="heading_home">شب، موسیقی و آرامش</string>
+    <string name="heading_tracks">کتابخانهٔ موسیقی</string>
+    <string name="heading_history">آخرین شنیده‌ها</string>
+    <string name="heading_playlists">مجموعه‌های موسیقی</string>
+    <string name="heading_lyrics">متن آهنگ در حال پخش</string>
+    <string name="heading_browser">مرورگر موسیقی</string>
+    <string name="heading_settings">شخصی‌سازی تجربه</string>
+
 </resources>
