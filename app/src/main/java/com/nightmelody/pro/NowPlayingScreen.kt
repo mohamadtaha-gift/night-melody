@@ -39,6 +39,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
@@ -66,7 +67,7 @@ fun NowPlayingScreen(
     val context = LocalContext.current
     val bitmap by produceState<Bitmap?>(initialValue = null, key1 = artworkUri) {
         value = if (artworkUri == null) null else withContext(Dispatchers.IO) {
-            runCatching {
+            try {
                 val resolver = context.contentResolver
                 val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
                 resolver.openInputStream(artworkUri)?.use { BitmapFactory.decodeStream(it, null, bounds) }
@@ -87,7 +88,11 @@ fun NowPlayingScreen(
                         BitmapFactory.decodeStream(it, null, options)
                     }
                 }
-            }.getOrNull()
+            } catch (cancelled: CancellationException) {
+                throw cancelled
+            } catch (_: Exception) {
+                null
+            }
         }
     }
     var speedMenuExpanded by remember { mutableStateOf(false) }
@@ -110,11 +115,23 @@ fun NowPlayingScreen(
 
     BoxWithConstraints(Modifier.fillMaxSize()) {
         val compactLayout = maxHeight < 620.dp || maxWidth < 360.dp
-        val discSize = minOf(maxHeight * if (compactLayout) 0.25f else 0.34f, (maxWidth - 60.dp).coerceAtLeast(96.dp)).coerceIn(96.dp, 280.dp)
+        val wideLayout = maxWidth >= 720.dp
+        val discLimit = if (wideLayout) 360.dp else 280.dp
+        val discSize = minOf(
+            maxHeight * when {
+                compactLayout -> 0.25f
+                wideLayout -> 0.42f
+                else -> 0.34f
+            },
+            (maxWidth - if (wideLayout) 180.dp else 60.dp).coerceAtLeast(96.dp)
+        ).coerceIn(96.dp, discLimit)
         Column(
-        Modifier.fillMaxSize().background(
+        Modifier.fillMaxSize()
+            .widthIn(max = if (wideLayout) 1080.dp else Dp.Unspecified)
+            .align(Alignment.Center)
+            .background(
             Brush.verticalGradient(listOf(MaterialTheme.colorScheme.surface, MaterialTheme.colorScheme.background))
-        ).padding(horizontal = if (compactLayout) 12.dp else 22.dp),
+        ).padding(horizontal = when { wideLayout -> 56.dp; compactLayout -> 12.dp; else -> 22.dp }),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
         Row(Modifier.fillMaxWidth().padding(top = 8.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -228,7 +245,7 @@ fun NowPlayingScreen(
                 Icon(if (repeatMode == Player.REPEAT_MODE_ONE) Icons.Default.RepeatOne else Icons.Default.Repeat, stringResource(R.string.repeat), tint = if (repeatMode == 0) androidx.compose.ui.graphics.Color.Gray else MaterialTheme.colorScheme.secondary)
             }
         }
-        Spacer(Modifier.height(if (compactLayout) 8.dp else 34.dp))
+        Spacer(Modifier.height(if (compactLayout) 8.dp else if (wideLayout) 18.dp else 34.dp))
         }
     }
     if (equalizerSheetOpen) {
