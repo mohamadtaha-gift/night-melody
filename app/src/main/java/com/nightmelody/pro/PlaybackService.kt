@@ -1,6 +1,8 @@
 package com.nightmelody.pro
 
 import android.net.Uri
+import android.provider.MediaStore
+import android.database.ContentObserver
 import android.os.Handler
 import android.os.Looper
 import android.util.Log
@@ -17,6 +19,7 @@ import com.google.common.collect.ImmutableList
 import com.google.common.util.concurrent.ListenableFuture
 import com.google.common.util.concurrent.SettableFuture
 import java.util.concurrent.Executors
+import java.util.concurrent.RejectedExecutionException
 
 /**
  * Owns the playback engine and exposes a browsable media tree to system clients
@@ -48,6 +51,14 @@ class PlaybackService : MediaLibraryService() {
 
     @Volatile private var cachedTracks: List<MusicTrack> = emptyList()
     @Volatile private var tracksLoadedAtMs: Long = 0L
+    @Volatile private var mediaStoreGeneration: Long = 0L
+    @Volatile private var cachedGeneration: Long = -1L
+
+    private val mediaStoreObserver = object : ContentObserver(Handler(Looper.getMainLooper())) {
+        override fun onChange(selfChange: Boolean, uri: Uri?) {
+            mediaStoreGeneration += 1L
+        }
+    }
 
     private val libraryCallback = object : MediaLibrarySession.Callback {
         override fun onGetLibraryRoot(
@@ -207,6 +218,16 @@ class PlaybackService : MediaLibraryService() {
     override fun onCreate() {
         super.onCreate()
         queueStore = PlayerQueueStore(this)
+        contentResolver.registerContentObserver(
+            MediaStore.Audio.Media.EXTERNAL_CONTENT_URI,
+            true,
+            mediaStoreObserver
+        )
+        contentResolver.registerContentObserver(
+            MediaStore.Audio.Media.INTERNAL_CONTENT_URI,
+            true,
+            mediaStoreObserver
+        )
         audioPrefs = getSharedPreferences("night_melody_audio_effects", MODE_PRIVATE)
         audioPrefs.registerOnSharedPreferenceChangeListener(audioSettingsListener)
         val exo = ExoPlayer.Builder(this).build().apply {
@@ -248,23 +269,34 @@ class PlaybackService : MediaLibraryService() {
 
     private fun <T> submit(block: () -> T): ListenableFuture<T> {
         val future = SettableFuture.create<T>()
-        ioExecutor.execute {
-            try {
-                future.set(block())
-            } catch (failure: Exception) {
-                Log.e("NightMelodyLibrary", "Media library request failed", failure)
-                future.setException(failure)
+        try {
+            ioExecutor.execute {
+                try {
+                    future.set(block())
+                } catch (failure: Exception) {
+                    Log.e("NightMelodyLibrary", "Media library request failed", failure)
+                    future.setException(failure)
+                }
             }
+        } catch (rejected: RejectedExecutionException) {
+            future.setException(rejected)
         }
         return future
     }
 
     private fun loadTracksCached(): List<MusicTrack> {
         val now = android.os.SystemClock.elapsedRealtime()
-        if (tracksLoadedAtMs > 0L && now - tracksLoadedAtMs < CACHE_TTL_MS) return cachedTracks
+        val generation = mediaStoreGeneration
+        if (
+            tracksLoadedAtMs > 0L &&
+            cachedGeneration == generation &&
+            now - tracksLoadedAtMs < CACHE_TTL_MS
+        ) return cachedTracks
+
         val loaded = MusicRepository(this).loadTracks()
         cachedTracks = loaded
-        tracksLoadedAtMs = now
+        cachedGeneration = generation
+        tracksLoadedAtMs = if (mediaStoreGeneration == generation) now else 0L
         return loaded
     }
 
@@ -313,6 +345,7 @@ class PlaybackService : MediaLibraryService() {
     override fun onDestroy() {
         progressSaveHandler.removeCallbacks(progressSaveTask)
         persist()
+        runCatching { contentResolver.unregisterContentObserver(mediaStoreObserver) }
         audioPrefs.unregisterOnSharedPreferenceChangeListener(audioSettingsListener)
         effects.release()
         mediaLibrarySession?.release()
