@@ -239,4 +239,10 @@
     <string name="open_music_catalog">Open music catalog</string>
     <string name="sort_most_tracks">Most tracks</string>
     <string name="sort_alphabetical">Alphabetical</string>
+    <string name="live_spectrum_title">Live spectrum</string>
+    <string name="live_spectrum_active">Live spectrum</string>
+    <string name="live_spectrum_waiting">Waiting</string>
+    <string name="live_spectrum_permission">Grant microphone permission to view the live spectrum.</string>
+    <string name="live_spectrum_start_playback">Start playback to activate the live spectrum.</string>
+    <string name="live_spectrum_note">Spectrum follows the audio output in real time.</string>
 </resources>
