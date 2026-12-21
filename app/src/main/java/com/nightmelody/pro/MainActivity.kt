@@ -6,7 +6,7 @@ import android.content.pm.PackageManager
 import android.os.Build
 import android.net.Uri
 import android.os.Bundle
-import androidx.activity.ComponentActivity
+import androidx.appcompat.app.AppCompatActivity
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.compose.setContent
 import androidx.activity.result.contract.ActivityResultContracts
@@ -23,6 +23,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.*
+import androidx.compose.ui.res.stringResource
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -59,7 +60,7 @@ internal fun formatTime(ms: Long): String {
     return String.format(java.util.Locale.ROOT, "%d:%02d", seconds / 60L, seconds % 60L)
 }
 
-class MainActivity : ComponentActivity() {
+class MainActivity : AppCompatActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContent { NightMelodyScreen() }
@@ -367,7 +368,7 @@ private fun NightMelodyScreen() {
                         Column(Modifier.weight(1f)) {
                             Text("NIGHT MELODY", color = Gold, fontSize = 11.sp, letterSpacing = 2.8.sp, fontWeight = FontWeight.Bold)
                             Text("PRO", color = Color.White, fontSize = 34.sp, lineHeight = 36.sp, fontWeight = FontWeight.ExtraBold)
-                            Text("صدای شب، امضای تو", color = Color(0xFFB9A9D0), fontSize = 10.sp, letterSpacing = 0.3.sp)
+                            Text(stringResource(R.string.app_tagline), color = Color(0xFFB9A9D0), fontSize = 10.sp, letterSpacing = 0.3.sp)
                         }
                         IconButton(
                             onClick = {
@@ -610,11 +611,13 @@ private fun NightMelodyScreen() {
                     Column(Modifier.fillMaxSize()) {
                         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                             Column(Modifier.weight(1f)) {
-                                Text("تایمر خواب", color = Color.White, fontWeight = FontWeight.Bold)
-                                Text("توقف خودکار پخش پس از زمان انتخابی", color = Color.Gray, fontSize = 11.sp)
+                                Text(stringResource(R.string.sleep_timer), color = Color.White, fontWeight = FontWeight.Bold)
+                                Text(stringResource(R.string.sleep_timer_description), color = Color.Gray, fontSize = 11.sp)
                             }
-                            Button(onClick = { showSleepTimer = true }) { Text("تنظیم تایمر") }
+                            Button(onClick = { showSleepTimer = true }) { Text(stringResource(R.string.set_sleep_timer)) }
                         }
+                        Spacer(Modifier.height(12.dp))
+                        LanguageSelector()
                         Spacer(Modifier.height(12.dp))
                         AudioTuningScreen(Modifier.weight(1f))
                     }
