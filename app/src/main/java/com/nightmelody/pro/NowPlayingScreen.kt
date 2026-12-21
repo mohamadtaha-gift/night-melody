@@ -66,34 +66,7 @@ fun NowPlayingScreen(
 ) {
     val context = LocalContext.current
     val bitmap by produceState<Bitmap?>(initialValue = null, key1 = artworkUri) {
-        value = if (artworkUri == null) null else withContext(Dispatchers.IO) {
-            try {
-                val resolver = context.contentResolver
-                val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
-                resolver.openInputStream(artworkUri)?.use { BitmapFactory.decodeStream(it, null, bounds) }
-                if (bounds.outWidth <= 0 || bounds.outHeight <= 0) {
-                    null
-                } else {
-                    val targetPixels = 640
-                    var sample = 1
-                    while (bounds.outWidth / sample > targetPixels * 2 ||
-                        bounds.outHeight / sample > targetPixels * 2) {
-                        sample *= 2
-                    }
-                    val options = BitmapFactory.Options().apply {
-                        inSampleSize = sample
-                        inPreferredConfig = Bitmap.Config.RGB_565
-                    }
-                    resolver.openInputStream(artworkUri)?.use {
-                        BitmapFactory.decodeStream(it, null, options)
-                    }
-                }
-            } catch (cancelled: CancellationException) {
-                throw cancelled
-            } catch (_: Exception) {
-                null
-            }
-        }
+        value = loadTrackArtwork(context, artworkUri)
     }
     var speedMenuExpanded by remember { mutableStateOf(false) }
     var equalizerSheetOpen by remember { mutableStateOf(false) }
