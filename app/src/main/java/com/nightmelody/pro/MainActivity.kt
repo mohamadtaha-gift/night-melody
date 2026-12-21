@@ -1,6 +1,5 @@
 package com.nightmelody.pro
 
-import android.Manifest
 import android.content.ComponentName
 import android.content.pm.PackageManager
 import android.os.Build
@@ -143,10 +142,6 @@ private fun NightMelodyScreen() {
             playbackError = context.getString(R.string.permission_required)
         }
     }
-
-    val notificationPermissionLauncher = rememberLauncherForActivityResult(
-        ActivityResultContracts.RequestPermission()
-    ) { /* Playback remains available even if notifications are declined. */ }
 
     val lifecycleOwner = context as? LifecycleOwner
     DisposableEffect(lifecycleOwner, permission) {
@@ -308,15 +303,6 @@ private fun NightMelodyScreen() {
         if (startIndex < 0) {
             playbackError = context.getString(R.string.track_not_in_queue)
             return
-        }
-        if (Build.VERSION.SDK_INT >= 33 &&
-            ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED
-        ) {
-            val notificationPrefs = context.getSharedPreferences("night_melody_notifications", android.content.Context.MODE_PRIVATE)
-            if (!notificationPrefs.getBoolean("permission_requested", false)) {
-                notificationPrefs.edit().putBoolean("permission_requested", true).apply()
-                notificationPermissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
-            }
         }
         try {
             val queue = queueTracks.map { queued ->
