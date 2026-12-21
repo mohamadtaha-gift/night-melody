@@ -228,4 +228,12 @@
     <string name="follow_artist">متابعة الفنان</string><string name="unfollow_artist">إلغاء متابعة الفنان</string>
     <string name="find_missing_tracks">البحث عن المقاطع غير الموجودة</string><string name="missing_artist_tracks_title">المقاطع غير الموجودة لهذا الفنان</string><string name="artist_catalog_loading">جارٍ فحص فهرس الموسيقى…</string><string name="artist_catalog_error">تعذر فحص فهرس الموسيقى. حاول لاحقًا.</string><string name="no_missing_artist_tracks">لم يتم العثور على مقاطع مفقودة في الفهرس المتاح.</string>
     <string name="artist_discovery_title">تحديثات الفنانين تلقائيًا</string><string name="artist_discovery_description">فحص الفنانين المتابَعين يوميًا وإرسال إشعار عند العثور على مقاطع غير موجودة في مكتبتك.</string><string name="artist_discovery_channel">تحديثات الفنانين</string><string name="artist_discovery_notification_title">تم العثور على مقاطع جديدة</string><string name="artist_discovery_notification_body">تم العثور على %1$d مقطعًا مفقودًا من %2$d فنانين متابَعين.</string>
+
+    <string name="discovered_tracks_title">المقاطع المكتشفة للفنانين الذين تتابعهم</string>
+    <string name="discovered_tracks_auto_enabled">الفحص التلقائي للفنانين مفعّل.</string>
+    <string name="discovered_tracks_auto_disabled">فعّل الفحص التلقائي من الإعدادات لتحديث هذه القائمة.</string>
+    <string name="discovered_tracks_empty">لا توجد اكتشافات محفوظة بعد. تابع الفنانين وابدأ فحص الفهرس.</string>
+    <string name="discovered_tracks_count">%1$d مقطعًا في الفهرس غير موجود في مكتبتك</string>
+    <string name="discovery_refresh">تحديث</string>
+    <string name="open_music_catalog">فتح فهرس الموسيقى</string>
 </resources>
