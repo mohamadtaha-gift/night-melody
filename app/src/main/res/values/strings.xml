@@ -196,4 +196,5 @@
     <string name="delete_saved_queue">Delete saved queue</string>
     <string name="queue_restored">Saved queue loaded and playback started.</string>
     <string name="queue_restore_failed">Could not load this saved queue.</string>
+    <string name="audio_visualizer">Audio visualizer</string>
 </resources>
