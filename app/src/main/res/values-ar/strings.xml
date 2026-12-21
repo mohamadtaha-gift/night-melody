@@ -177,4 +177,5 @@
     <string name="delete_saved_queue">حذف القائمة المحفوظة</string>
     <string name="queue_restored">تم تحميل القائمة المحفوظة وبدء التشغيل.</string>
     <string name="queue_restore_failed">تعذر تحميل هذه القائمة.</string>
+    <string name="audio_visualizer">مرئي الصوت</string>
 </resources>
