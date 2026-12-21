@@ -244,9 +244,18 @@ private fun EqualizerCurvePreview(values: List<Float>, modifier: Modifier = Modi
 @Composable
 private fun LiveAudioSpectrum(modifier: Modifier = Modifier) {
     val context = LocalContext.current
-    val audioSessionId = remember {
+    val playbackPrefs = remember {
         context.getSharedPreferences("night_melody_playback", android.content.Context.MODE_PRIVATE)
-            .getInt("audio_session_id", 0)
+    }
+    var audioSessionId by remember {
+        mutableIntStateOf(playbackPrefs.getInt("audio_session_id", 0))
+    }
+    LaunchedEffect(Unit) {
+        while (true) {
+            val latestSessionId = playbackPrefs.getInt("audio_session_id", 0)
+            if (latestSessionId != audioSessionId) audioSessionId = latestSessionId
+            kotlinx.coroutines.delay(1_000L)
+        }
     }
     var hasPermission by remember {
         mutableStateOf(
