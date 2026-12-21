@@ -42,6 +42,8 @@ fun PlaylistsScreen(
     var renameTarget by remember { mutableStateOf<String?>(null) }
     var renameValue by remember { mutableStateOf("") }
     var artworkTarget by remember { mutableStateOf<String?>(null) }
+    var name by remember { mutableStateOf("") }
+    var refresh by remember { mutableIntStateOf(0) }
     val context = androidx.compose.ui.platform.LocalContext.current
     val artworkPicker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri: Uri? ->
         val target = artworkTarget
@@ -52,9 +54,6 @@ fun PlaylistsScreen(
         }
         artworkTarget = null
     }
-    var name by remember { mutableStateOf("") }
-    var refresh by remember { mutableIntStateOf(0) }
-
     LaunchedEffect(selected) { onDetailChanged(selected != null) }
     BackHandler(enabled = selected != null) { selected = null }
 
