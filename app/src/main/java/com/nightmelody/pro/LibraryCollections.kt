@@ -119,6 +119,15 @@ class LibraryCollections(context: Context) {
         }.getOrDefault(emptyList())
     }
 
+    /** Clears the listening timeline without changing lifetime play counts or favorites. */
+    fun clearHistory() {
+        prefs.edit()
+            .putString("recent_history", "[]")
+            .remove("last_played_track")
+            .remove("last_played_at")
+            .apply()
+    }
+
     /** Reads the play-count index once for sorting large libraries. */
     fun playCounts(): Map<Long, Int> {
         val json = runCatching { JSONObject(prefs.getString("play_counts", "{}") ?: "{}") }
