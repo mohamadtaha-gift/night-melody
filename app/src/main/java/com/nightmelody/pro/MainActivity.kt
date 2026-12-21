@@ -4,6 +4,7 @@ import android.Manifest
 import android.content.ComponentName
 import android.content.pm.PackageManager
 import android.os.Build
+import android.util.Log
 import android.net.Uri
 import android.os.Bundle
 import androidx.appcompat.app.AppCompatActivity
@@ -173,19 +174,28 @@ private fun NightMelodyScreen() {
     }
 
     DisposableEffect(context) {
+        var disposed = false
         val token = SessionToken(context, ComponentName(context, PlaybackService::class.java))
         val future: ListenableFuture<MediaController> =
             MediaController.Builder(context, token).buildAsync()
         future.addListener({
+            if (disposed) return@addListener
             try {
-                controller = future.get()
-                playbackError = null
+                val connectedController = future.get()
+                if (!disposed) {
+                    controller = connectedController
+                    playbackError = null
+                }
             } catch (failure: Exception) {
-                controller = null
-                playbackError = context.getString(R.string.controller_connect_failed)
+                Log.e("NightMelodyPlayback", "MediaController connection failed", failure)
+                if (!disposed) {
+                    controller = null
+                    playbackError = context.getString(R.string.controller_connect_failed)
+                }
             }
         }, ContextCompat.getMainExecutor(context))
         onDispose {
+            disposed = true
             MediaController.releaseFuture(future)
             controller = null
             isPlaying = false
@@ -226,6 +236,7 @@ private fun NightMelodyScreen() {
                 playbackSpeed = playbackParameters.speed
             }
             override fun onPlayerError(error: androidx.media3.common.PlaybackException) {
+                Log.e("NightMelodyPlayback", "Media3 playback error code=${error.errorCode}", error)
                 isPlaying = false
                 playbackError = when (error.errorCode) {
                     androidx.media3.common.PlaybackException.ERROR_CODE_DECODING_FAILED,
@@ -312,6 +323,7 @@ private fun NightMelodyScreen() {
             currentArtwork = selectedTrack.albumArtUri
             showNowPlaying = true
         } catch (failure: RuntimeException) {
+            Log.e("NightMelodyPlayback", "Could not start selected track id=${selectedTrack.id}", failure)
             playbackError = context.getString(R.string.start_playback_failed)
         }
     }
@@ -340,7 +352,8 @@ private fun NightMelodyScreen() {
                 }
                 player.play()
             }
-        }.onFailure {
+        }.onFailure { failure ->
+            Log.e("NightMelodyPlayback", "Playback command failed", failure)
             playbackError = context.getString(R.string.play_command_failed)
         }
     }
@@ -713,7 +726,7 @@ private fun NightMelodyScreen() {
         if (showSleepTimer) {
             AlertDialog(
                 onDismissRequest = { showSleepTimer = false },
-                title = { Text("تایمر خواب") },
+                title = { Text(stringResource(R.string.sleep_timer)) },
                 text = {
                     Column {
                         Text(stringResource(R.string.sleep_duration_until_stop))
