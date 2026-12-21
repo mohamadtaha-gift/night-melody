@@ -378,6 +378,11 @@ private fun NightMelodyScreen() {
         }
     }
 
+    val libraryTabs = setOf(
+        AppDestination.HOME, AppDestination.TRACKS, AppDestination.ALBUMS,
+        AppDestination.ARTISTS, AppDestination.FOLDERS, AppDestination.HISTORY
+    )
+
     MaterialTheme(
         colorScheme = darkColorScheme(
             background = Night, surface = Panel, primary = Violet,
@@ -393,109 +398,150 @@ private fun NightMelodyScreen() {
             containerColor = Color.Transparent,
             topBar = {
                 if (!showNowPlaying) {
-                BoxWithConstraints(Modifier.fillMaxWidth()) {
-                val compactHeader = maxWidth < 400.dp
-                Column(
-                    Modifier.fillMaxWidth()
-                        .background(
-                            Brush.verticalGradient(listOf(selectedWallpaper.glow.copy(alpha = 0.42f), selectedWallpaper.top, selectedWallpaper.bottom)),
-                            RoundedCornerShape(bottomStart = 26.dp, bottomEnd = 26.dp)
-                        )
-                        .border(1.dp, Violet.copy(alpha = 0.34f), RoundedCornerShape(bottomStart = 26.dp, bottomEnd = 26.dp))
-                        .padding(horizontal = if (compactHeader) 12.dp else 20.dp, vertical = if (compactHeader) 10.dp else 16.dp)
-                ) {
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        Box(
-                            Modifier.size(if (compactHeader) 40.dp else 48.dp)
-                                .background(Brush.linearGradient(listOf(Violet, Gold)), RoundedCornerShape(16.dp))
-                                .border(1.dp, Color(0xFFFFE7B0).copy(alpha = 0.35f), RoundedCornerShape(16.dp)),
-                            contentAlignment = Alignment.Center
+                    if (selectedTab in libraryTabs) {
+                                        if (!showNowPlaying && selectedTab in libraryTabs) {
+                                        BoxWithConstraints(Modifier.fillMaxWidth()) {
+                                        val compactHeader = maxWidth < 400.dp
+                                        Column(
+                                            Modifier.fillMaxWidth()
+                                                .background(
+                                                    Brush.verticalGradient(listOf(selectedWallpaper.glow.copy(alpha = 0.42f), selectedWallpaper.top, selectedWallpaper.bottom)),
+                                                    RoundedCornerShape(bottomStart = 26.dp, bottomEnd = 26.dp)
+                                                )
+                                                .border(1.dp, Violet.copy(alpha = 0.34f), RoundedCornerShape(bottomStart = 26.dp, bottomEnd = 26.dp))
+                                                .padding(horizontal = if (compactHeader) 12.dp else 20.dp, vertical = if (compactHeader) 10.dp else 16.dp)
+                                        ) {
+                                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                                Box(
+                                                    Modifier.size(if (compactHeader) 40.dp else 48.dp)
+                                                        .background(Brush.linearGradient(listOf(Violet, Gold)), RoundedCornerShape(16.dp))
+                                                        .border(1.dp, Color(0xFFFFE7B0).copy(alpha = 0.35f), RoundedCornerShape(16.dp)),
+                                                    contentAlignment = Alignment.Center
+                                                ) {
+                                                    Text("NM", color = Night, fontSize = 16.sp, fontWeight = FontWeight.Black, letterSpacing = (-1).sp)
+                                                }
+                                                Spacer(Modifier.width(12.dp))
+                                                Column(Modifier.weight(1f)) {
+                                                    Text("NIGHT MELODY", color = Gold, fontSize = 11.sp, letterSpacing = 2.8.sp, fontWeight = FontWeight.Bold)
+                                                    Text("PRO", color = Color.White, fontSize = if (compactHeader) 27.sp else 34.sp, lineHeight = if (compactHeader) 29.sp else 36.sp, fontWeight = FontWeight.ExtraBold)
+                                                    if (!compactHeader) Text(stringResource(R.string.app_tagline), color = Color(0xFFB9A9D0), fontSize = 10.sp, letterSpacing = 0.3.sp)
+                                                }
+                                                IconButton(
+                                                    onClick = {
+                                                        if (ContextCompat.checkSelfPermission(context, permission) == PackageManager.PERMISSION_GRANTED) {
+                                                            scope.launch { scan() }
+                                                        } else permissionLauncher.launch(permission)
+                                                    },
+                                                    enabled = !isScanning,
+                                                    modifier = Modifier.background(Color.White.copy(alpha = 0.055f), CircleShape)
+                                                        .border(1.dp, Violet.copy(alpha = 0.40f), CircleShape)
+                                                ) {
+                                                    if (isScanning) {
+                                                        CircularProgressIndicator(Modifier.size(19.dp), color = Gold, strokeWidth = 2.dp)
+                                                    } else {
+                                                        Icon(Icons.Default.Refresh, stringResource(R.string.refresh_library), tint = Gold)
+                                                    }
+                                                }
+                                                Spacer(Modifier.width(7.dp))
+                                                IconButton(
+                                                    onClick = { selectedTab = AppDestination.SETTINGS },
+                                                    modifier = Modifier.background(Color.White.copy(alpha = 0.055f), CircleShape)
+                                                        .border(1.dp, Violet.copy(alpha = 0.40f), CircleShape)
+                                                ) { Icon(Icons.Default.Settings, stringResource(R.string.settings), tint = Color.White) }
+                                            }
+                                            Spacer(Modifier.height(if (compactHeader) 8.dp else 16.dp))
+                                            Row(
+                                                Modifier.fillMaxWidth()
+                                                    .background(Panel.copy(alpha = 0.92f).copy(alpha = 0.82f), RoundedCornerShape(17.dp))
+                                                    .border(1.dp, Violet.copy(alpha = 0.45f).copy(alpha = 0.75f), RoundedCornerShape(17.dp))
+                                                    .padding(horizontal = 14.dp),
+                                                verticalAlignment = Alignment.CenterVertically
+                                            ) {
+                                                Icon(Icons.Default.Search, null, tint = Violet)
+                                                Spacer(Modifier.width(8.dp))
+                                                TextField(
+                                                    value = query, onValueChange = { query = it },
+                                                    placeholder = { Text(stringResource(R.string.search_placeholder), color = Color(0xFF8F849F), fontSize = 12.sp) },
+                                                    modifier = Modifier.weight(1f), singleLine = true,
+                                                    colors = TextFieldDefaults.colors(
+                                                        focusedTextColor = Color.White, unfocusedTextColor = Color.White,
+                                                        focusedContainerColor = Color.Transparent, unfocusedContainerColor = Color.Transparent,
+                                                        focusedIndicatorColor = Color.Transparent, unfocusedIndicatorColor = Color.Transparent,
+                                                        cursorColor = Gold
+                                                    )
+                                                )
+                                            }
+                                            Spacer(Modifier.height(if (compactHeader) 6.dp else 12.dp))
+                                            Row(
+                                                Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
+                                                horizontalArrangement = Arrangement.spacedBy(7.dp),
+                                                verticalAlignment = Alignment.CenterVertically
+                                            ) {
+                                                AppDestination.entries.filter { it != AppDestination.SETTINGS }.forEach { tab ->
+                                                    val selected = selectedTab == tab
+                                                    TextButton(
+                                                        onClick = { selectedTab = tab; showNowPlaying = false },
+                                                        modifier = Modifier
+                                                            .background(
+                                                                if (selected) Violet.copy(alpha = 0.28f) else Color.White.copy(alpha = 0.035f),
+                                                                RoundedCornerShape(13.dp)
+                                                            )
+                                                            .border(
+                                                                1.dp,
+                                                                if (selected) Gold.copy(alpha = 0.55f) else Violet.copy(alpha = 0.34f),
+                                                                RoundedCornerShape(13.dp)
+                                                            )
+                                                    ) {
+                                                        Text(
+                                                            stringResource(tab.titleRes),
+                                                            color = if (selected) Gold else Color(0xFFC5B9D4),
+                                                            fontSize = 11.sp,
+                                                            fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium
+                                                        )
+                                                    }
+                                                }
+                                            }
+                                        }
+                                        }
+                                        }
+                    } else {
+                        Surface(
+                            color = Panel.copy(alpha = 0.94f),
+                            tonalElevation = 10.dp,
+                            shadowElevation = 12.dp
                         ) {
-                            Text("NM", color = Night, fontSize = 16.sp, fontWeight = FontWeight.Black, letterSpacing = (-1).sp)
-                        }
-                        Spacer(Modifier.width(12.dp))
-                        Column(Modifier.weight(1f)) {
-                            Text("NIGHT MELODY", color = Gold, fontSize = 11.sp, letterSpacing = 2.8.sp, fontWeight = FontWeight.Bold)
-                            Text("PRO", color = Color.White, fontSize = if (compactHeader) 27.sp else 34.sp, lineHeight = if (compactHeader) 29.sp else 36.sp, fontWeight = FontWeight.ExtraBold)
-                            if (!compactHeader) Text(stringResource(R.string.app_tagline), color = Color(0xFFB9A9D0), fontSize = 10.sp, letterSpacing = 0.3.sp)
-                        }
-                        IconButton(
-                            onClick = {
-                                if (ContextCompat.checkSelfPermission(context, permission) == PackageManager.PERMISSION_GRANTED) {
-                                    scope.launch { scan() }
-                                } else permissionLauncher.launch(permission)
-                            },
-                            enabled = !isScanning,
-                            modifier = Modifier.background(Color.White.copy(alpha = 0.055f), CircleShape)
-                                .border(1.dp, Violet.copy(alpha = 0.40f), CircleShape)
-                        ) {
-                            if (isScanning) {
-                                CircularProgressIndicator(Modifier.size(19.dp), color = Gold, strokeWidth = 2.dp)
-                            } else {
-                                Icon(Icons.Default.Refresh, stringResource(R.string.refresh_library), tint = Gold)
-                            }
-                        }
-                        Spacer(Modifier.width(7.dp))
-                        IconButton(
-                            onClick = { selectedTab = AppDestination.SETTINGS },
-                            modifier = Modifier.background(Color.White.copy(alpha = 0.055f), CircleShape)
-                                .border(1.dp, Violet.copy(alpha = 0.40f), CircleShape)
-                        ) { Icon(Icons.Default.Settings, stringResource(R.string.settings), tint = Color.White) }
-                    }
-                    Spacer(Modifier.height(if (compactHeader) 8.dp else 16.dp))
-                    Row(
-                        Modifier.fillMaxWidth()
-                            .background(Panel.copy(alpha = 0.92f).copy(alpha = 0.82f), RoundedCornerShape(17.dp))
-                            .border(1.dp, Violet.copy(alpha = 0.45f).copy(alpha = 0.75f), RoundedCornerShape(17.dp))
-                            .padding(horizontal = 14.dp),
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        Icon(Icons.Default.Search, null, tint = Violet)
-                        Spacer(Modifier.width(8.dp))
-                        TextField(
-                            value = query, onValueChange = { query = it },
-                            placeholder = { Text(stringResource(R.string.search_placeholder), color = Color(0xFF8F849F), fontSize = 12.sp) },
-                            modifier = Modifier.weight(1f), singleLine = true,
-                            colors = TextFieldDefaults.colors(
-                                focusedTextColor = Color.White, unfocusedTextColor = Color.White,
-                                focusedContainerColor = Color.Transparent, unfocusedContainerColor = Color.Transparent,
-                                focusedIndicatorColor = Color.Transparent, unfocusedIndicatorColor = Color.Transparent,
-                                cursorColor = Gold
-                            )
-                        )
-                    }
-                    Spacer(Modifier.height(if (compactHeader) 6.dp else 12.dp))
-                    Row(
-                        Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
-                        horizontalArrangement = Arrangement.spacedBy(7.dp),
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        AppDestination.entries.filter { it != AppDestination.SETTINGS }.forEach { tab ->
-                            val selected = selectedTab == tab
-                            TextButton(
-                                onClick = { selectedTab = tab; showNowPlaying = false },
-                                modifier = Modifier
-                                    .background(
-                                        if (selected) Violet.copy(alpha = 0.28f) else Color.White.copy(alpha = 0.035f),
-                                        RoundedCornerShape(13.dp)
-                                    )
-                                    .border(
-                                        1.dp,
-                                        if (selected) Gold.copy(alpha = 0.55f) else Violet.copy(alpha = 0.34f),
-                                        RoundedCornerShape(13.dp)
-                                    )
+                            Row(
+                                Modifier.fillMaxWidth().height(64.dp).padding(horizontal = 12.dp),
+                                verticalAlignment = Alignment.CenterVertically
                             ) {
-                                Text(
-                                    stringResource(tab.titleRes),
-                                    color = if (selected) Gold else Color(0xFFC5B9D4),
-                                    fontSize = 11.sp,
-                                    fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium
-                                )
+                                IconButton(onClick = { selectedTab = AppDestination.TRACKS }) {
+                                    Icon(Icons.Default.ArrowBack, stringResource(R.string.back), tint = Gold)
+                                }
+                                Spacer(Modifier.width(8.dp))
+                                Column(Modifier.weight(1f)) {
+                                    Text(
+                                        stringResource(selectedTab.titleRes),
+                                        color = Color.White,
+                                        style = MaterialTheme.typography.titleLarge,
+                                        fontWeight = FontWeight.Bold
+                                    )
+                                    Text(
+                                        "NIGHT MELODY PRO",
+                                        color = Gold.copy(alpha = 0.82f),
+                                        style = MaterialTheme.typography.labelSmall,
+                                        letterSpacing = 1.4.sp
+                                    )
+                                }
+                                if (selectedTab == AppDestination.SETTINGS) {
+                                    Icon(Icons.Default.Tune, null, tint = Violet)
+                                } else if (selectedTab == AppDestination.LYRICS) {
+                                    Icon(Icons.Default.MusicNote, null, tint = Violet)
+                                } else if (selectedTab == AppDestination.BROWSER) {
+                                    Icon(Icons.Default.Language, null, tint = Violet)
+                                }
                             }
                         }
                     }
-                }
-                }
                 }
             },
             bottomBar = {
@@ -551,7 +597,7 @@ private fun NightMelodyScreen() {
             }
         ) { padding ->
             Column(Modifier.fillMaxSize().padding(padding).padding(horizontal = 18.dp)) {
-                if (!showNowPlaying) {
+                if (!showNowPlaying && selectedTab in libraryTabs) {
                 Spacer(Modifier.height(12.dp))
                 Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                     Column(Modifier.weight(1f)) {
