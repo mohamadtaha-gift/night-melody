@@ -12,6 +12,16 @@
 
     <string name="nav_home">خانه</string>
     <string name="nav_tracks">آهنگ‌ها</string>
+    <string name="nav_albums">آلبوم‌ها</string>
+    <string name="nav_artists">هنرمندان</string>
+    <string name="nav_folders">پوشه‌ها</string>
+    <string name="heading_albums">آلبوم‌های تو</string>
+    <string name="heading_artists">هنرمندان</string>
+    <string name="heading_folders">پوشه‌های موسیقی</string>
+    <string name="unknown_album">آلبوم ناشناس</string>
+    <string name="unknown_folder">پوشه ناشناس</string>
+    <string name="group_track_count">%1$d آهنگ</string>
+    <string name="group_collection_count">%1$d مجموعه</string>
     <string name="nav_history">تاریخچه</string>
     <string name="nav_playlists">پلی‌لیست</string>
     <string name="nav_lyrics">متن آهنگ</string>
