@@ -958,9 +958,7 @@ private fun NightMelodyScreen() {
                                         addFlags(android.content.Intent.FLAG_GRANT_READ_URI_PERMISSION or
                                             android.content.Intent.FLAG_GRANT_WRITE_URI_PERMISSION or
                                             android.content.Intent.FLAG_GRANT_PERSISTABLE_URI_PERMISSION)
-                                        if (Build.VERSION.SDK_INT >= 26) {
-                                            putExtra(android.provider.DocumentsContract.EXTRA_INITIAL_URI, track.uri)
-                                        }
+                                        putExtra(android.provider.DocumentsContract.EXTRA_INITIAL_URI, track.uri)
                                     }
                                     tagEditorPicker.launch(intent)
                                 }
