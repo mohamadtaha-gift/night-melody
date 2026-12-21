@@ -161,4 +161,5 @@
     <string name="playlist_artwork">انتخاب تصویر فهرست پخش</string>
     <string name="rename_playlist">تغییر نام فهرست پخش</string>
     <string name="save">ذخیره</string>
+    <string name="choose_album_artwork">انتخاب جلد آلبوم</string>
 </resources>
