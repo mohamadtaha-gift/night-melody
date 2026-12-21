@@ -17,6 +17,7 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -46,8 +47,8 @@ fun PlaylistsScreen(
     Column(Modifier.fillMaxSize()) {
         if (selected == null) {
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                Text("مجموعه‌های من", color = Color.White, fontSize = 20.sp, modifier = Modifier.weight(1f))
-                IconButton(onClick = { showCreate = true }) { Icon(Icons.Default.Add, "ساخت پلی‌لیست", tint = Color(0xFFE6C47A)) }
+                Text(stringResource(R.string.my_collections), color = Color.White, fontSize = 20.sp, modifier = Modifier.weight(1f))
+                IconButton(onClick = { showCreate = true }) { Icon(Icons.Default.Add, stringResource(R.string.create_playlist), tint = Color(0xFFE6C47A)) }
             }
             LazyColumn(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 item {
@@ -58,7 +59,7 @@ fun PlaylistsScreen(
                     ) {
                         Icon(Icons.Default.Favorite, null, tint = Color(0xFFE6C47A))
                         Spacer(Modifier.width(12.dp))
-                        Text("علاقه‌مندی‌ها", color = Color.White, modifier = Modifier.weight(1f))
+                        Text(stringResource(R.string.favorites), color = Color.White, modifier = Modifier.weight(1f))
                         Text(favoriteIds.size.toString(), color = Color.Gray)
                     }
                 }
@@ -75,16 +76,16 @@ fun PlaylistsScreen(
                         IconButton(onClick = {
                             collections.deletePlaylist(playlist)
                             names = collections.playlists()
-                        }) { Icon(Icons.Default.Delete, "حذف پلی‌لیست", tint = Color.Gray) }
+                        }) { Icon(Icons.Default.Delete, stringResource(R.string.delete_playlist), tint = Color.Gray) }
                     }
                 }
             }
         } else {
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                IconButton(onClick = { selected = null }) { Icon(Icons.Default.ArrowBack, "بازگشت", tint = Color.White) }
+                IconButton(onClick = { selected = null }) { Icon(Icons.Default.ArrowBack, stringResource(R.string.back), tint = Color.White) }
                 Text(selected.orEmpty(), color = Color.White, fontSize = 19.sp, modifier = Modifier.weight(1f))
                 if (selected != "♥ علاقه‌مندی‌ها") {
-                    IconButton(onClick = { showAddTracks = true }) { Icon(Icons.Default.Add, "افزودن آهنگ", tint = Color(0xFFE6C47A)) }
+                    IconButton(onClick = { showAddTracks = true }) { Icon(Icons.Default.Add, stringResource(R.string.add_track), tint = Color(0xFFE6C47A)) }
                 }
             }
             LazyColumn(verticalArrangement = Arrangement.spacedBy(7.dp)) {
@@ -104,7 +105,7 @@ fun PlaylistsScreen(
                             IconButton(onClick = {
                                 collections.removeFromPlaylist(selected.orEmpty(), track.id)
                                 refresh++
-                            }) { Icon(Icons.Default.Delete, "حذف از پلی‌لیست", tint = Color.Gray) }
+                            }) { Icon(Icons.Default.Delete, stringResource(R.string.remove_from_playlist), tint = Color.Gray) }
                         }
                     }
                 }
@@ -115,23 +116,23 @@ fun PlaylistsScreen(
     if (showCreate) {
         AlertDialog(
             onDismissRequest = { showCreate = false },
-            title = { Text("پلی‌لیست تازه") },
-            text = { OutlinedTextField(value = name, onValueChange = { name = it }, label = { Text("نام") }, singleLine = true) },
+            title = { Text(stringResource(R.string.new_playlist)) },
+            text = { OutlinedTextField(value = name, onValueChange = { name = it }, label = { Text(stringResource(R.string.name)) }, singleLine = true) },
             confirmButton = {
                 TextButton(onClick = {
                     if (collections.createPlaylist(name)) names = collections.playlists()
                     name = ""
                     showCreate = false
-                }) { Text("ساخت") }
+                }) { Text(stringResource(R.string.create)) }
             },
-            dismissButton = { TextButton(onClick = { showCreate = false }) { Text("انصراف") } }
+            dismissButton = { TextButton(onClick = { showCreate = false }) { Text(stringResource(R.string.cancel)) } }
         )
     }
 
     if (showAddTracks && selected != null) {
         AlertDialog(
             onDismissRequest = { showAddTracks = false },
-            title = { Text("افزودن آهنگ") },
+            title = { Text(stringResource(R.string.add_track)) },
             text = {
                 LazyColumn(Modifier.heightIn(max = 420.dp)) {
                     items(tracks, key = { it.id }) { track ->
@@ -144,12 +145,12 @@ fun PlaylistsScreen(
                                 Text(track.title, maxLines = 1)
                                 Text(track.artist, color = Color.Gray, fontSize = 11.sp)
                             }
-                            Text(if (alreadyAdded) "افزوده شد" else "+ افزودن", color = if (alreadyAdded) Color.Gray else Color(0xFF9A67FF))
+                            Text(if (alreadyAdded) stringResource(R.string.added) else "+ " + stringResource(R.string.add), color = if (alreadyAdded) Color.Gray else Color(0xFF9A67FF))
                         }
                     }
                 }
             },
-            confirmButton = { TextButton(onClick = { showAddTracks = false }) { Text("پایان") } }
+            confirmButton = { TextButton(onClick = { showAddTracks = false }) { Text(stringResource(R.string.done)) } }
         )
     }
 }
