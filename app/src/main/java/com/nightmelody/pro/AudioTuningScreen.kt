@@ -6,6 +6,8 @@ import android.media.audiofx.Visualizer
 import android.os.Handler
 import android.os.Looper
 import androidx.core.content.ContextCompat
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -251,6 +253,9 @@ private fun LiveAudioSpectrum(modifier: Modifier = Modifier) {
             PackageManager.PERMISSION_GRANTED
     }
     var levels by remember { mutableStateOf(List(32) { 0f }) }
+    val permissionLauncher = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
+        if (!granted) available = false
+    }
     var available by remember { mutableStateOf(false) }
 
     DisposableEffect(audioSessionId, hasPermission) {
@@ -371,15 +376,25 @@ private fun LiveAudioSpectrum(modifier: Modifier = Modifier) {
                 }
             }
         }
-        Text(
-            stringResource(
-                if (!hasPermission) R.string.live_spectrum_permission
-                else if (audioSessionId <= 0) R.string.live_spectrum_start_playback
-                else R.string.live_spectrum_note
-            ),
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            style = MaterialTheme.typography.bodySmall
-        )
+        if (!hasPermission) {
+            TextButton(onClick = { permissionLauncher.launch(Manifest.permission.RECORD_AUDIO) }) {
+                Text(stringResource(R.string.live_spectrum_grant_permission))
+            }
+            Text(
+                stringResource(R.string.live_spectrum_permission),
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                style = MaterialTheme.typography.bodySmall
+            )
+        } else {
+            Text(
+                stringResource(
+                    if (audioSessionId <= 0) R.string.live_spectrum_start_playback
+                    else R.string.live_spectrum_note
+                ),
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                style = MaterialTheme.typography.bodySmall
+            )
+        }
     }
 }
 
