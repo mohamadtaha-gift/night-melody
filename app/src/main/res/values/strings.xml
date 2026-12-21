@@ -224,4 +224,5 @@
     <plurals name="group_collection_count"><item quantity="one">%1$d collection</item><item quantity="other">%1$d collections</item></plurals>
     <plurals name="lyric_line_count"><item quantity="one">%1$d lyric line</item><item quantity="other">%1$d lyric lines</item></plurals>
     <plurals name="playlist_track_count"><item quantity="one">%1$d track</item><item quantity="other">%1$d tracks</item></plurals>
+    <string name="follow_artist">Follow artist</string><string name="unfollow_artist">Unfollow artist</string>
 </resources>
