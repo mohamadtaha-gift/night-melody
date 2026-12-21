@@ -15,6 +15,8 @@ class AudioEffectsController {
     private var virtualizer: Virtualizer? = null
     private var loudness: LoudnessEnhancer? = null
     private var sessionId: Int = 0
+    private var userLoudnessGainMb: Int = 0
+    private var replayGainBoostMb: Int = 0
 
     @Synchronized
     fun attach(audioSessionId: Int): Boolean {
@@ -70,7 +72,8 @@ class AudioEffectsController {
         }
         setBassStrength(prefs.getInt("bass", 0))
         setVirtualizerStrength(prefs.getInt("spatial", 0))
-        setLoudnessGain(prefs.getInt("loudness", 0))
+        userLoudnessGainMb = prefs.getInt("loudness", 0).coerceIn(0, 1800)
+        applyCombinedLoudnessGain()
     }
 
     fun setBandLevel(index: Int, levelMb: Int) {
@@ -92,7 +95,19 @@ class AudioEffectsController {
     }
 
     fun setLoudnessGain(millibels: Int) {
-        runCatching { loudness?.setTargetGain(millibels.coerceIn(0, 1800)) }
+        userLoudnessGainMb = millibels.coerceIn(0, 1800)
+        applyCombinedLoudnessGain()
+    }
+
+    fun setReplayGainGain(gainDb: Float) {
+        replayGainBoostMb = (gainDb.coerceIn(0f, 18f) * 100f).toInt()
+        applyCombinedLoudnessGain()
+    }
+
+    private fun applyCombinedLoudnessGain() {
+        runCatching {
+            loudness?.setTargetGain((userLoudnessGainMb + replayGainBoostMb).coerceIn(0, 1800))
+        }
     }
 
     fun release() {
@@ -101,5 +116,6 @@ class AudioEffectsController {
         runCatching { virtualizer?.release() }; virtualizer = null
         runCatching { loudness?.release() }; loudness = null
         sessionId = 0
+        replayGainBoostMb = 0
     }
 }
