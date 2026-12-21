@@ -143,4 +143,11 @@
     <string name="kashoob_site">Kashoob · Religious audio</string>
     <string name="favorite_artist_updates">New releases from your favorite artists</string>
     <string name="favorite_artist_updates_note">Choose an artist to search MusicDel for recent releases. Results open online; availability depends on the website.</string>
+    <string name="appearance_theme">App theme</string>
+    <string name="appearance_theme_description">Choose an accent and night palette. Your choice is saved on this device.</string>
+    <string name="theme_violet">Violet Gold</string>
+    <string name="theme_ocean">Ocean</string>
+    <string name="theme_ruby">Ruby</string>
+    <string name="theme_blue">Midnight Blue</string>
+    <string name="theme_amber">Amber</string>
 </resources>
