@@ -306,6 +306,35 @@ private fun NightMelodyScreen() {
         }
     }
 
+    fun togglePlayback() {
+        val player = controller
+        if (player == null) {
+            playbackError = "اتصال به موتور پخش هنوز آماده نیست؛ چند لحظه صبر کن و دوباره امتحان کن."
+            return
+        }
+        if (player.mediaItemCount == 0) {
+            playbackError = "ابتدا یک آهنگ از کتابخانه انتخاب کن."
+            return
+        }
+        if (!player.isCommandAvailable(Player.COMMAND_PLAY_PAUSE)) {
+            playbackError = "در حال حاضر فرمان پخش در دسترس نیست؛ دوباره تلاش کن."
+            return
+        }
+        runCatching {
+            if (player.isPlaying) {
+                player.pause()
+            } else {
+                playbackError = null
+                if (player.playbackState == Player.STATE_IDLE || player.playbackState == Player.STATE_ENDED) {
+                    player.prepare()
+                }
+                player.play()
+            }
+        }.onFailure {
+            playbackError = "فرمان پخش اجرا نشد؛ آهنگ را دوباره از کتابخانه انتخاب کن."
+        }
+    }
+
     MaterialTheme(
         colorScheme = darkColorScheme(
             background = Night, surface = Panel, primary = Violet,
@@ -425,9 +454,7 @@ private fun NightMelodyScreen() {
                             Text("NIGHT MELODY PRO", color = Gold, fontSize = 11.sp)
                         }
                         IconButton(onClick = { controller?.seekToPreviousMediaItem() }) { Icon(Icons.Default.SkipPrevious, null, tint = Color.White) }
-                        IconButton(onClick = {
-                            controller?.let { if (it.isPlaying) it.pause() else it.play() }
-                        }) {
+                        IconButton(onClick = { togglePlayback() }) {
                             Icon(if (isPlaying) Icons.Default.PauseCircleFilled else Icons.Default.PlayCircleFilled, null, tint = Gold, modifier = Modifier.size(38.dp))
                         }
                         IconButton(onClick = { controller?.seekToNextMediaItem() }) { Icon(Icons.Default.SkipNext, null, tint = Color.White) }
@@ -564,7 +591,7 @@ private fun NightMelodyScreen() {
                             }
                         },
                         onBack = { showNowPlaying = false },
-                        onPlayPause = { controller?.let { player -> if (player.isPlaying) player.pause() else { playbackError = null; player.prepare(); player.play() } } },
+                        onPlayPause = { togglePlayback() },
                         onPrevious = { controller?.seekToPreviousMediaItem() },
                         onNext = { controller?.seekToNextMediaItem() },
                         onSeek = { controller?.seekTo(it) },
