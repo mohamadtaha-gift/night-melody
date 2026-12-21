@@ -3,6 +3,20 @@ package com.nightmelody.pro
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import android.net.Uri
+import android.media.audiofx.Visualizer
+import android.Manifest
+import android.content.pm.PackageManager
+import android.os.Handler
+import android.os.Looper
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.core.content.ContextCompat
+import androidx.compose.foundation.Canvas
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
+import kotlin.math.hypot
+import kotlin.math.sqrt
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.tween
@@ -64,7 +78,8 @@ fun NowPlayingScreen(
     onNext: () -> Unit,
     onSeek: (Long) -> Unit,
     onShuffle: () -> Unit,
-    onRepeat: () -> Unit
+    onRepeat: () -> Unit,
+    audioSessionId: Int = 0
 ) {
     val context = LocalContext.current
     val bitmap by produceState<Bitmap?>(initialValue = null, key1 = artworkUri) {
@@ -72,6 +87,68 @@ fun NowPlayingScreen(
     }
     var speedMenuExpanded by remember { mutableStateOf(false) }
     var equalizerSheetOpen by remember { mutableStateOf(false) }
+    var visualizerExpanded by remember { mutableStateOf(false) }
+    var visualizerLevels by remember { mutableStateOf(List(32) { 0f }) }
+    var visualizerPermissionGranted by remember {
+        mutableStateOf(ContextCompat.checkSelfPermission(context, Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED)
+    }
+    val visualizerPermissionLauncher = rememberLauncherForActivityResult(
+        ActivityResultContracts.RequestPermission()
+    ) { granted ->
+        visualizerPermissionGranted = granted
+        visualizerExpanded = granted
+    }
+    DisposableEffect(audioSessionId, visualizerExpanded, visualizerPermissionGranted) {
+        if (!visualizerExpanded || !visualizerPermissionGranted || audioSessionId <= 0) {
+            onDispose { visualizerLevels = List(32) { 0f } }
+        } else {
+            var visualizer: Visualizer? = null
+            val mainHandler = Handler(Looper.getMainLooper())
+            try {
+                visualizer = Visualizer(audioSessionId).apply {
+                    val range = Visualizer.getCaptureSizeRange()
+                    val preferred = 512.coerceIn(range[0], range[1])
+                    val captureSize = Integer.highestOneBit(preferred).coerceAtLeast(range[0])
+                    setCaptureSize(captureSize)
+                    setDataCaptureListener(object : Visualizer.OnDataCaptureListener {
+                        override fun onWaveFormDataCapture(
+                            effect: Visualizer,
+                            waveform: ByteArray,
+                            samplingRate: Int
+                        ) = Unit
+
+                        override fun onFftDataCapture(
+                            effect: Visualizer,
+                            fft: ByteArray,
+                            samplingRate: Int
+                        ) {
+                            val levels = List(32) { bar ->
+                                val bin = (2.0.pow(bar / 5.0)).toInt().coerceIn(1, (fft.size / 2) - 1)
+                                val real = fft[bin * 2].toInt()
+                                val imaginary = fft[bin * 2 + 1].toInt()
+                                (sqrt(hypot(real.toDouble(), imaginary.toDouble())) / 12.0)
+                                    .toFloat().coerceIn(0f, 1f)
+                            }
+                            mainHandler.post { visualizerLevels = levels }
+                        }
+                    }, (Visualizer.getMaxCaptureRate() / 2).coerceAtLeast(1), false, true)
+                    enabled = true
+                }
+            } catch (_: RuntimeException) {
+                visualizer?.release()
+                visualizer = null
+                visualizerExpanded = false
+            } catch (_: UnsupportedOperationException) {
+                visualizer?.release()
+                visualizer = null
+                visualizerExpanded = false
+            }
+            onDispose {
+                runCatching { visualizer?.enabled = false }
+                runCatching { visualizer?.release() }
+            }
+        }
+    }
     var seekPosition by remember { mutableFloatStateOf(positionMs.toFloat()) }
     var isSeeking by remember { mutableStateOf(false) }
     LaunchedEffect(positionMs, isSeeking) {
@@ -209,6 +286,30 @@ fun NowPlayingScreen(
             }
         }
         Spacer(Modifier.height(4.dp))
+        OutlinedButton(
+            onClick = {
+                if (visualizerPermissionGranted) visualizerExpanded = !visualizerExpanded
+                else visualizerPermissionLauncher.launch(Manifest.permission.RECORD_AUDIO)
+            },
+            enabled = audioSessionId > 0,
+            colors = ButtonDefaults.outlinedButtonColors(contentColor = MaterialTheme.colorScheme.secondary)
+        ) { Text(stringResource(R.string.audio_visualizer)) }
+        if (visualizerExpanded && visualizerPermissionGranted) {
+            Canvas(Modifier.fillMaxWidth().height(68.dp).padding(horizontal = 8.dp, vertical = 4.dp)) {
+                val count = visualizerLevels.size.coerceAtLeast(1)
+                val slot = size.width / count
+                val barWidth = slot * 0.62f
+                visualizerLevels.forEachIndexed { index, level ->
+                    val barHeight = (level.coerceIn(0f, 1f) * size.height).coerceAtLeast(2.dp.toPx())
+                    drawRoundRect(
+                        color = MaterialTheme.colorScheme.secondary,
+                        topLeft = Offset(index * slot + (slot - barWidth) / 2f, size.height - barHeight),
+                        size = Size(barWidth, barHeight),
+                        cornerRadius = CornerRadius(barWidth / 2f, barWidth / 2f)
+                    )
+                }
+            }
+        }
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly, verticalAlignment = Alignment.CenterVertically) {
             IconButton(onClick = onShuffle) { Icon(Icons.Default.Shuffle, stringResource(R.string.shuffle), tint = if (shuffle) MaterialTheme.colorScheme.secondary else androidx.compose.ui.graphics.Color.Gray) }
             IconButton(onClick = onPrevious) { Icon(Icons.Default.SkipPrevious, stringResource(R.string.previous_track), tint = androidx.compose.ui.graphics.Color.White, modifier = Modifier.size(34.dp)) }
