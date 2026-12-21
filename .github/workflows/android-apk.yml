@@ -58,5 +58,8 @@ jobs:
       - name: Compile app Kotlin sources only
         run: gradle :app:compileDebugKotlin --no-daemon
 
+      - name: Run JVM regression tests (no APK)
+        run: gradle :app:testDebugUnitTest --no-daemon
+
       - name: Check patch whitespace
         run: git diff --check HEAD^ HEAD
