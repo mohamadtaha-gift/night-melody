@@ -102,9 +102,9 @@ fun NowPlayingScreen(
             val mainHandler = Handler(Looper.getMainLooper())
             try {
                 visualizer = Visualizer(audioSessionId).apply {
-                    val range = Visualizer.getCaptureSizeRange()
-                    val preferred = 512.coerceIn(range[0], range[1])
-                    val captureSize = Integer.highestOneBit(preferred).coerceAtLeast(range[0])
+                    val captureRange = Visualizer.getCaptureSizeRange()
+                    val captureSize = visualizerCaptureSize(captureRange)
+                        ?: throw IllegalStateException("No valid visualizer capture size")
                     setCaptureSize(captureSize)
                     setDataCaptureListener(object : Visualizer.OnDataCaptureListener {
                         override fun onWaveFormDataCapture(
