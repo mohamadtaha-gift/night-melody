@@ -647,6 +647,16 @@ private fun NightMelodyScreen() {
                     PlaylistsScreen(tracks = tracks, collections = collections) { selectedTrack ->
                         startPlayback(selectedTrack, tracks)
                     }
+                } else if (selectedTab == AppDestination.ALBUMS ||
+                    selectedTab == AppDestination.ARTISTS ||
+                    selectedTab == AppDestination.FOLDERS
+                ) {
+                    LibraryGroupsScreen(
+                        destination = selectedTab,
+                        tracks = filtered,
+                        onPlay = { selectedTrack, groupTracks -> startPlayback(selectedTrack, groupTracks) },
+                        modifier = Modifier.weight(1f)
+                    )
                 } else if (tracks.isEmpty()) {
                     Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
                         Column(horizontalAlignment = Alignment.CenterHorizontally) {
