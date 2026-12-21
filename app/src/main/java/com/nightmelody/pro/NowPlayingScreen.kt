@@ -152,6 +152,7 @@ fun NowPlayingScreen(
                 }
             }
             Box(Modifier.size(9.dp).clip(CircleShape).background(MaterialTheme.colorScheme.secondary))
+            val tonearmAccent = MaterialTheme.colorScheme.secondary
             Canvas(Modifier.fillMaxSize()) {
                 val pivot = Offset(size.width * 0.86f, size.height * 0.10f)
                 val stylus = Offset(size.width * 0.72f, size.height * 0.39f)
@@ -169,9 +170,9 @@ fun NowPlayingScreen(
                     strokeWidth = 2.dp.toPx(),
                     cap = StrokeCap.Round
                 )
-                drawCircle(MaterialTheme.colorScheme.secondary, radius = 10.dp.toPx(), center = pivot)
+                drawCircle(tonearmAccent, radius = 10.dp.toPx(), center = pivot)
                 drawCircle(androidx.compose.ui.graphics.Color(0xFF5A4A70), radius = 4.dp.toPx(), center = pivot)
-                drawCircle(MaterialTheme.colorScheme.secondary, radius = 4.dp.toPx(), center = stylus)
+                drawCircle(tonearmAccent, radius = 4.dp.toPx(), center = stylus)
             }
         }
         Spacer(Modifier.weight(1f))
