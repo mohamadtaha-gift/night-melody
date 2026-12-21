@@ -302,12 +302,12 @@ fun NowPlayingScreen(
             }
             Box {
                 TextButton(onClick = { speedMenuExpanded = true }) {
-                    Text(stringResource(R.string.playback_speed, speed.toString()), color = MaterialTheme.colorScheme.secondary, fontWeight = FontWeight.SemiBold)
+                    Text(stringResource(R.string.playback_speed, formatPlaybackSpeed(speed)), color = MaterialTheme.colorScheme.secondary, fontWeight = FontWeight.SemiBold)
                 }
                 DropdownMenu(expanded = speedMenuExpanded, onDismissRequest = { speedMenuExpanded = false }) {
                     listOf(0.5f, 0.75f, 1f, 1.25f, 1.5f, 1.75f, 2f).forEach { option ->
                         DropdownMenuItem(
-                            text = { Text("${option}×", color = if (option == speed) MaterialTheme.colorScheme.secondary else androidx.compose.ui.graphics.Color.White) },
+                            text = { Text("${formatPlaybackSpeed(option)}×", color = if (option == speed) MaterialTheme.colorScheme.secondary else androidx.compose.ui.graphics.Color.White) },
                             onClick = { onSpeedChange(option); speedMenuExpanded = false }
                         )
                     }
@@ -341,14 +341,40 @@ fun NowPlayingScreen(
             }
         }
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly, verticalAlignment = Alignment.CenterVertically) {
-            IconButton(onClick = onShuffle) { Icon(Icons.Default.Shuffle, stringResource(R.string.shuffle), tint = if (shuffle) MaterialTheme.colorScheme.secondary else androidx.compose.ui.graphics.Color.Gray) }
+            IconButton(
+                onClick = onShuffle,
+                modifier = Modifier
+                    .clip(CircleShape)
+                    .background(
+                        if (shuffle) MaterialTheme.colorScheme.secondary.copy(alpha = 0.16f)
+                        else androidx.compose.ui.graphics.Color.Transparent
+                    )
+            ) {
+                Icon(
+                    Icons.Default.Shuffle,
+                    stringResource(R.string.shuffle),
+                    tint = if (shuffle) MaterialTheme.colorScheme.secondary else androidx.compose.ui.graphics.Color.Gray
+                )
+            }
             IconButton(onClick = onPrevious) { Icon(Icons.Default.SkipPrevious, stringResource(R.string.previous_track), tint = androidx.compose.ui.graphics.Color.White, modifier = Modifier.size(34.dp)) }
             IconButton(onClick = onPlayPause) {
                 Icon(if (isPlaying) Icons.Default.PauseCircleFilled else Icons.Default.PlayCircleFilled, stringResource(R.string.play_pause), tint = MaterialTheme.colorScheme.secondary, modifier = Modifier.size(68.dp))
             }
             IconButton(onClick = onNext) { Icon(Icons.Default.SkipNext, stringResource(R.string.next_track), tint = androidx.compose.ui.graphics.Color.White, modifier = Modifier.size(34.dp)) }
-            IconButton(onClick = onRepeat) {
-                Icon(if (repeatMode == Player.REPEAT_MODE_ONE) Icons.Default.RepeatOne else Icons.Default.Repeat, stringResource(R.string.repeat), tint = if (repeatMode == 0) androidx.compose.ui.graphics.Color.Gray else MaterialTheme.colorScheme.secondary)
+            IconButton(
+                onClick = onRepeat,
+                modifier = Modifier
+                    .clip(CircleShape)
+                    .background(
+                        if (repeatMode != Player.REPEAT_MODE_OFF) MaterialTheme.colorScheme.secondary.copy(alpha = 0.16f)
+                        else androidx.compose.ui.graphics.Color.Transparent
+                    )
+            ) {
+                Icon(
+                    if (repeatMode == Player.REPEAT_MODE_ONE) Icons.Default.RepeatOne else Icons.Default.Repeat,
+                    stringResource(R.string.repeat),
+                    tint = if (repeatMode == Player.REPEAT_MODE_OFF) androidx.compose.ui.graphics.Color.Gray else MaterialTheme.colorScheme.secondary
+                )
             }
         }
         Spacer(Modifier.height(if (compactLayout) 8.dp else if (wideLayout) 18.dp else 34.dp))
