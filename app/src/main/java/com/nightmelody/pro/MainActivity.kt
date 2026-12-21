@@ -78,7 +78,8 @@ class MainActivity : AppCompatActivity() {
     }
 }
 
-@OptIn(ExperimentalMaterial3Api::class, UnstableApi::class)
+@kotlin.OptIn(ExperimentalMaterial3Api::class)
+@androidx.annotation.OptIn(UnstableApi::class)
 @Composable
 private fun NightMelodyScreen() {
     val context = LocalContext.current
@@ -206,11 +207,24 @@ private fun NightMelodyScreen() {
         val uri = result.data?.data
         if (result.resultCode == android.app.Activity.RESULT_OK && uri != null) {
             val returnedFlags = result.data?.flags ?: 0
-            val accessFlags = returnedFlags and (android.content.Intent.FLAG_GRANT_READ_URI_PERMISSION or android.content.Intent.FLAG_GRANT_WRITE_URI_PERMISSION)
-            if (accessFlags and android.content.Intent.FLAG_GRANT_WRITE_URI_PERMISSION == 0) {
+            val hasWriteGrant = returnedFlags and android.content.Intent.FLAG_GRANT_WRITE_URI_PERMISSION != 0
+            if (!hasWriteGrant) {
                 android.widget.Toast.makeText(context, context.getString(R.string.tag_write_permission_required), android.widget.Toast.LENGTH_LONG).show()
             } else {
-                runCatching { context.contentResolver.takePersistableUriPermission(uri, accessFlags) }
+                if (returnedFlags and android.content.Intent.FLAG_GRANT_READ_URI_PERMISSION != 0) {
+                    runCatching {
+                        context.contentResolver.takePersistableUriPermission(
+                            uri,
+                            android.content.Intent.FLAG_GRANT_READ_URI_PERMISSION
+                        )
+                    }
+                }
+                runCatching {
+                    context.contentResolver.takePersistableUriPermission(
+                        uri,
+                        android.content.Intent.FLAG_GRANT_WRITE_URI_PERMISSION
+                    )
+                }
                 scope.launch {
                     tagEditorSaving = true
                     try {
