@@ -316,7 +316,7 @@ private fun NightMelodyScreen() {
             return
         }
         try {
-            val queue = queueTracks.map(MusicTrack::toMediaItem)
+            val queue = queueTracks.toMediaItems()
             playbackError = null
             player.setMediaItems(queue, startIndex, 0L)
             player.prepare()
