@@ -33,6 +33,17 @@ class VisualizerSpectrumTest {
     }
 
     @Test
+    fun magnitudeUsesPerceptualDbScaleAndHandlesSilence() {
+        assertEquals(0f, visualizerMagnitudeToLevel(0, 0), 0.0001f)
+        assertEquals(1f, visualizerMagnitudeToLevel(128, 0), 0.0001f)
+        val quiet = visualizerMagnitudeToLevel(2, 0)
+        val medium = visualizerMagnitudeToLevel(32, 0)
+        assertTrue(quiet > 0f)
+        assertTrue(medium > quiet)
+        assertTrue(medium < 1f)
+    }
+
+    @Test
     fun requestedBandCountIsRespected() {
         assertEquals(8, visualizerFftToBars(ByteArray(64), 8).size)
         assertEquals(emptyList<Float>(), visualizerFftToBars(ByteArray(64), 0))
