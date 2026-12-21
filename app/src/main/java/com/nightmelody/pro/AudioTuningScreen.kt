@@ -248,13 +248,16 @@ private fun LiveAudioSpectrum(modifier: Modifier = Modifier) {
         context.getSharedPreferences("night_melody_playback", android.content.Context.MODE_PRIVATE)
             .getInt("audio_session_id", 0)
     }
-    val hasPermission = remember {
-        ContextCompat.checkSelfPermission(context, Manifest.permission.RECORD_AUDIO) ==
-            PackageManager.PERMISSION_GRANTED
+    var hasPermission by remember {
+        mutableStateOf(
+            ContextCompat.checkSelfPermission(context, Manifest.permission.RECORD_AUDIO) ==
+                PackageManager.PERMISSION_GRANTED
+        )
     }
     var levels by remember { mutableStateOf(List(32) { 0f }) }
     var available by remember { mutableStateOf(false) }
     val permissionLauncher = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
+        hasPermission = granted
         if (!granted) available = false
     }
 
