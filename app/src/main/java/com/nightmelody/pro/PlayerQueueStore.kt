@@ -32,6 +32,7 @@ class PlayerQueueStore(context: Context) {
                 put("title", metadata.title?.toString().orEmpty())
                 put("artist", metadata.artist?.toString().orEmpty())
                 put("album", metadata.albumTitle?.toString().orEmpty())
+                put("artwork", metadata.artworkUri?.toString().orEmpty())
             })
         }
         prefs.edit()
@@ -57,6 +58,7 @@ class PlayerQueueStore(context: Context) {
                         .setTitle(row.optString("title"))
                         .setArtist(row.optString("artist"))
                         .setAlbumTitle(row.optString("album"))
+                        .setArtworkUri(Uri.parse(row.optString("artwork")).takeIf { row.optString("artwork").isNotBlank() })
                         .build()
                 ).build()
         }
