@@ -448,6 +448,7 @@ private fun NightMelodyScreen() {
             tracks
         }
     }
+    val historyCount = remember(historyRevision, collections) { collections.recentlyPlayed().size }
     val filtered = remember(librarySource, query, favoritesOnly, favorites, sortMode, collections, currentTrackId) {
         val playCounts = collections.playCounts()
         val recentOrder = collections.recentlyPlayed()
@@ -1037,7 +1038,7 @@ private fun NightMelodyScreen() {
                                     verticalAlignment = Alignment.CenterVertically
                                 ) {
                                     Text(
-                                        stringResource(R.string.history_tracks_count, filtered.size),
+                                        stringResource(R.string.history_tracks_count, historyCount),
                                         color = Color(0xFFB9AFC8),
                                         fontSize = 12.sp,
                                         modifier = Modifier.weight(1f)
@@ -1047,7 +1048,7 @@ private fun NightMelodyScreen() {
                                             collections.clearHistory()
                                             historyRevision++
                                         },
-                                        enabled = filtered.isNotEmpty()
+                                        enabled = historyCount > 0
                                     ) {
                                         Text(stringResource(R.string.clear_history))
                                     }
