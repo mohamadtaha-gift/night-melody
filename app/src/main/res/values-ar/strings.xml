@@ -122,4 +122,5 @@
     <string name="play_pause">تشغيل أو إيقاف مؤقت</string>
     <string name="next_track">المقطع التالي</string>
     <string name="repeat">تكرار</string>
+    <string name="library_eyebrow">مجموعتك  /  أجواء الليل</string>
 </resources>
