@@ -399,7 +399,6 @@ private fun NightMelodyScreen() {
             topBar = {
                 if (!showNowPlaying) {
                     if (selectedTab in libraryTabs) {
-                                        if (!showNowPlaying && selectedTab in libraryTabs) {
                                         BoxWithConstraints(Modifier.fillMaxWidth()) {
                                         val compactHeader = maxWidth < 400.dp
                                         Column(
@@ -501,7 +500,6 @@ private fun NightMelodyScreen() {
                                                     }
                                                 }
                                             }
-                                        }
                                         }
                                         }
                     } else {
