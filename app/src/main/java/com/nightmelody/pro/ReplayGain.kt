@@ -40,7 +40,10 @@ object ReplayGain {
     }
     fun parseGain(value: String?): Float? {
         if (value.isNullOrBlank()) return null
-        val number = value.trim().removeSuffix("dB").trim().toFloatOrNull() ?: return null
+        val normalized = value.trim().let { raw ->
+            if (raw.endsWith("db", ignoreCase = true)) raw.dropLast(2).trim() else raw
+        }
+        val number = normalized.toFloatOrNull() ?: return null
         return number.takeIf { it.isFinite() && it in -60f..24f }
     }
 
