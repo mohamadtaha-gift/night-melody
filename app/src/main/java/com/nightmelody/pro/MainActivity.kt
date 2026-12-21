@@ -248,6 +248,24 @@ private fun NightMelodyScreen() {
                 Spacer(Modifier.height(14.dp))
                 if (selectedTab == "مرورگر") {
                     BrowserScreen(Modifier.weight(1f))
+                } else if (selectedTab == "پلی‌لیست") {
+                    PlaylistsScreen(tracks = tracks, collections = collections) { selectedTrack ->
+                        controller?.let { player ->
+                            val queue = tracks.map { queued ->
+                                MediaItem.Builder().setUri(queued.uri).setMediaId(queued.id.toString())
+                                    .setMediaMetadata(
+                                        MediaMetadata.Builder().setTitle(queued.title).setArtist(queued.artist)
+                                            .setAlbumTitle(queued.album).setArtworkUri(queued.albumArtUri).build()
+                                    ).build()
+                            }
+                            val start = tracks.indexOfFirst { it.id == selectedTrack.id }.coerceAtLeast(0)
+                            player.setMediaItems(queue, start, 0L)
+                            player.prepare()
+                            player.play()
+                            collections.recordPlay(selectedTrack.id)
+                            currentTitle = selectedTrack.title
+                        }
+                    }
                 } else if (tracks.isEmpty()) {
                     Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
                         Column(horizontalAlignment = Alignment.CenterHorizontally) {
