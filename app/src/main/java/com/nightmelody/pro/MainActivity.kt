@@ -442,7 +442,7 @@ private fun NightMelodyScreen() {
                         horizontalArrangement = Arrangement.spacedBy(7.dp),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
-                        AppDestination.entries.forEach { tab ->
+                        AppDestination.entries.filter { it != AppDestination.SETTINGS }.forEach { tab ->
                             val selected = selectedTab == tab
                             TextButton(
                                 onClick = { selectedTab = tab; showNowPlaying = false },
@@ -470,7 +470,7 @@ private fun NightMelodyScreen() {
                 }
             },
             bottomBar = {
-                if (!showNowPlaying) {
+                if (!showNowPlaying && selectedTab in setOf(AppDestination.HOME, AppDestination.TRACKS, AppDestination.ALBUMS, AppDestination.ARTISTS, AppDestination.FOLDERS, AppDestination.HISTORY, AppDestination.PLAYLISTS)) {
                 Column(Modifier.background(Panel).padding(horizontal = 14.dp, vertical = 10.dp)) {
                     Row(Modifier.fillMaxWidth().clickable { showNowPlaying = true }, verticalAlignment = Alignment.CenterVertically) {
                         TrackArtwork(currentArtwork, Modifier.size(44.dp), CircleShape)
