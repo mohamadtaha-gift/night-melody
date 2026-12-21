@@ -209,4 +209,20 @@
     <string name="tag_save_success">اطلاعات آهنگ ذخیره و بررسی شد.</string>
     <string name="tag_save_failed">ذخیره یا بررسی اطلاعات آهنگ انجام نشد.</string>
 
+
+    <string name="artist_search_failed">بررسی فهرست موسیقی ممکن نشد. اتصال اینترنت را بررسی و دوباره تلاش کن.</string>
+    <string name="artist_searching">در حال بررسی آثار %1$s…</string>
+    <string name="artist_releases_for">نتایج تازهٔ کاتالوگ · %1$s</string>
+    <string name="artist_no_releases">اثر تازهٔ مطابقی در این فروشگاه پیدا نشد.</string>
+    <string name="artist_last_checked">آخرین بررسی: %1$s</string>
+    <string name="theme_wallpaper">استودیو پوسته · پس‌زمینه‌ها</string>
+    <string name="theme_wallpaper_description">یک پس‌زمینهٔ آرام از گزینه‌های داخلی انتخاب کن. انتخابت روی همین دستگاه می‌ماند.</string>
+    <string name="wallpaper_aurora">شفق قطبی</string>
+    <string name="wallpaper_deep_ocean">اقیانوس ژرف</string>
+    <string name="wallpaper_ember">اخگر</string>
+    <string name="wallpaper_midnight">نیمه‌شب</string>
+    <string name="wallpaper_golden_hour">ساعت طلایی</string>
+    <string name="appearance_section">ظاهر</string>
+    <string name="audio_section">تنظیم صدا</string>
+
 </resources>
