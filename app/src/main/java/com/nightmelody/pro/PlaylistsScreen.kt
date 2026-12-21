@@ -8,6 +8,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
@@ -36,7 +37,9 @@ fun PlaylistsScreen(
     onDetailChanged: (Boolean) -> Unit = {}
 ) {
     var names by remember { mutableStateOf(collections.playlists()) }
-    var selected by remember { mutableStateOf<String?>(null) }
+    var selected by rememberSaveable { mutableStateOf<String?>(null) }
+    val playlistListState = rememberLazyListState()
+    val playlistDetailListState = rememberLazyListState()
     var showCreate by remember { mutableStateOf(false) }
     var showAddTracks by remember { mutableStateOf(false) }
     var renameTarget by remember { mutableStateOf<String?>(null) }
@@ -72,7 +75,7 @@ fun PlaylistsScreen(
                 Text(stringResource(R.string.my_collections), color = Color.White, fontSize = 20.sp, modifier = Modifier.weight(1f))
                 IconButton(onClick = { showCreate = true }) { Icon(Icons.Default.Add, stringResource(R.string.create_playlist), tint = Color(0xFFE6C47A)) }
             }
-            LazyColumn(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            LazyColumn(state = playlistListState, verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 item {
                     Row(
                         Modifier.fillMaxWidth().background(Color(0xFF24172F), RoundedCornerShape(14.dp))
@@ -123,7 +126,7 @@ fun PlaylistsScreen(
                     IconButton(onClick = { showAddTracks = true }) { Icon(Icons.Default.Add, stringResource(R.string.add_track), tint = Color(0xFFE6C47A)) }
                 }
             }
-            LazyColumn(verticalArrangement = Arrangement.spacedBy(7.dp)) {
+            LazyColumn(state = playlistDetailListState, verticalArrangement = Arrangement.spacedBy(7.dp)) {
                 items(visibleTracks, key = { it.id }) { track ->
                     Row(
                         Modifier.fillMaxWidth().background(Color(0xFF171126), RoundedCornerShape(13.dp))
