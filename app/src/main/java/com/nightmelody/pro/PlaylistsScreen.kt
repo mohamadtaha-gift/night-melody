@@ -30,7 +30,9 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
-private const val FAVORITES_PLAYLIST_KEY = "__night_melody_favorites__"
+internal const val FAVORITES_PLAYLIST_KEY = "__night_melody_favorites__"
+
+internal fun isFavoritesPlaylist(key: String?): Boolean = key == FAVORITES_PLAYLIST_KEY
 
 @Composable
 fun PlaylistsScreen(
@@ -120,11 +122,11 @@ fun PlaylistsScreen(
         } else {
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                 IconButton(onClick = { selected = null }) { Icon(Icons.Default.ArrowBack, stringResource(R.string.back), tint = Color.White) }
-                if (selected != FAVORITES_PLAYLIST_KEY) {
+                if (!isFavoritesPlaylist(selected)) {
                     TrackArtwork(collections.playlistArtwork(selected.orEmpty()), Modifier.size(44.dp), RoundedCornerShape(10.dp))
                     Spacer(Modifier.width(9.dp))
                 }
-                Text(if (selected == FAVORITES_PLAYLIST_KEY) stringResource(R.string.favorites) else selected.orEmpty(), color = Color.White, fontSize = 19.sp, modifier = Modifier.weight(1f), maxLines = 1)
+                Text(if (isFavoritesPlaylist(selected)) stringResource(R.string.favorites) else selected.orEmpty(), color = Color.White, fontSize = 19.sp, modifier = Modifier.weight(1f), maxLines = 1)
                 if (selected != "♥ علاقه‌مندی‌ها") {
                     IconButton(onClick = { showAddTracks = true }) { Icon(Icons.Default.Add, stringResource(R.string.add_track), tint = Color(0xFFE6C47A)) }
                 }
