@@ -248,4 +248,6 @@
     <string name="live_spectrum_start_playback">برای فعال شدن طیف زنده، پخش موسیقی را شروع کنید.</string>
     <string name="live_spectrum_note">طیف صدا به‌صورت زنده از خروجی صوتی دنبال می‌شود.</string>
     <string name="live_spectrum_grant_permission">اعطای مجوز میکروفون</string>
+    <string name="clear_history">پاک کردن تاریخچه</string>
+    <string name="history_tracks_count">%1$d آهنگ در تاریخچه</string>
 </resources>
