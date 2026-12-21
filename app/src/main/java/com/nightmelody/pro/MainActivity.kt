@@ -48,7 +48,7 @@ private val Panel = Color(0xFF171126)
 private val Violet = Color(0xFF9A67FF)
 private val Gold = Color(0xFFE6C47A)
 
-private fun formatTime(ms: Long): String {
+internal fun formatTime(ms: Long): String {
     val seconds = ms.coerceAtLeast(0L) / 1000L
     return String.format(java.util.Locale.ROOT, "%d:%02d", seconds / 60L, seconds % 60L)
 }
