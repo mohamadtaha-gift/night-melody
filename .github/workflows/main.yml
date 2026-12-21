@@ -37,16 +37,16 @@ jobs:
           yes | "$SDKMANAGER" --licenses
           set -o pipefail
 
-      - name: Install Android SDK 35
+      - name: Install Android SDK 36
         env:
           ANDROID_SDK_ROOT: /usr/local/lib/android/sdk
         run: |
-          "$ANDROID_SDK_ROOT/cmdline-tools/latest/bin/sdkmanager" "platform-tools" "platforms;android-35" "build-tools;35.0.0"
+          "$ANDROID_SDK_ROOT/cmdline-tools/latest/bin/sdkmanager" "platform-tools" "platforms;android-36" "build-tools;36.0.0"
 
-      - name: Set up Gradle 8.11.1
+      - name: Set up Gradle 8.13
         uses: gradle/actions/setup-gradle@v6
         with:
-          gradle-version: "8.11.1"
+          gradle-version: "8.13"
 
       - name: Build debug APK
         run: gradle :app:assembleDebug --no-daemon
