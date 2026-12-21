@@ -9,6 +9,7 @@ import androidx.media3.common.C
 import androidx.media3.common.MediaItem
 import androidx.media3.common.MediaMetadata
 import androidx.media3.common.Player
+import androidx.media3.common.util.UnstableApi
 import androidx.media3.exoplayer.ExoPlayer
 import androidx.media3.session.MediaLibraryService
 import androidx.media3.session.MediaSession
@@ -21,6 +22,7 @@ import java.util.concurrent.Executors
  * Owns the playback engine and exposes a browsable media tree to system clients
  * (including Android Auto). All MediaStore work is kept off the main thread.
  */
+@OptIn(UnstableApi::class)
 class PlaybackService : MediaLibraryService() {
     private var mediaLibrarySession: MediaLibrarySession? = null
     private var player: ExoPlayer? = null
@@ -155,7 +157,9 @@ class PlaybackService : MediaLibraryService() {
                     track.album.contains(normalized, ignoreCase = true)
             }
             if (normalized.isNotEmpty()) {
-                session.notifySearchResultChanged(browser, query, resultCount, params)
+                progressSaveHandler.post {
+                    session.notifySearchResultChanged(browser, query, resultCount, params)
+                }
             }
             LibraryResult.ofVoid(params)
         }
