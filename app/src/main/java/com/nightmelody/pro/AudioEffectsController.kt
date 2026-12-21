@@ -42,7 +42,7 @@ class AudioEffectsController {
 
     fun bandCenterFrequenciesHz(): List<Int> = runCatching {
         val eq = equalizer ?: return emptyList()
-        (0 until eq.numberOfBands).map { eq.getCenterFreq(it.toShort()).toInt() / 1000 }
+        (0 until eq.numberOfBands.toInt()).map { eq.getCenterFreq(it.toShort()).toInt() / 1000 }
     }.getOrDefault(emptyList())
 
     fun setBandLevel(index: Int, levelMb: Int) {
