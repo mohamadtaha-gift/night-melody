@@ -3,13 +3,13 @@ package com.nightmelody.pro
 import android.content.Context
 import android.net.Uri
 import android.provider.MediaStore
-import java.io.File
 import androidx.media3.common.MediaItem
 import androidx.media3.common.MediaMetadata
 import androidx.media3.common.Player
 import androidx.media3.exoplayer.ExoPlayer
 import org.json.JSONArray
 import org.json.JSONObject
+import java.io.File
 
 data class QueueSnapshot(
     val items: List<MediaItem>,
@@ -50,13 +50,13 @@ class PlayerQueueStore(context: Context) {
 
     fun load(): QueueSnapshot? = runCatching {
         val json = JSONArray(prefs.getString("items", "[]") ?: "[]")
-        val items = (0 until json.length()).mapNotNull { index ->
+        val entries = (0 until json.length()).mapNotNull { index ->
             val row = json.optJSONObject(index) ?: return@mapNotNull null
             val uri = row.optString("uri").takeIf(::isRestorableAudioUri)
                 ?: return@mapNotNull null
             if (!isAudioUriAvailable(Uri.parse(uri))) return@mapNotNull null
             val artwork = row.optString("artwork").takeIf(::isRestorableArtworkUri)
-            MediaItem.Builder()
+            val item = MediaItem.Builder()
                 .setUri(Uri.parse(uri))
                 .setMediaId(row.optString("id"))
                 .setMediaMetadata(
@@ -67,12 +67,20 @@ class PlayerQueueStore(context: Context) {
                         .setArtworkUri(artwork?.let(Uri::parse))
                         .build()
                 ).build()
+            index to item
         }
-        if (items.isEmpty()) return null
+        if (entries.isEmpty()) return null
+        val savedIndex = prefs.getInt("index", 0).coerceIn(0, json.length() - 1)
+        val restoredCurrent = entries.firstOrNull { it.first >= savedIndex } ?: entries.last()
+        val items = entries.map { it.second }
         QueueSnapshot(
             items = items,
-            index = prefs.getInt("index", 0).coerceIn(0, items.lastIndex),
-            positionMs = prefs.getLong("position", 0L).coerceAtLeast(0L),
+            index = entries.indexOf(restoredCurrent),
+            positionMs = if (restoredCurrent.first == savedIndex) {
+                prefs.getLong("position", 0L).coerceAtLeast(0L)
+            } else {
+                0L
+            },
             shuffle = prefs.getBoolean("shuffle", false),
             repeatMode = prefs.getInt("repeat", Player.REPEAT_MODE_OFF)
                 .coerceIn(Player.REPEAT_MODE_OFF, Player.REPEAT_MODE_ALL)
