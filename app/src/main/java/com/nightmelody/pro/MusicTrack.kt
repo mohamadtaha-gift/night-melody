@@ -9,5 +9,6 @@ data class MusicTrack(
     val album: String,
     val durationMs: Long,
     val uri: Uri,
-    val albumArtUri: Uri? = null
+    val albumArtUri: Uri? = null,
+    val folderPath: String? = null
 )
