@@ -28,6 +28,7 @@ internal fun ResponsiveSettingsScreen(
     selectedWallpaperId: String,
     onWallpaperSelected: (String) -> Unit,
     onSetSleepTimer: () -> Unit,
+    onPickWallpaperPhoto: () -> Unit = {},
     modifier: Modifier = Modifier
 ) {
     androidx.compose.foundation.layout.BoxWithConstraints(modifier.fillMaxSize()) {
@@ -41,7 +42,7 @@ internal fun ResponsiveSettingsScreen(
                 SettingsOptions(
                     selectedThemeId, onThemeSelected,
                     selectedWallpaperId, onWallpaperSelected,
-                    onSetSleepTimer,
+                    onSetSleepTimer, onPickWallpaperPhoto,
                     Modifier.weight(0.95f).fillMaxHeight()
                 )
                 AudioTuningScreen(Modifier.weight(1.05f).fillMaxHeight())
@@ -51,7 +52,7 @@ internal fun ResponsiveSettingsScreen(
                 SettingsOptions(
                     selectedThemeId, onThemeSelected,
                     selectedWallpaperId, onWallpaperSelected,
-                    onSetSleepTimer,
+                    onSetSleepTimer, onPickWallpaperPhoto,
                     Modifier.weight(1f).verticalScroll(rememberScrollState())
                 )
                 Spacer(Modifier.height(12.dp))
@@ -68,6 +69,7 @@ private fun SettingsOptions(
     selectedWallpaperId: String,
     onWallpaperSelected: (String) -> Unit,
     onSetSleepTimer: () -> Unit,
+    onPickWallpaperPhoto: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     Column(
@@ -93,7 +95,10 @@ private fun SettingsOptions(
         }
         SettingsPanel { LanguageSelector() }
         SettingsPanel { PaletteSelector(selectedId = selectedThemeId, onSelect = onThemeSelected) }
-        SettingsPanel { WallpaperSelector(selectedId = selectedWallpaperId, onSelect = onWallpaperSelected) }
+        SettingsPanel {
+            WallpaperSelector(selectedId = selectedWallpaperId, onSelect = onWallpaperSelected)
+            Button(onClick = onPickWallpaperPhoto) { Text(stringResource(R.string.choose_wallpaper_photo)) }
+        }
     }
 }
 
