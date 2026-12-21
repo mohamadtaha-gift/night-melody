@@ -8,6 +8,8 @@ class ReplayGainTest {
     @Test
     fun parsesGainAndPeakTagsSafely() {
         assertEquals(-7.03f, ReplayGain.parseGain("-7.03 dB")!!, 0.001f)
+        assertEquals(-7.03f, ReplayGain.parseGain("  -7.03 DB  ")!!, 0.001f)
+        assertEquals(1.5f, ReplayGain.parseGain("+1.5db")!!, 0.001f)
         assertEquals(0.988f, ReplayGain.parsePeak("0.988")!!, 0.0001f)
         assertEquals(null, ReplayGain.parseGain("NaN"))
         assertEquals(null, ReplayGain.parseGain("100 dB"))
