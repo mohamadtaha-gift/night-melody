@@ -87,6 +87,12 @@ fun NowPlayingScreen(
         }
     }
     var speedMenuExpanded by remember { mutableStateOf(false) }
+    var seekPosition by remember { mutableFloatStateOf(positionMs.toFloat()) }
+    var isSeeking by remember { mutableStateOf(false) }
+    LaunchedEffect(positionMs, isSeeking) {
+        if (!isSeeking) seekPosition = positionMs.toFloat()
+    }
+    val displayedPosition = if (isSeeking) seekPosition.toLong() else positionMs
     val rotation = remember { Animatable(0f) }
     LaunchedEffect(isPlaying) {
         if (isPlaying) {
@@ -133,7 +139,7 @@ fun NowPlayingScreen(
                     contentAlignment = Alignment.Center
                 ) {
                     if (bitmap != null) {
-                        Image(bitmap!!.asImageBitmap(), contentDescription = "Album artwork", modifier = Modifier.fillMaxSize().clip(CircleShape))
+                        Image(bitmap!!.asImageBitmap(), contentDescription = stringResource(R.string.album_artwork), modifier = Modifier.fillMaxSize().clip(CircleShape))
                     } else {
                         Text("NM", color = androidx.compose.ui.graphics.Color(0xFF090611), fontSize = 34.sp, fontWeight = FontWeight.ExtraBold)
                     }
@@ -146,13 +152,21 @@ fun NowPlayingScreen(
         Text(artist, color = androidx.compose.ui.graphics.Color(0xFFE6C47A), fontSize = 15.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
         Spacer(Modifier.height(20.dp))
         Slider(
-            value = positionMs.coerceIn(0L, durationMs.coerceAtLeast(1L)).toFloat(),
-            onValueChange = { onSeek(it.toLong()) },
+            value = (if (isSeeking) seekPosition else positionMs.toFloat())
+                .coerceIn(0f, durationMs.coerceAtLeast(1L).toFloat()),
+            onValueChange = {
+                seekPosition = it
+                isSeeking = true
+            },
+            onValueChangeFinished = {
+                onSeek(seekPosition.toLong())
+                isSeeking = false
+            },
             valueRange = 0f..durationMs.coerceAtLeast(1L).toFloat(),
             colors = SliderDefaults.colors(thumbColor = androidx.compose.ui.graphics.Color(0xFFE6C47A), activeTrackColor = androidx.compose.ui.graphics.Color(0xFF9A67FF))
         )
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-            Text(formatTime(positionMs), color = androidx.compose.ui.graphics.Color.Gray, fontSize = 11.sp)
+            Text(formatTime(displayedPosition), color = androidx.compose.ui.graphics.Color.Gray, fontSize = 11.sp)
             Text(formatTime(durationMs), color = androidx.compose.ui.graphics.Color.Gray, fontSize = 11.sp)
         }
         Spacer(Modifier.height(8.dp))
