@@ -53,18 +53,18 @@ internal object AudioTagEditor {
 
             updateFile(working, edit)
 
-            context.contentResolver.openOutputStream(uri, "rwt")?.use { output ->
-                working.inputStream().use { input -> input.copyTo(output) }
-                output.flush()
-            } ?: throw IOException("The selected provider does not support writing this file")
-
             try {
+                context.contentResolver.openOutputStream(uri, "rwt")?.use { output ->
+                    working.inputStream().use { input -> input.copyTo(output) }
+                    output.flush()
+                } ?: throw IOException("The selected provider does not support writing this file")
+
                 context.contentResolver.openInputStream(uri)?.use { input ->
                     FileOutputStream(verification).use { output -> input.copyTo(output) }
                 } ?: throw IOException("Unable to verify the updated audio file")
                 verifyFile(verification, edit)
             } catch (failure: Exception) {
-                // Best-effort rollback: preserve the original bytes if write verification fails.
+                // Best-effort rollback: preserve the original bytes if writing or verification fails.
                 runCatching {
                     context.contentResolver.openOutputStream(uri, "rwt")?.use { output ->
                         original.inputStream().use { input -> input.copyTo(output) }
