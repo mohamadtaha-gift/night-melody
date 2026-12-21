@@ -7,6 +7,7 @@ import androidx.media3.common.util.UnstableApi
 import androidx.media3.extractor.metadata.id3.TextInformationFrame
 import androidx.media3.extractor.metadata.vorbis.VorbisComment
 import org.junit.Test
+import java.util.Locale
 
 @OptIn(UnstableApi::class)
 class ReplayGainTest {
@@ -57,4 +58,27 @@ class ReplayGainTest {
         assertEquals(1f, ReplayGain.attenuationVolume(3f), 0.001f)
         assertTrue(ReplayGain.attenuationVolume(-6f) in 0.49f..0.51f)
     }
+    @Test
+    fun readsTagsIndependentlyOfDeviceLocale() {
+        val originalLocale = Locale.getDefault()
+        try {
+            Locale.setDefault(Locale.forLanguageTag("tr-TR"))
+            val metadata = Metadata(
+                VorbisComment("replaygain_track_gain", "-3.5 dB")
+            )
+            assertEquals(-3.5f, ReplayGain.readTags(metadata).trackGainDb!!, 0.001f)
+        } finally {
+            Locale.setDefault(originalLocale)
+        }
+    }
+
+    @Test
+    fun nonFinitePreampAndGainNeverProduceNonFiniteVolume() {
+        val tags = ReplayGainTags(trackGainDb = 3f)
+        assertEquals(3f, ReplayGain.gainDb(tags, ReplayGainMode.TRACK, Float.NaN), 0.001f)
+        assertEquals(0f, ReplayGain.gainDb(tags, ReplayGainMode.TRACK, Float.POSITIVE_INFINITY), 0.001f)
+        assertEquals(1f, ReplayGain.attenuationVolume(Float.NaN), 0.001f)
+        assertTrue(ReplayGain.attenuationVolume(Float.POSITIVE_INFINITY).isFinite())
+    }
+
 }
