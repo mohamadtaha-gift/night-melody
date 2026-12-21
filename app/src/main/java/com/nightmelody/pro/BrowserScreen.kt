@@ -84,6 +84,21 @@ fun BrowserScreen(
         openAddress("https://www.google.com/search?q=" + URLEncoder.encode(query, "UTF-8"))
     }
 
+    DisposableEffect(Unit) {
+        onDispose {
+            webView?.let { view ->
+                runCatching {
+                    view.stopLoading()
+                    view.webChromeClient = null
+                    view.webViewClient = WebViewClient()
+                    view.removeAllViews()
+                    view.destroy()
+                }
+            }
+            webView = null
+        }
+    }
+
     Column(modifier.fillMaxSize()) {
         Column(Modifier.fillMaxWidth().padding(horizontal = 10.dp, vertical = 6.dp)) {
             Text(stringResource(R.string.music_sites), color = MaterialTheme.colorScheme.secondary, style = MaterialTheme.typography.labelLarge)
