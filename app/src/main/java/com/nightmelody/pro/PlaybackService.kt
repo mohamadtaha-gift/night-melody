@@ -50,6 +50,7 @@ class PlaybackService : MediaLibraryService() {
     }
 
     @Volatile private var cachedTracks: List<MusicTrack> = emptyList()
+    @Volatile private var searchIndex: MediaLibrarySearchIndex? = null
     @Volatile private var tracksLoadedAtMs: Long = 0L
     @Volatile private var mediaStoreGeneration: Long = 0L
     @Volatile private var cachedGeneration: Long = -1L
@@ -162,10 +163,9 @@ class PlaybackService : MediaLibraryService() {
             params: LibraryParams?
         ): ListenableFuture<LibraryResult<Void>> = submit {
             val normalized = query.trim()
-            val resultCount = if (normalized.isEmpty()) 0 else loadTracksCached().count { track ->
-                track.title.contains(normalized, ignoreCase = true) ||
-                    track.artist.contains(normalized, ignoreCase = true) ||
-                    track.album.contains(normalized, ignoreCase = true)
+            val resultCount = if (normalized.isEmpty()) 0 else {
+                loadTracksCached()
+                searchIndex?.search(normalized)?.size ?: 0
             }
             if (normalized.isNotEmpty()) {
                 progressSaveHandler.post {
@@ -184,11 +184,12 @@ class PlaybackService : MediaLibraryService() {
             params: LibraryParams?
         ): ListenableFuture<LibraryResult<ImmutableList<MediaItem>>> = submit {
             val normalized = query.trim()
-            val matches = if (normalized.isEmpty()) emptyList() else loadTracksCached().filter { track ->
-                track.title.contains(normalized, ignoreCase = true) ||
-                    track.artist.contains(normalized, ignoreCase = true) ||
-                    track.album.contains(normalized, ignoreCase = true)
-            }.map { it.toMediaItem() }
+            val matches = if (normalized.isEmpty()) {
+                emptyList()
+            } else {
+                loadTracksCached()
+                searchIndex?.search(normalized).orEmpty().map { it.toMediaItem() }
+            }
             val start = (page.coerceAtLeast(0).toLong() * pageSize.coerceAtLeast(0).toLong())
                 .coerceAtMost(matches.size.toLong()).toInt()
             val end = (start.toLong() + pageSize.coerceAtLeast(0).toLong())
@@ -295,6 +296,7 @@ class PlaybackService : MediaLibraryService() {
 
         val loaded = MusicRepository(this).loadTracks()
         cachedTracks = loaded
+        searchIndex = MediaLibrarySearchIndex(loaded)
         cachedGeneration = generation
         tracksLoadedAtMs = if (mediaStoreGeneration == generation) now else 0L
         return loaded
