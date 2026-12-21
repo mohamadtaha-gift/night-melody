@@ -61,6 +61,11 @@ import kotlinx.coroutines.launch
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.LifecycleOwner
+import androidx.work.ExistingPeriodicWorkPolicy
+import androidx.work.PeriodicWorkRequestBuilder
+import androidx.work.OneTimeWorkRequestBuilder
+import androidx.work.WorkManager
+import java.util.concurrent.TimeUnit
 
 private val Night = Color(0xFF090611)
 private val Panel = Color(0xFF171126)
@@ -132,6 +137,8 @@ private fun NightMelodyScreen() {
     val collections = remember { LibraryCollections(context) }
     val followedArtistsStore = remember { FollowedArtistsStore(context) }
     var followedArtists by remember { mutableStateOf(followedArtistsStore.artists()) }
+    val discoveryPreferences = remember(context) { context.getSharedPreferences("night_melody_discovery", android.content.Context.MODE_PRIVATE) }
+    var artistDiscoveryEnabled by remember { mutableStateOf(discoveryPreferences.getBoolean("enabled", false)) }
     val savedQueues = remember { SavedPlaybackQueues(context) }
     var savedQueueNames by remember { mutableStateOf(savedQueues.names()) }
     var newQueueName by remember { mutableStateOf("") }
@@ -866,7 +873,24 @@ private fun NightMelodyScreen() {
                         },
                         onExportBackup = { backupExportLauncher.launch("night-melody-library-backup.json") },
                         onImportBackup = { showBackupImportConfirmation = true },
-                        backupStatus = backupStatus
+                        backupStatus = backupStatus,
+                        artistDiscoveryEnabled = artistDiscoveryEnabled,
+                        onArtistDiscoveryEnabledChange = { enabled ->
+                            artistDiscoveryEnabled = enabled
+                            discoveryPreferences.edit().putBoolean("enabled", enabled).apply()
+                            val workManager = WorkManager.getInstance(context)
+                            if (enabled) {
+                                val periodic = PeriodicWorkRequestBuilder<ArtistDiscoveryWorker>(24, TimeUnit.HOURS).build()
+                                workManager.enqueueUniquePeriodicWork(
+                                    ArtistDiscoveryWorker.UNIQUE_WORK_NAME,
+                                    ExistingPeriodicWorkPolicy.UPDATE,
+                                    periodic
+                                )
+                                workManager.enqueue(OneTimeWorkRequestBuilder<ArtistDiscoveryWorker>().build())
+                            } else {
+                                workManager.cancelUniqueWork(ArtistDiscoveryWorker.UNIQUE_WORK_NAME)
+                            }
+                        }
                     )
                 } else if (selectedTab == AppDestination.LYRICS) {
                     LyricsScreen(trackId = currentTrackId, positionMs = currentPosition.toLong(), modifier = Modifier.weight(1f))
