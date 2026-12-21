@@ -288,7 +288,7 @@ private fun NightMelodyScreen() {
             tracks
         }
     }
-    val filtered = remember(librarySource, query, favoritesOnly, favorites, sortMode, collections) {
+    val filtered = remember(librarySource, query, favoritesOnly, favorites, sortMode, collections, currentTrackId) {
         val playCounts = collections.playCounts()
         val recentOrder = collections.recentlyPlayed()
             .withIndex()
