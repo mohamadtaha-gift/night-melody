@@ -246,6 +246,10 @@ class PlaybackService : MediaLibraryService() {
             setHandleAudioBecomingNoisy(true)
             setWakeMode(C.WAKE_MODE_LOCAL)
             addListener(object : Player.Listener {
+                override fun onAudioSessionIdChanged(audioSessionId: Int) {
+                    getSharedPreferences("night_melody_playback", MODE_PRIVATE)
+                        .edit().putInt("audio_session_id", audioSessionId).apply()
+                }
                 override fun onPlayerError(error: androidx.media3.common.PlaybackException) {
                     Log.e("NightMelodyPlayback", "PlaybackService player error code=${error.errorCode}", error)
                 }
