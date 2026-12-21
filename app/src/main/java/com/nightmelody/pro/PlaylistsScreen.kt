@@ -86,6 +86,7 @@ fun PlaylistsScreen(
                     }
                 }
                 items(names, key = { it }) { playlist ->
+                    val trackCount = collections.playlistTrackIds(playlist).size
                     Row(
                         Modifier.fillMaxWidth().background(Color(0xFF171126), RoundedCornerShape(14.dp))
                             .clickable { selected = playlist }.padding(16.dp),
@@ -95,7 +96,7 @@ fun PlaylistsScreen(
                         Spacer(Modifier.width(12.dp))
                         Column(Modifier.weight(1f)) {
                             Text(playlist, color = Color.White, maxLines = 1)
-                            Text(androidx.compose.ui.res.pluralStringResource(R.plurals.playlist_track_count, collections.playlistTrackIds(playlist).size, collections.playlistTrackIds(playlist).size), color = Color.Gray, fontSize = 11.sp)
+                            Text(androidx.compose.ui.res.pluralStringResource(R.plurals.playlist_track_count, trackCount, trackCount), color = Color.Gray, fontSize = 11.sp)
                         }
                         IconButton(onClick = { artworkTarget = playlist; artworkPicker.launch(arrayOf("image/*")) }) {
                             Icon(Icons.Default.Image, stringResource(R.string.playlist_artwork), tint = Color(0xFFE6C47A))
