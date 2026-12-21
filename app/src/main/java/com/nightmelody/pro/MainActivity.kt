@@ -97,10 +97,16 @@ private fun NightMelodyScreen() {
         else Manifest.permission.READ_EXTERNAL_STORAGE
 
     suspend fun scan() {
+        if (ContextCompat.checkSelfPermission(context, permission) != PackageManager.PERMISSION_GRANTED) {
+            tracks = emptyList()
+            playbackError = "مجوز دسترسی به فایل‌های صوتی فعال نیست؛ ابتدا مجوز را دوباره صادر کن."
+            return
+        }
         runCatching { withContext(Dispatchers.IO) { MusicRepository(context).loadTracks() } }
             .onSuccess { tracks = it; playbackError = null }
             .onFailure { error ->
                 playbackError = if (error is SecurityException) {
+                    tracks = emptyList()
                     "دسترسی کتابخانهٔ موسیقی لغو شده است؛ مجوز فایل‌های صوتی را دوباره فعال کن."
                 } else {
                     "خواندن کتابخانهٔ موسیقی ناموفق بود؛ دوباره اسکن را امتحان کن."
@@ -110,7 +116,14 @@ private fun NightMelodyScreen() {
 
     val permissionLauncher = rememberLauncherForActivityResult(
         ActivityResultContracts.RequestPermission()
-    ) { granted -> if (granted) scope.launch { scan() } }
+    ) { granted ->
+        if (granted) {
+            scope.launch { scan() }
+        } else {
+            tracks = emptyList()
+            playbackError = "بدون مجوز فایل‌های صوتی، کتابخانه قابل بارگذاری نیست. از تنظیمات برنامه دسترسی را فعال کن."
+        }
+    }
 
     LaunchedEffect(Unit) {
         if (ContextCompat.checkSelfPermission(context, permission) == PackageManager.PERMISSION_GRANTED) {
