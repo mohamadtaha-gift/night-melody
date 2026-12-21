@@ -170,7 +170,7 @@ fun LibraryGroupsScreen(
                         Spacer(Modifier.size(14.dp))
                         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(5.dp)) {
                             Text(
-                                if (destination == AppDestination.ALBUMS) heroTrack.album else heroTrack.artist,
+                                groupDisplayName(destination, selectedGroup.orEmpty()),
                                 color = Color.White,
                                 fontWeight = FontWeight.Bold,
                                 fontSize = 15.sp,
@@ -178,7 +178,7 @@ fun LibraryGroupsScreen(
                                 overflow = TextOverflow.Ellipsis
                             )
                             Text(
-                                if (destination == AppDestination.ALBUMS) heroTrack.artist else stringResource(R.string.heading_artists),
+                                if (destination == AppDestination.ALBUMS) heroTrack.artist else heroTrack.title,
                                 color = Color(0xFFE6C47A),
                                 fontSize = 11.sp,
                                 maxLines = 1,
