@@ -55,6 +55,15 @@ private val Panel = Color(0xFF171126)
 private val Violet = Color(0xFF9A67FF)
 private val Gold = Color(0xFFE6C47A)
 
+private fun sortModeStringRes(mode: String): Int = when (mode) {
+    "هنرمند" -> R.string.sort_artist
+    "آلبوم" -> R.string.sort_album
+    "محبوب‌ترین" -> R.string.sort_popular
+    "تازه‌پخش‌شده" -> R.string.sort_recent
+    "مدت‌زمان" -> R.string.sort_duration
+    else -> R.string.sort_title
+}
+
 internal fun formatTime(ms: Long): String {
     val seconds = ms.coerceAtLeast(0L) / 1000L
     return String.format(java.util.Locale.ROOT, "%d:%02d", seconds / 60L, seconds % 60L)
@@ -74,8 +83,8 @@ private fun NightMelodyScreen() {
     val scope = rememberCoroutineScope()
     var tracks by remember { mutableStateOf<List<MusicTrack>>(emptyList()) }
     var controller by remember { mutableStateOf<MediaController?>(null) }
-    var currentTitle by remember { mutableStateOf("آمادهٔ پخش") }
-    var currentArtist by remember { mutableStateOf("NIGHT MELODY PRO") }
+    var currentTitle by remember { mutableStateOf(context.getString(R.string.ready_to_play)) }
+    var currentArtist by remember { mutableStateOf(context.getString(R.string.app_name)) }
     var currentArtwork by remember { mutableStateOf<Uri?>(null) }
     var showNowPlaying by remember { mutableStateOf(false) }
     var isPlaying by remember { mutableStateOf(false) }
@@ -107,7 +116,7 @@ private fun NightMelodyScreen() {
     suspend fun scan() {
         if (ContextCompat.checkSelfPermission(context, permission) != PackageManager.PERMISSION_GRANTED) {
             tracks = emptyList()
-            playbackError = "مجوز دسترسی به فایل‌های صوتی فعال نیست؛ ابتدا مجوز را دوباره صادر کن."
+            playbackError = context.getString(R.string.permission_missing)
             return
         }
         runCatching { withContext(Dispatchers.IO) { MusicRepository(context).loadTracks() } }
@@ -115,9 +124,9 @@ private fun NightMelodyScreen() {
             .onFailure { error ->
                 playbackError = if (error is SecurityException) {
                     tracks = emptyList()
-                    "دسترسی کتابخانهٔ موسیقی لغو شده است؛ مجوز فایل‌های صوتی را دوباره فعال کن."
+                    context.getString(R.string.permission_revoked)
                 } else {
-                    "خواندن کتابخانهٔ موسیقی ناموفق بود؛ دوباره اسکن را امتحان کن."
+                    context.getString(R.string.library_scan_failed)
                 }
             }
     }
@@ -130,7 +139,7 @@ private fun NightMelodyScreen() {
             scope.launch { scan() }
         } else {
             tracks = emptyList()
-            playbackError = "بدون مجوز فایل‌های صوتی، کتابخانه قابل بارگذاری نیست. از تنظیمات برنامه دسترسی را فعال کن."
+            playbackError = context.getString(R.string.permission_required)
         }
     }
 
@@ -146,7 +155,7 @@ private fun NightMelodyScreen() {
                         scope.launch { scan() }
                     } else {
                         tracks = emptyList()
-                        playbackError = "دسترسی کتابخانهٔ موسیقی لغو شده است؛ مجوز فایل‌های صوتی را دوباره فعال کن."
+                        playbackError = context.getString(R.string.permission_revoked)
                     }
                 }
             }
@@ -173,7 +182,7 @@ private fun NightMelodyScreen() {
                 playbackError = null
             } catch (failure: Exception) {
                 controller = null
-                playbackError = "اتصال به موتور پخش برقرار نشد؛ برنامه را نبند، دوباره تلاش کن."
+                playbackError = context.getString(R.string.controller_connect_failed)
             }
         }, ContextCompat.getMainExecutor(context))
         onDispose {
@@ -220,10 +229,10 @@ private fun NightMelodyScreen() {
                 isPlaying = false
                 playbackError = when (error.errorCode) {
                     androidx.media3.common.PlaybackException.ERROR_CODE_DECODING_FAILED,
-                    androidx.media3.common.PlaybackException.ERROR_CODE_DECODING_FORMAT_UNSUPPORTED -> "قالب یا کُدک این فایل صوتی پشتیبانی نمی‌شود."
+                    androidx.media3.common.PlaybackException.ERROR_CODE_DECODING_FORMAT_UNSUPPORTED -> context.getString(R.string.unsupported_audio)
                     androidx.media3.common.PlaybackException.ERROR_CODE_IO_FILE_NOT_FOUND,
-                    androidx.media3.common.PlaybackException.ERROR_CODE_IO_NO_PERMISSION -> "فایل پیدا نشد یا دسترسی خواندن آن وجود ندارد."
-                    else -> "پخش این فایل با خطا متوقف شد. فایل دیگری را امتحان کن."
+                    androidx.media3.common.PlaybackException.ERROR_CODE_IO_NO_PERMISSION -> context.getString(R.string.file_missing)
+                    else -> context.getString(R.string.playback_failed)
                 }
             }
             override fun onMediaItemTransition(mediaItem: MediaItem?, reason: Int) {
@@ -231,8 +240,8 @@ private fun NightMelodyScreen() {
                 if (currentTrackId > 0L) collections.recordPlay(currentTrackId)
             }
             override fun onMediaMetadataChanged(mediaMetadata: MediaMetadata) {
-                currentTitle = mediaMetadata.title?.toString() ?: "در حال پخش"
-                currentArtist = mediaMetadata.artist?.toString() ?: "هنرمند ناشناس"
+                currentTitle = mediaMetadata.title?.toString() ?: context.getString(R.string.queue_now_playing)
+                currentArtist = mediaMetadata.artist?.toString() ?: context.getString(R.string.unknown_artist)
                 currentArtwork = mediaMetadata.artworkUri
             }
         }
@@ -271,12 +280,12 @@ private fun NightMelodyScreen() {
     fun startPlayback(selectedTrack: MusicTrack, queueTracks: List<MusicTrack>) {
         val player = controller
         if (player == null) {
-            playbackError = "موتور پخش هنوز آماده نیست؛ چند لحظه صبر کن و دوباره آهنگ را انتخاب کن."
+            playbackError = context.getString(R.string.engine_not_ready)
             return
         }
         val startIndex = queueTracks.indexOfFirst { it.id == selectedTrack.id }
         if (startIndex < 0) {
-            playbackError = "این آهنگ دیگر در فهرست فعلی وجود ندارد؛ کتابخانه را تازه‌سازی کن."
+            playbackError = context.getString(R.string.track_not_in_queue)
             return
         }
         try {
@@ -303,22 +312,22 @@ private fun NightMelodyScreen() {
             currentArtwork = selectedTrack.albumArtUri
             showNowPlaying = true
         } catch (failure: RuntimeException) {
-            playbackError = "شروع پخش ممکن نشد؛ دسترسی فایل را بررسی کن یا آهنگ دیگری را امتحان کن."
+            playbackError = context.getString(R.string.start_playback_failed)
         }
     }
 
     fun togglePlayback() {
         val player = controller
         if (player == null) {
-            playbackError = "اتصال به موتور پخش هنوز آماده نیست؛ چند لحظه صبر کن و دوباره امتحان کن."
+            playbackError = context.getString(R.string.controller_not_ready)
             return
         }
         if (player.mediaItemCount == 0) {
-            playbackError = "ابتدا یک آهنگ از کتابخانه انتخاب کن."
+            playbackError = context.getString(R.string.select_track_first)
             return
         }
         if (!player.isCommandAvailable(Player.COMMAND_PLAY_PAUSE)) {
-            playbackError = "در حال حاضر فرمان پخش در دسترس نیست؛ دوباره تلاش کن."
+            playbackError = context.getString(R.string.play_command_unavailable)
             return
         }
         runCatching {
@@ -332,7 +341,7 @@ private fun NightMelodyScreen() {
                 player.play()
             }
         }.onFailure {
-            playbackError = "فرمان پخش اجرا نشد؛ آهنگ را دوباره از کتابخانه انتخاب کن."
+            playbackError = context.getString(R.string.play_command_failed)
         }
     }
 
@@ -378,13 +387,13 @@ private fun NightMelodyScreen() {
                             },
                             modifier = Modifier.background(Color.White.copy(alpha = 0.055f), CircleShape)
                                 .border(1.dp, Color(0xFF59446F), CircleShape)
-                        ) { Icon(Icons.Default.Refresh, "تازه‌سازی کتابخانه", tint = Gold) }
+                        ) { Icon(Icons.Default.Refresh, stringResource(R.string.refresh_library), tint = Gold) }
                         Spacer(Modifier.width(7.dp))
                         IconButton(
                             onClick = { selectedTab = AppDestination.SETTINGS },
                             modifier = Modifier.background(Color.White.copy(alpha = 0.055f), CircleShape)
                                 .border(1.dp, Color(0xFF59446F), CircleShape)
-                        ) { Icon(Icons.Default.Settings, "تنظیمات", tint = Color.White) }
+                        ) { Icon(Icons.Default.Settings, stringResource(R.string.settings), tint = Color.White) }
                     }
                     Spacer(Modifier.height(16.dp))
                     Row(
@@ -398,7 +407,7 @@ private fun NightMelodyScreen() {
                         Spacer(Modifier.width(8.dp))
                         TextField(
                             value = query, onValueChange = { query = it },
-                            placeholder = { Text("جست‌وجوی آهنگ، هنرمند یا آلبوم", color = Color(0xFF8F849F), fontSize = 12.sp) },
+                            placeholder = { Text(stringResource(R.string.search_placeholder), color = Color(0xFF8F849F), fontSize = 12.sp) },
                             modifier = Modifier.weight(1f), singleLine = true,
                             colors = TextFieldDefaults.colors(
                                 focusedTextColor = Color.White, unfocusedTextColor = Color.White,
@@ -459,7 +468,7 @@ private fun NightMelodyScreen() {
                             Icon(if (isPlaying) Icons.Default.PauseCircleFilled else Icons.Default.PlayCircleFilled, null, tint = Gold, modifier = Modifier.size(38.dp))
                         }
                         IconButton(onClick = { controller?.seekToNextMediaItem() }) { Icon(Icons.Default.SkipNext, null, tint = Color.White) }
-                        IconButton(onClick = { showQueueDialog = true }) { Icon(Icons.Default.QueueMusic, "صف پخش", tint = Gold) }
+                        IconButton(onClick = { showQueueDialog = true }) { Icon(Icons.Default.QueueMusic, stringResource(R.string.queue), tint = Gold) }
                     }
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         IconButton(onClick = {
@@ -506,7 +515,7 @@ private fun NightMelodyScreen() {
                             stringResource(selectedTab.headingRes),
                             color = Color.White, fontSize = 26.sp, lineHeight = 34.sp, fontWeight = FontWeight.Bold
                         )
-                        Text("فضایی برای کشف و شنیدن دوباره", color = Color(0xFF9E91B0), fontSize = 10.sp)
+                        Text(stringResource(R.string.library_subtitle), color = Color(0xFF9E91B0), fontSize = 10.sp)
                     }
                     Column(
                         Modifier.background(Color(0xFF21182F), RoundedCornerShape(15.dp))
@@ -515,7 +524,7 @@ private fun NightMelodyScreen() {
                         horizontalAlignment = Alignment.CenterHorizontally
                     ) {
                         Text(tracks.size.toString().padStart(2, '0'), color = Gold, fontSize = 19.sp, fontWeight = FontWeight.Bold)
-                        Text("آهنگ", color = Color(0xFFB9AFC8), fontSize = 9.sp)
+                        Text(stringResource(R.string.track_count_label), color = Color(0xFFB9AFC8), fontSize = 9.sp)
                     }
                 }
                 Spacer(Modifier.height(16.dp))
@@ -525,14 +534,14 @@ private fun NightMelodyScreen() {
                         FilterChip(
                             selected = !favoritesOnly,
                             onClick = { favoritesOnly = false },
-                            label = { Text("همه") },
+                            label = { Text(stringResource(R.string.filter_all)) },
                             leadingIcon = { Icon(Icons.Default.LibraryMusic, null, modifier = Modifier.size(16.dp)) }
                         )
                         Spacer(Modifier.width(8.dp))
                         FilterChip(
                             selected = favoritesOnly,
                             onClick = { favoritesOnly = !favoritesOnly },
-                            label = { Text("علاقه‌مندی‌ها") },
+                            label = { Text(stringResource(R.string.favorites)) },
                             leadingIcon = { Icon(Icons.Default.Favorite, null, modifier = Modifier.size(16.dp)) }
                         )
                         Spacer(Modifier.weight(1f))
@@ -540,12 +549,12 @@ private fun NightMelodyScreen() {
                             TextButton(onClick = { sortMenuExpanded = true }) {
                                 Icon(Icons.Default.Sort, null, tint = Gold)
                                 Spacer(Modifier.width(4.dp))
-                                Text(sortMode, color = Gold)
+                                Text(stringResource(sortModeStringRes(sortMode)), color = Gold)
                                 Icon(Icons.Default.ArrowDropDown, null, tint = Gold)
                             }
                             DropdownMenu(expanded = sortMenuExpanded, onDismissRequest = { sortMenuExpanded = false }) {
                                 listOf("عنوان", "هنرمند", "آلبوم", "محبوب‌ترین", "تازه‌پخش‌شده", "مدت‌زمان").forEach { mode ->
-                                    DropdownMenuItem(text = { Text(mode) }, onClick = { sortMode = mode; sortMenuExpanded = false })
+                                    DropdownMenuItem(text = { Text(stringResource(sortModeStringRes(mode))) }, onClick = { sortMode = mode; sortMenuExpanded = false })
                                 }
                             }
                         }
@@ -560,7 +569,7 @@ private fun NightMelodyScreen() {
                     ) {
                         Row(Modifier.padding(horizontal = 14.dp, vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
                             Text(message, color = Color(0xFFFFDCE3), fontSize = 11.sp, modifier = Modifier.weight(1f))
-                            TextButton(onClick = { playbackError = null; controller?.let { it.prepare(); it.play() } }) { Text("تلاش دوباره", color = Gold) }
+                            TextButton(onClick = { playbackError = null; controller?.let { it.prepare(); it.play() } }) { Text(stringResource(R.string.retry), color = Gold) }
                         }
                     }
                 }
@@ -627,14 +636,14 @@ private fun NightMelodyScreen() {
                         Column(horizontalAlignment = Alignment.CenterHorizontally) {
                             Icon(Icons.Default.LibraryMusic, null, tint = Violet, modifier = Modifier.size(58.dp))
                             Spacer(Modifier.height(12.dp))
-                            Text("هنوز آهنگی پیدا نشده", color = Color.White, fontWeight = FontWeight.Bold)
-                            Text("مجوز دسترسی به موسیقی را بده و دوباره تازه‌سازی کن.", color = Color.Gray, fontSize = 12.sp)
+                            Text(stringResource(R.string.no_tracks), color = Color.White, fontWeight = FontWeight.Bold)
+                            Text(stringResource(R.string.grant_music_permission), color = Color.Gray, fontSize = 12.sp)
                             Spacer(Modifier.height(12.dp))
                             Button(onClick = {
                                 if (ContextCompat.checkSelfPermission(context, permission) == PackageManager.PERMISSION_GRANTED) {
                                     scope.launch { scan() }
                                 } else permissionLauncher.launch(permission)
-                            }) { Text("اسکن کتابخانه") }
+                            }) { Text(stringResource(R.string.scan_library)) }
                         }
                     }
                 } else {
@@ -661,7 +670,7 @@ private fun NightMelodyScreen() {
                                 }) {
                                     Icon(
                                         if (track.id in favorites) Icons.Default.Favorite else Icons.Default.FavoriteBorder,
-                                        "علاقه‌مندی",
+                                        stringResource(R.string.favorite),
                                         tint = if (track.id in favorites) Gold else Color.Gray
                                     )
                                 }
@@ -675,30 +684,30 @@ private fun NightMelodyScreen() {
         if (showQueueDialog) {
             AlertDialog(
                 onDismissRequest = { showQueueDialog = false },
-                title = { Text("صف پخش") },
+                title = { Text(stringResource(R.string.queue)) },
                 text = {
                     val player = controller
                     if (player == null || player.mediaItemCount == 0) {
-                        Text("صف پخش خالی است.")
+                        Text(stringResource(R.string.queue_empty))
                     } else {
                         LazyColumn(Modifier.heightIn(max = 360.dp)) {
                             items((0 until player.mediaItemCount).toList(), key = { i -> player.getMediaItemAt(i).mediaId + "_" + i }) { index ->
                                 val item = player.getMediaItemAt(index)
                                 Row(Modifier.fillMaxWidth().padding(vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
                                     Column(Modifier.weight(1f)) {
-                                        Text(item.mediaMetadata.title?.toString() ?: "آهنگ بدون عنوان", maxLines = 1, overflow = TextOverflow.Ellipsis)
-                                        Text(if (index == player.currentMediaItemIndex) "در حال پخش" else "جایگاه " + (index + 1), color = if (index == player.currentMediaItemIndex) Gold else Color.Gray, fontSize = 11.sp)
+                                        Text(item.mediaMetadata.title?.toString() ?: stringResource(R.string.untitled_track), maxLines = 1, overflow = TextOverflow.Ellipsis)
+                                        Text(if (index == player.currentMediaItemIndex) context.getString(R.string.queue_now_playing) else context.getString(R.string.queue_position, index + 1), color = if (index == player.currentMediaItemIndex) Gold else Color.Gray, fontSize = 11.sp)
                                     }
-                                    IconButton(onClick = { if (index > 0) player.moveMediaItem(index, index - 1) }, enabled = index > 0) { Icon(Icons.Default.KeyboardArrowUp, "بالا") }
-                                    IconButton(onClick = { if (index < player.mediaItemCount - 1) player.moveMediaItem(index, index + 1) }, enabled = index < player.mediaItemCount - 1) { Icon(Icons.Default.KeyboardArrowDown, "پایین") }
+                                    IconButton(onClick = { if (index > 0) player.moveMediaItem(index, index - 1) }, enabled = index > 0) { Icon(Icons.Default.KeyboardArrowUp, stringResource(R.string.move_up)) }
+                                    IconButton(onClick = { if (index < player.mediaItemCount - 1) player.moveMediaItem(index, index + 1) }, enabled = index < player.mediaItemCount - 1) { Icon(Icons.Default.KeyboardArrowDown, stringResource(R.string.move_down)) }
                                     IconButton(onClick = { player.removeMediaItem(index) }) { Icon(Icons.Default.Close, "حذف", tint = MaterialTheme.colorScheme.error) }
                                 }
                             }
                         }
                     }
                 },
-                confirmButton = { TextButton(onClick = { showQueueDialog = false }) { Text("بستن") } },
-                dismissButton = { TextButton(onClick = { controller?.clearMediaItems(); showQueueDialog = false }) { Text("پاک‌کردن صف") } }
+                confirmButton = { TextButton(onClick = { showQueueDialog = false }) { Text(stringResource(R.string.close)) } },
+                dismissButton = { TextButton(onClick = { controller?.clearMediaItems(); showQueueDialog = false }) { Text(stringResource(R.string.clear_queue)) } }
             )
         }
         if (showSleepTimer) {
@@ -707,23 +716,23 @@ private fun NightMelodyScreen() {
                 title = { Text("تایمر خواب") },
                 text = {
                     Column {
-                        Text("مدت زمان تا توقف پخش")
+                        Text(stringResource(R.string.sleep_duration_until_stop))
                         listOf(15, 30, 45, 60, 90).forEach { minutes ->
                             Row(
                                 Modifier.fillMaxWidth().clickable { sleepMinutes = minutes }.padding(7.dp),
                                 verticalAlignment = Alignment.CenterVertically
                             ) {
                                 RadioButton(selected = sleepMinutes == minutes, onClick = { sleepMinutes = minutes })
-                                Text(minutes.toString() + " دقیقه")
+                                Text(stringResource(R.string.minutes_format, minutes))
                             }
                         }
                     }
                 },
                 confirmButton = {
-                    TextButton(onClick = { sleepTimer.start(sleepMinutes); showSleepTimer = false }) { Text("شروع") }
+                    TextButton(onClick = { sleepTimer.start(sleepMinutes); showSleepTimer = false }) { Text(stringResource(R.string.start)) }
                 },
                 dismissButton = {
-                    TextButton(onClick = { sleepTimer.cancel(); showSleepTimer = false }) { Text("لغو تایمر") }
+                    TextButton(onClick = { sleepTimer.cancel(); showSleepTimer = false }) { Text(stringResource(R.string.cancel_timer)) }
                 }
             )
         }
