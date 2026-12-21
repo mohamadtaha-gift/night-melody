@@ -114,12 +114,12 @@ class PlaybackService : MediaLibraryService() {
             browser: MediaSession.ControllerInfo,
             mediaId: String
         ): ListenableFuture<LibraryResult<MediaItem>> = submit {
-            val item = when (mediaId) {
-                ROOT_ID -> browsableItem(ROOT_ID, getString(R.string.app_name))
-                TRACKS_ID -> browsableItem(TRACKS_ID, getString(R.string.nav_tracks))
-                ALBUMS_ID -> browsableItem(ALBUMS_ID, getString(R.string.nav_albums))
-                ARTISTS_ID -> browsableItem(ARTISTS_ID, getString(R.string.nav_artists))
-                FOLDERS_ID -> browsableItem(FOLDERS_ID, getString(R.string.nav_folders))
+            val item = when {
+                mediaId == ROOT_ID -> browsableItem(ROOT_ID, getString(R.string.app_name))
+                mediaId == TRACKS_ID -> browsableItem(TRACKS_ID, getString(R.string.nav_tracks))
+                mediaId == ALBUMS_ID -> browsableItem(ALBUMS_ID, getString(R.string.nav_albums))
+                mediaId == ARTISTS_ID -> browsableItem(ARTISTS_ID, getString(R.string.nav_artists))
+                mediaId == FOLDERS_ID -> browsableItem(FOLDERS_ID, getString(R.string.nav_folders))
                 mediaId.startsWith(ALBUM_PREFIX) -> {
                     val parts = mediaId.split(':', limit = 3)
                     if (parts.size == 3) browsableItem(
@@ -167,7 +167,7 @@ class PlaybackService : MediaLibraryService() {
             mediaSession: MediaSession,
             controller: MediaSession.ControllerInfo,
             mediaItems: MutableList<MediaItem>
-        ): ListenableFuture<MutableList<MediaItem>> = submit {
+        ): ListenableFuture<List<MediaItem>> = submit {
             val tracks = loadTracksCached()
             mediaItems.flatMap { requested ->
                 val selected = tracks.firstOrNull { it.id.toString() == requested.mediaId }
@@ -178,7 +178,7 @@ class PlaybackService : MediaLibraryService() {
                     val following = albumQueue.filter { it.id != selected.id }
                     listOf(selected.toMediaItem()) + following.map { it.toMediaItem() }
                 }
-            }.toMutableList()
+            }.toList()
         }
     }
 
