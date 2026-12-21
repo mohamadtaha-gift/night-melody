@@ -20,6 +20,7 @@ import androidx.compose.material.icons.filled.MusicNote
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.Text
+import androidx.activity.compose.BackHandler
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -50,7 +51,8 @@ fun LibraryGroupsScreen(
     destination: AppDestination,
     tracks: List<MusicTrack>,
     onPlay: (MusicTrack, List<MusicTrack>) -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    onDetailChanged: (Boolean) -> Unit = {}
 ) {
     val unknown = when (destination) {
         AppDestination.ALBUMS -> stringResource(R.string.unknown_album)
@@ -76,6 +78,8 @@ fun LibraryGroupsScreen(
     val groupEntries = remember(grouped) { grouped.entries.toList() }
     var selectedGroup by rememberSaveable(destination) { mutableStateOf<String?>(null) }
     val selectedTracks = selectedGroup?.let { grouped[it].orEmpty() }.orEmpty()
+    LaunchedEffect(selectedGroup) { onDetailChanged(selectedGroup != null) }
+    BackHandler(enabled = selectedGroup != null) { selectedGroup = null }
     val heading = when (destination) {
         AppDestination.ALBUMS -> stringResource(R.string.heading_albums)
         AppDestination.ARTISTS -> stringResource(R.string.heading_artists)
